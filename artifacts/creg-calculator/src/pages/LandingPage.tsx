@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { useLocation } from 'wouter';
 import {
   ArrowRight, ShieldCheck, Mail, Users,
-  Building2, Calculator, TrendingUp, Wallet, ChevronDown,
+  Calculator, TrendingUp, Wallet, ChevronDown,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -586,12 +586,6 @@ export default function LandingPage() {
       {/* ── Footer ── */}
       <footer className="border-t border-white/10 bg-[#222] py-10">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-          <div className="mb-4 flex items-center justify-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded bg-[#05c3f9]">
-              <Building2 className="h-4 w-4 text-white" />
-            </div>
-            <span className="font-display text-sm font-bold text-white">CREG</span>
-          </div>
           <p className="text-xs text-white/40">
             &copy; {new Date().getFullYear()} Chamberlain Real Estate Group. All rights reserved. · Real Broker · Calgary, AB
           </p>

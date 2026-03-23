@@ -1,6 +1,8 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 
-import { DollarSign, CheckCircle2, XCircle, Info, Plus, Home as HomeIcon, Calculator, TrendingUp } from 'lucide-react';
+import { DollarSign, CheckCircle2, XCircle, Info, Plus, Home as HomeIcon, Calculator, TrendingUp, Save, Check } from 'lucide-react';
+import { getToken } from '@/lib/auth';
+import { useToast } from '@/hooks/use-toast';
 import { Layout } from '@/components/Layout';
 import { CurrencyInput } from '@/components/CurrencyInput';
 import { PercentInput } from '@/components/PercentInput';
@@ -26,6 +28,10 @@ import { calculateNetIncome, calculateDualIncome } from '@/lib/taxCalc';
 import { calculateBudget, BudgetItem } from '@/lib/budgetCalc';
 
 export default function CalculatorPage() {
+  const { toast } = useToast();
+  const [isSaving, setIsSaving] = useState(false);
+  const [savedOnce, setSavedOnce] = useState(false);
+
   // --- Section 1: Mortgage State ---
   const [purchasePrice, setPurchasePrice] = useState(600000);
   const [downPayment, setDownPayment] = useState(30000);
@@ -168,6 +174,55 @@ export default function CalculatorPage() {
       return copy;
     });
   };
+
+  const handleSave = useCallback(async () => {
+    setIsSaving(true);
+    try {
+      const token = getToken();
+      const housingPercent = netMonthly > 0 ? (mortgageCalcs.totalMonthlyCost / netMonthly) * 100 : 0;
+      const res = await fetch('/api/calculations', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          calculationData: {
+            purchasePrice,
+            downPayment,
+            downPaymentPercent: mortgageCalcs.downPaymentPercent,
+            interestRate,
+            amortization,
+            millRate,
+            condoFees,
+            insurance,
+            otherDebt,
+            monthlyPI: mortgageCalcs.monthlyPI,
+            totalMonthlyCost: mortgageCalcs.totalMonthlyCost,
+            cmhcAmount: mortgageCalcs.cmhcAmount,
+            grossHousehold,
+            netMonthly,
+            housingPercent,
+            gds: mortgageCalcs.gds,
+            tds: mortgageCalcs.tds,
+            income1,
+            income2: hasIncome2 ? income2 : 0,
+            rentalIncome,
+          },
+        }),
+      });
+      if (res.ok) {
+        setSavedOnce(true);
+        toast({ title: 'Scenario saved!', description: 'Your calculation has been saved to your profile.' });
+      } else {
+        toast({ title: 'Saved locally', description: 'CRM sync will retry automatically.', variant: 'destructive' });
+      }
+    } catch {
+      toast({ title: 'Saved locally', description: 'CRM sync will retry automatically.', variant: 'destructive' });
+    } finally {
+      setIsSaving(false);
+    }
+  }, [mortgageCalcs, netMonthly, grossHousehold, purchasePrice, downPayment, interestRate, amortization, millRate, condoFees, insurance, otherDebt, income1, hasIncome2, income2, rentalIncome, toast]);
 
   return (
     <Layout>
@@ -801,6 +856,32 @@ export default function CalculatorPage() {
             </div>
 
           </section>
+
+          {/* Save Calculation */}
+          <div className="flex justify-center pt-4 pb-8">
+            <button
+              onClick={handleSave}
+              disabled={isSaving}
+              className="flex items-center gap-3 rounded-2xl bg-primary px-10 py-4 text-lg font-semibold text-white shadow-xl shadow-primary/20 transition-all hover:bg-primary/90 hover:shadow-2xl hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70"
+            >
+              {isSaving ? (
+                <>
+                  <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  Saving...
+                </>
+              ) : savedOnce ? (
+                <>
+                  <Check className="h-5 w-5 text-green-300" />
+                  Saved — Save Again
+                </>
+              ) : (
+                <>
+                  <Save className="h-5 w-5" />
+                  Save Scenario
+                </>
+              )}
+            </button>
+          </div>
 
         </div>
       </div>

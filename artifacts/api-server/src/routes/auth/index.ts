@@ -17,6 +17,7 @@ import {
   getSessionUser,
   requireAuth,
 } from "../../lib/auth";
+import { syncNewLead } from "../../lib/fub";
 
 const router: IRouter = Router();
 
@@ -163,6 +164,7 @@ router.post("/auth/verify-code", async (req, res): Promise<void> => {
 
   let user = existingUser;
 
+  let isNewUser = false;
   if (!user) {
     const [created] = await db
       .insert(usersTable)
@@ -175,6 +177,13 @@ router.post("/auth/verify-code", async (req, res): Promise<void> => {
       })
       .returning();
     user = created;
+    isNewUser = true;
+  }
+
+  if (isNewUser && userType === "lead") {
+    syncNewLead(user).catch((err) =>
+      logger.error({ err, email: lower }, "FUB syncNewLead background error")
+    );
   }
 
   const token = generateToken();

@@ -135,23 +135,52 @@ export async function getAssignedAgent(personId: number): Promise<{ name?: strin
   }
 }
 
+function clientFilter(people: FubContact[], query: string): FubContact[] {
+  const q = query.toLowerCase().trim();
+  return people.filter(p => {
+    const firstName = (p.firstName ?? "").toLowerCase();
+    const lastName  = (p.lastName  ?? "").toLowerCase();
+    const email     = (p.emails?.[0]?.value ?? "").toLowerCase();
+    const phone     = (p.phones?.[0]?.value ?? "").replace(/\D/g, "");
+    const phoneQ    = q.replace(/\D/g, "");
+    return (
+      firstName.includes(q) ||
+      lastName.includes(q)  ||
+      `${firstName} ${lastName}`.includes(q) ||
+      email.includes(q)     ||
+      (phoneQ.length >= 4 && phone.includes(phoneQ))
+    );
+  });
+}
+
 export async function searchContacts(query: string): Promise<FubContact[]> {
   if (!query.trim()) return [];
   try {
-    const res = await fubFetch(`/people?search=${encodeURIComponent(query)}&limit=20`);
+    const url1 = `/people?search=${encodeURIComponent(query)}&limit=50`;
+    logger.info({ url: `${FUB_BASE}${url1}`, query }, "FUB searchContacts request");
+
+    const res = await fubFetch(url1);
     if (!res.ok) {
       logger.warn({ status: res.status, query }, "FUB searchContacts (search) failed");
-      return [];
+    } else {
+      const data = await res.json() as { people?: FubContact[] };
+      const people = data.people ?? [];
+      logger.info({ query, total: people.length, names: people.map(p => `${p.firstName ?? ""} ${p.lastName ?? ""}`.trim()) }, "FUB raw results");
+
+      const filtered = clientFilter(people, query);
+      logger.info({ query, filtered: filtered.length }, "FUB after client-side filter");
+      if (filtered.length > 0) return filtered;
     }
-    const data = await res.json() as { people?: FubContact[] };
-    const people = data.people ?? [];
 
-    if (people.length > 0) return people;
-
-    const res2 = await fubFetch(`/people?name=${encodeURIComponent(query)}&limit=20`);
+    // fallback: try ?name= param
+    const url2 = `/people?name=${encodeURIComponent(query)}&limit=50`;
+    logger.info({ url: `${FUB_BASE}${url2}`, query }, "FUB searchContacts fallback request");
+    const res2 = await fubFetch(url2);
     if (!res2.ok) return [];
     const data2 = await res2.json() as { people?: FubContact[] };
-    return data2.people ?? [];
+    const people2 = data2.people ?? [];
+    logger.info({ query, total: people2.length }, "FUB fallback raw results");
+    return clientFilter(people2, query);
   } catch (err) {
     logger.error({ err, query }, "FUB searchContacts error");
     return [];

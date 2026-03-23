@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { Search, X, User, Mail, Phone, Save, Send, CheckCheck, History, ChevronRight, AlertCircle } from 'lucide-react';
+import { Search, X, User, Mail, Phone, Save, Send, CheckCheck, History, ChevronRight, AlertCircle, Home as HomeIcon, Calculator } from 'lucide-react';
 import { getToken } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -8,6 +8,13 @@ import { useCalculatorState } from '@/hooks/useCalculatorState';
 import { CalculatorSections } from '@/components/CalculatorSections';
 import { formatCurrency } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
+
+type Mode = 'full' | 'mortgage';
+
+const TABS: { id: Mode; label: string; icon: React.ReactNode; description: string }[] = [
+  { id: 'full', label: 'Affordability Calculator', icon: <HomeIcon className="h-5 w-5" />, description: 'Income → Budget → Mortgage' },
+  { id: 'mortgage', label: 'Mortgage Calculator', icon: <Calculator className="h-5 w-5" />, description: 'Quick mortgage analysis' },
+];
 
 interface FubContact {
   id: number;
@@ -37,10 +44,31 @@ function authHeaders() {
   };
 }
 
+function mortgageOnlyData(data: ReturnType<ReturnType<typeof useCalculatorState>['getCalculationData']>) {
+  return {
+    ...data,
+    grossHousehold: 0,
+    income1: 0,
+    income2: 0,
+    netMonthly: 0,
+    effectiveTaxRate: undefined,
+    hasIncome2: false,
+    gds: 0,
+    tds: 0,
+    housingPercent: 0,
+    budget: undefined,
+    needsItems: [],
+    wantsItems: [],
+    savingsItems: [],
+  };
+}
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const cs = useCalculatorState();
+
+  const [mode, setMode] = useState<Mode>('full');
 
   const [query, setQuery] = useState('');
   const [searchResults, setSearchResults] = useState<FubContact[]>([]);
@@ -122,8 +150,9 @@ export default function DashboardPage() {
   };
 
   const getCalcData = useCallback(() => {
-    return cs.getCalculationData();
-  }, [cs]);
+    const data = cs.getCalculationData();
+    return mode === 'mortgage' ? mortgageOnlyData(data) : data;
+  }, [cs, mode]);
 
   const saveNote = useCallback(async (): Promise<number | null> => {
     const res = await fetch('/api/calculations', {
@@ -222,7 +251,7 @@ export default function DashboardPage() {
     toast({ title: 'Scenario loaded', description: 'Calculator pre-filled from saved data.' });
   };
 
-  const emailLabel = 'Affordability Report';
+  const emailLabel = mode === 'mortgage' ? 'Mortgage Summary' : 'Affordability Report';
 
   const clientBanner = selectedClient ? (
     <div className="rounded-2xl border-2 border-accent bg-accent/5 p-5 flex items-center justify-between">
@@ -299,6 +328,35 @@ export default function DashboardPage() {
     <Layout>
       <div className="bg-muted py-8 pb-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+
+          {/* =========================================================== */}
+          {/* MODE TABS                                                    */}
+          {/* =========================================================== */}
+          <div>
+            <div className="flex w-full rounded-2xl border border-border bg-white shadow-sm p-1.5 gap-1">
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setMode(tab.id)}
+                  className={cn(
+                    'flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition-all',
+                    mode === tab.id
+                      ? 'bg-accent text-accent-foreground shadow-md'
+                      : 'text-muted-foreground hover:text-primary hover:bg-muted/60'
+                  )}
+                >
+                  {tab.icon}
+                  <span className="hidden sm:block">{tab.label}</span>
+                  <span className="sm:hidden">{tab.id === 'full' ? 'Affordability' : 'Mortgage'}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 ml-1 text-xs text-muted-foreground">
+              {TABS.find((t) => t.id === mode)?.description}
+              {mode === 'mortgage' && <span className="ml-2 font-medium text-accent">· Emails will send a Mortgage Summary only</span>}
+              {mode === 'full' && <span className="ml-2 font-medium text-accent">· Emails will send the full Affordability Report</span>}
+            </p>
+          </div>
 
           {/* =========================================================== */}
           {/* CLIENT SELECTOR                                              */}
@@ -406,7 +464,7 @@ export default function DashboardPage() {
           {/* =========================================================== */}
           {/* CALCULATOR                                                   */}
           {/* =========================================================== */}
-          <CalculatorSections cs={cs} actionSlot={agentActionBar} clientBanner={clientBanner} />
+          <CalculatorSections cs={cs} actionSlot={agentActionBar} clientBanner={clientBanner} mode={mode} />
 
           {/* =========================================================== */}
           {/* CLIENT HISTORY                                               */}

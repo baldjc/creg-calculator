@@ -19,7 +19,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-muted font-sans flex flex-col">
-      <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-primary shadow-xl">
+      <header className="sticky top-0 w-full border-b border-white/10 bg-primary" style={{ zIndex: 1000, boxShadow: '0 2px 4px rgba(0,0,0,0.2)' }}>
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href={isAgent ? '/dashboard' : '/'} className="flex items-center transition-opacity hover:opacity-80">
             <img src={cregLogo} alt="Chamberlain Real Estate Group" className="hidden sm:block h-9 w-auto" />

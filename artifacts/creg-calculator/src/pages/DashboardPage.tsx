@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { Search, X, User, Mail, Phone, Save, Send, CheckCheck, History, ChevronRight, AlertCircle } from 'lucide-react';
+import { Search, X, User, Mail, Phone, Save, Send, CheckCheck, History, ChevronRight, AlertCircle, Home as HomeIcon, Calculator } from 'lucide-react';
 import { getToken } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -8,6 +8,13 @@ import { useCalculatorState } from '@/hooks/useCalculatorState';
 import { CalculatorSections } from '@/components/CalculatorSections';
 import { formatCurrency } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
+
+type Mode = 'full' | 'mortgage';
+
+const TABS: { id: Mode; label: string; icon: React.ReactNode; description: string }[] = [
+  { id: 'full', label: 'Affordability Calculator', icon: <HomeIcon className="h-5 w-5" />, description: 'Income → Budget → Mortgage' },
+  { id: 'mortgage', label: 'Mortgage Calculator', icon: <Calculator className="h-5 w-5" />, description: 'Quick mortgage analysis' },
+];
 
 interface FubContact {
   id: number;
@@ -37,10 +44,31 @@ function authHeaders() {
   };
 }
 
+function mortgageOnlyData(data: ReturnType<ReturnType<typeof useCalculatorState>['getCalculationData']>) {
+  return {
+    ...data,
+    grossHousehold: 0,
+    income1: 0,
+    income2: 0,
+    netMonthly: 0,
+    effectiveTaxRate: undefined,
+    hasIncome2: false,
+    gds: 0,
+    tds: 0,
+    housingPercent: 0,
+    budget: undefined,
+    needsItems: [],
+    wantsItems: [],
+    savingsItems: [],
+  };
+}
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const cs = useCalculatorState();
+
+  const [mode, setMode] = useState<Mode>('full');
 
   const [query, setQuery] = useState('');
   const [searchResults, setSearchResults] = useState<FubContact[]>([]);
@@ -96,7 +124,7 @@ export default function DashboardPage() {
         setFubError(errData.error ?? `FUB search failed (${res.status}). Check your API key or try again.`);
         setSearchResults([]);
       }
-    } catch (err) {
+    } catch {
       setFubError('Could not reach Follow Up Boss. Please check your connection and try again.');
       setSearchResults([]);
     } finally {
@@ -121,12 +149,17 @@ export default function DashboardPage() {
     setSearchResults([]);
   };
 
+  const getCalcData = useCallback(() => {
+    const data = cs.getCalculationData();
+    return mode === 'mortgage' ? mortgageOnlyData(data) : data;
+  }, [cs, mode]);
+
   const saveNote = useCallback(async (): Promise<number | null> => {
     const res = await fetch('/api/calculations', {
       method: 'POST',
       headers: authHeaders(),
       body: JSON.stringify({
-        calculationData: cs.getCalculationData(),
+        calculationData: getCalcData(),
         clientEmail: selectedClient?.email ?? undefined,
       }),
     });
@@ -135,7 +168,7 @@ export default function DashboardPage() {
       return data.calculationId as number;
     }
     return null;
-  }, [cs, selectedClient]);
+  }, [getCalcData, selectedClient]);
 
   const sendEmail = useCallback(async (calcId: number, toEmail: string, ccEmail?: string) => {
     const res = await fetch('/api/calculations/email', {
@@ -218,6 +251,8 @@ export default function DashboardPage() {
     toast({ title: 'Scenario loaded', description: 'Calculator pre-filled from saved data.' });
   };
 
+  const emailLabel = mode === 'mortgage' ? 'Mortgage Summary' : 'Affordability Report';
+
   const clientBanner = selectedClient ? (
     <div className="rounded-2xl border-2 border-accent bg-accent/5 p-5 flex items-center justify-between">
       <div className="flex items-center gap-4">
@@ -245,11 +280,11 @@ export default function DashboardPage() {
           </button>
           <button onClick={handleEmail} disabled={isEmailing} className="flex items-center gap-2 rounded-xl bg-accent px-6 py-3 font-semibold text-white hover:bg-accent/90 transition-all disabled:opacity-70">
             {isEmailing ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <Mail className="h-4 w-4" />}
-            Email to {selectedClient.name || 'Client'}
+            Email {emailLabel} to {selectedClient.name || 'Client'}
           </button>
           <button onClick={handleBoth} disabled={isBoth} className="flex items-center gap-2 rounded-xl border-2 border-primary bg-white px-6 py-3 font-semibold text-primary hover:bg-muted transition-all disabled:opacity-70">
             {isBoth ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent" /> : <CheckCheck className="h-4 w-4" />}
-            Save Note + Email
+            Save Note + Email {emailLabel}
           </button>
         </>
       ) : (
@@ -264,7 +299,7 @@ export default function DashboardPage() {
             className="flex items-center gap-2 rounded-xl bg-accent px-6 py-3 font-semibold text-white hover:bg-accent/90 transition-all disabled:opacity-70"
           >
             {isEmailing ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <Send className="h-4 w-4" />}
-            Email to...
+            Email {emailLabel} to...
           </button>
         </>
       )}
@@ -292,7 +327,36 @@ export default function DashboardPage() {
   return (
     <Layout>
       <div className="bg-muted py-8 pb-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
+
+          {/* =========================================================== */}
+          {/* MODE TABS                                                    */}
+          {/* =========================================================== */}
+          <div>
+            <div className="flex w-full rounded-2xl border border-border bg-white shadow-sm p-1.5 gap-1">
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setMode(tab.id)}
+                  className={cn(
+                    'flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition-all',
+                    mode === tab.id
+                      ? 'bg-accent text-accent-foreground shadow-md'
+                      : 'text-muted-foreground hover:text-primary hover:bg-muted/60'
+                  )}
+                >
+                  {tab.icon}
+                  <span className="hidden sm:block">{tab.label}</span>
+                  <span className="sm:hidden">{tab.id === 'full' ? 'Affordability' : 'Mortgage'}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 ml-1 text-xs text-muted-foreground">
+              {TABS.find((t) => t.id === mode)?.description}
+              {mode === 'mortgage' && <span className="ml-2 font-medium text-accent">· Emails will send a Mortgage Summary only</span>}
+              {mode === 'full' && <span className="ml-2 font-medium text-accent">· Emails will send the full Affordability Report</span>}
+            </p>
+          </div>
 
           {/* =========================================================== */}
           {/* CLIENT SELECTOR                                              */}
@@ -400,7 +464,7 @@ export default function DashboardPage() {
           {/* =========================================================== */}
           {/* CALCULATOR                                                   */}
           {/* =========================================================== */}
-          <CalculatorSections cs={cs} actionSlot={agentActionBar} clientBanner={clientBanner} />
+          <CalculatorSections cs={cs} actionSlot={agentActionBar} clientBanner={clientBanner} mode={mode} />
 
           {/* =========================================================== */}
           {/* CLIENT HISTORY                                               */}

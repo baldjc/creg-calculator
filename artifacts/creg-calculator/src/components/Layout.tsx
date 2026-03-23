@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'wouter';
-import { LogOut, LayoutDashboard, Calculator } from 'lucide-react';
+import { LogOut, Calculator } from 'lucide-react';
 import { logout } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
@@ -29,32 +29,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-1">
             {isAgent && (
-              <>
-                <Link
-                  href="/calculator"
-                  className={cn(
-                    "flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all",
-                    location === '/calculator'
-                      ? "bg-white/15 text-white"
-                      : "text-white/70 hover:text-white hover:bg-white/10"
-                  )}
-                >
-                  <Calculator className="h-4 w-4" />
-                  Calculator
-                </Link>
-                <Link
-                  href="/dashboard"
-                  className={cn(
-                    "flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all",
-                    location === '/dashboard'
-                      ? "bg-white/15 text-white"
-                      : "text-white/70 hover:text-white hover:bg-white/10"
-                  )}
-                >
-                  <LayoutDashboard className="h-4 w-4" />
-                  Client Calculator
-                </Link>
-              </>
+              <Link
+                href="/dashboard"
+                className={cn(
+                  "flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all",
+                  location === '/dashboard'
+                    ? "bg-white/15 text-white"
+                    : "text-white/70 hover:text-white hover:bg-white/10"
+                )}
+              >
+                <Calculator className="h-4 w-4" />
+                Calculator
+              </Link>
             )}
 
             {user && (

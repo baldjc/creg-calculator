@@ -10,7 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { checkEmail, requestCode, verifyCode, setToken } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import cregWideLogoTransparent from '@/assets/creg-wide-logo-transparent.png';
-import cregLockupTall from '@/assets/creg-lockup-tall.png';
+import cregGLogoDark from '@/assets/creg-g-dark.png';
 import cregLockupWide from '@/assets/creg-lockup-wide.png';
 
 type Step = 'form' | 'code';
@@ -192,8 +192,8 @@ export default function LandingPage() {
 
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <div className="lp-fade-up flex justify-center mb-10">
-            <div className="rounded-2xl overflow-hidden bg-black inline-block">
-              <img src={cregLockupTall} alt="Chamberlain Real Estate Group | Real Broker" className="h-40 w-auto block" />
+            <div className="rounded-full overflow-hidden bg-black inline-block shadow-lg shadow-black/40">
+              <img src={cregGLogoDark} alt="Chamberlain Real Estate Group" className="h-28 w-28 block" />
             </div>
           </div>
           <div className="lp-fade-up">

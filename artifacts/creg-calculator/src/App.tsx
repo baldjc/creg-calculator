@@ -1,23 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import LandingPage from "@/pages/LandingPage";
 import CalculatorPage from "@/pages/CalculatorPage";
+import DashboardPage from "@/pages/DashboardPage";
 import NotFound from "@/pages/not-found";
-import { getMe, type AuthUser } from "@/lib/auth";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 
 const queryClient = new QueryClient();
 
-function ProtectedRoute({ user, loading, children }: { user: AuthUser | null; loading: boolean; children: React.ReactNode }) {
+function ProtectedRoute({ children, allowedTypes }: { children: React.ReactNode; allowedTypes?: string[] }) {
+  const { user, loading } = useAuth();
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    if (!loading && !user) {
-      setLocation("/");
+    if (loading) return;
+    if (!user) { setLocation("/"); return; }
+    if (allowedTypes && !allowedTypes.includes(user.userType)) {
+      setLocation(user.userType === "lead" ? "/calculator" : "/dashboard");
     }
-  }, [user, loading, setLocation]);
+  }, [user, loading, allowedTypes, setLocation]);
 
   if (loading) {
     return (
@@ -27,16 +31,37 @@ function ProtectedRoute({ user, loading, children }: { user: AuthUser | null; lo
     );
   }
 
-  return user ? <>{children}</> : null;
+  if (!user) return null;
+  if (allowedTypes && !allowedTypes.includes(user.userType)) return null;
+  return <>{children}</>;
 }
 
-function Router({ user, loading }: { user: AuthUser | null; loading: boolean }) {
+function RootRedirect() {
+  const { user, loading } = useAuth();
+  const [, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (loading) return;
+    if (user?.userType === "agent" || user?.userType === "admin") {
+      setLocation("/dashboard");
+    }
+  }, [user, loading, setLocation]);
+
+  return <LandingPage />;
+}
+
+function Router() {
   return (
     <Switch>
-      <Route path="/" component={LandingPage} />
+      <Route path="/" component={RootRedirect} />
       <Route path="/calculator">
-        <ProtectedRoute user={user} loading={loading}>
+        <ProtectedRoute>
           <CalculatorPage />
+        </ProtectedRoute>
+      </Route>
+      <Route path="/dashboard">
+        <ProtectedRoute allowedTypes={["agent", "admin"]}>
+          <DashboardPage />
         </ProtectedRoute>
       </Route>
       <Route component={NotFound} />
@@ -45,22 +70,15 @@ function Router({ user, loading }: { user: AuthUser | null; loading: boolean }) 
 }
 
 function App() {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    getMe()
-      .then(setUser)
-      .finally(() => setLoading(false));
-  }, []);
-
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-          <Router user={user} loading={loading} />
-        </WouterRouter>
-        <Toaster />
+        <AuthProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+            <Router />
+          </WouterRouter>
+          <Toaster />
+        </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

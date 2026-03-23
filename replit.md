@@ -73,7 +73,7 @@ Run tests: `node shared/tests.js` (68 tests, all pass)
 - Phase 2 ✅ — Landing page + calculator UI (CREG branding, all 3 sections)
 - Phase 3 ✅ — Database + authentication (PostgreSQL schema, SendGrid email verification, session management)
 - Phase 4 ✅ — Follow Up Boss CRM integration (lead sync, agent alerts, calculation notes, save endpoint)
-- Phase 5 — Team dashboard
+- Phase 5 ✅ — Team dashboard (AuthContext, shared CalculatorSections, DashboardPage, FUB search routes, email endpoint)
 - Phase 6 — Auto-save + email templates
 - Phase 7 — Validation + edge cases + privacy page
 - Phase 8 — Deploy + custom domain (calculator.chamberlaingroup.ca)

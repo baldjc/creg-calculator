@@ -1,0 +1,85 @@
+  Build the team dashboard for @chamberlaingroup.ca users. This is
+  where agents manage client calculations.                            
+                                                                      
+  Route: /dashboard                                                   
+                                                                      
+  Only accessible to users with userType 'agent' or 'admin'. Redirect 
+  leads to /calculator.                                               
+                                                                      
+  Dashboard Layout                                                    
+                                                 
+  Top nav bar (dark charcoal #222):                                   
+  - CREG logo (left)                                        
+  - "Calculator" link | "Dashboard" link (centre, highlight active)   
+  - Agent name + "Logout" button (right)                           
+                                                                      
+  Dashboard Sections                                                  
+                                                                      
+  1. Client Selector (top of page)                                    
+                                                            
+  - Search input: "Search clients by name or email..."                
+  - Calls GET /api/fub/search?q={query} which proxies to FUB
+  searchContacts                                                      
+  - Shows results in a dropdown with name, email, phone     
+  - Selecting a client loads their info and pre-fills the calculator  
+  - "Quick Calc (no client)" button to use calculator without         
+  selecting a client                                                  
+                                                                      
+  2. Calculator (same as lead calculator)                             
+                                                            
+  - Identical to the /calculator page                                 
+  - But with additional controls at the top:                
+    - If client selected: show client name/email banner               
+    - "Save as Note to FUB" button — pushes the formatted note        
+    - "Email Summary to Client" button — sends branded email via FUB  
+    - "Save Note + Email" button — does both                          
+  - If no client selected: show "Save" button (saves to our DB only)  
+  and "Email to..." button that prompts for a client email address,   
+  then sends the branded summary to that email via FUB                
+                                                                      
+  3. Client History (below calculator)                      
+                                                 
+  - Table showing saved calculations
+  - Columns: Date, Client Name, Client Email, Purchase Price, Down
+  Payment, Monthly Cost                                               
+  - Click a row to load that calculation back into the calculator
+  - Agents see only calculations for clients assigned to them in FUB  
+  - Admins (jared@chamberlaingroup.ca, jessica@chamberlaingroup.ca)   
+  see ALL calculations                                                
+                                                                      
+  New API Endpoints                                                   
+                                                            
+  GET /api/fub/search?q={query}                                       
+  - Auth required (agent/admin only)
+  - Proxies to FUB searchContacts                                     
+  - Returns simplified contact list: [{ id, name, email, phone }]
+                                                                      
+  GET /api/fub/my-clients
+  - Auth required (agent/admin only)                                  
+  - For agents: calls FUB API to get contacts assigned to the
+  logged-in agent                                                     
+  - For admins: returns all contacts (or a recent subset)             
+  - Returns [{ id, name, email, phone, lastCalculation }]
+                                                                      
+  POST /api/calculations/email                                        
+  - Auth required (agent/admin only)                                  
+  - Body: { calculationId, clientEmail }                              
+  - Sends a branded HTML email to the client with the calculation
+  summary                                                             
+  - Email template:
+    - CREG branding (logo, colours)                                   
+    - "Your Mortgage Scenario from Chamberlain Real Estate Group"     
+    - All calculation details formatted nicely                   
+    - Agent's name and email at the bottom (pulled from the logged-in 
+  agent's profile)                                                   
+    - "Have questions? Reply to this email to reach your agent        
+  directly."                                                
+                                                                      
+  Navigation Updates                                        
+                                                                      
+  - Leads: show "Calculator" in nav, no Dashboard link                
+  - Agents/Admins: show both "Calculator" and "Dashboard" links
+  - If agent/admin goes to /, redirect to /dashboard                  
+  - If lead goes to /dashboard, redirect to /calculator               
+                                                                      
+  ---  

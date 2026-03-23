@@ -1,13 +1,12 @@
 import { Link, useLocation } from 'wouter';
-import { LogOut, Calculator } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { logout } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
-import { cn } from '@/lib/utils';
 import cregLogo from '@/assets/creg-navbar-logo.png';
 import cregIcon from '@/assets/cg-logo-dark-icon.png';
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const [location, setLocation] = useLocation();
+  const [, setLocation] = useLocation();
   const { user, setUser } = useAuth();
   const isAgent = user?.userType === 'agent' || user?.userType === 'admin';
 
@@ -27,24 +26,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <img src={cregIcon} alt="Chamberlain Real Estate Group" className="block sm:hidden h-9 w-9 object-contain" />
           </Link>
 
-          <div className="flex items-center gap-1">
-            {isAgent && (
-              <Link
-                href="/dashboard"
-                className={cn(
-                  "flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all",
-                  location === '/dashboard'
-                    ? "bg-white/15 text-white"
-                    : "text-white/70 hover:text-white hover:bg-white/10"
-                )}
-              >
-                <Calculator className="h-4 w-4" />
-                Calculator
-              </Link>
-            )}
-
+          <div className="flex items-center gap-3">
             {user && (
-              <div className="flex items-center gap-3 ml-4 pl-4 border-l border-white/20">
+              <>
                 {isAgent && (
                   <span className="hidden text-sm font-medium text-white/70 sm:inline-block">
                     {user.firstName ? `${user.firstName} ${user.lastName ?? ''}`.trim() : user.email}
@@ -54,11 +38,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   <LogOut className="h-4 w-4" />
                   <span className="hidden sm:inline">Sign Out</span>
                 </button>
-              </div>
+              </>
             )}
 
             {!user && (
-              <span className="hidden text-sm font-medium text-white/70 sm:inline-block ml-4">
+              <span className="hidden text-sm font-medium text-white/70 sm:inline-block">
                 Real Broker
               </span>
             )}

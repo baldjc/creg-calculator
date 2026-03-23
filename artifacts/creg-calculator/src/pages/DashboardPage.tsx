@@ -13,7 +13,7 @@ type Mode = 'full' | 'mortgage';
 
 const TABS: { id: Mode; label: string; icon: React.ReactNode; description: string }[] = [
   { id: 'full', label: 'Affordability Calculator', icon: <HomeIcon className="h-5 w-5" />, description: 'Income → Budget → Mortgage' },
-  { id: 'mortgage', label: 'Mortgage Calculator', icon: <Calculator className="h-5 w-5" />, description: 'Quick mortgage analysis' },
+  { id: 'mortgage', label: 'Affordability Calculator', icon: <Calculator className="h-5 w-5" />, description: 'Quick mortgage analysis' },
 ];
 
 interface FubContact {
@@ -110,7 +110,7 @@ export default function DashboardPage() {
   }, []);
 
   const doSearch = useCallback(async (q: string) => {
-    if (!q.trim()) { setSearchResults([]); setFubError(null); return; }
+    if (q.trim().length < 2) { setSearchResults([]); setFubError(null); return; }
     setIsSearching(true);
     setFubError(null);
     try {
@@ -389,7 +389,7 @@ export default function DashboardPage() {
                         type="text"
                         value={query}
                         onChange={e => setQuery(e.target.value)}
-                        placeholder="Search clients by name or email..."
+                        placeholder="Search by name, email, or phone..."
                         className="w-full rounded-xl border border-border pl-11 pr-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/10"
                       />
                       {isSearching && (
@@ -428,9 +428,9 @@ export default function DashboardPage() {
                     </div>
                   )}
 
-                  {!isSearching && query && searchResults.length === 0 && !fubError && dropdownOpen && (
+                  {!isSearching && query.trim().length >= 2 && searchResults.length === 0 && !fubError && dropdownOpen && (
                     <div className="absolute z-50 mt-2 w-full rounded-xl border border-border bg-white shadow-xl px-5 py-4 text-sm text-muted-foreground">
-                      No clients found for "{query}"
+                      No clients found in Follow Up Boss
                     </div>
                   )}
 

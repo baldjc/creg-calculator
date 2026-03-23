@@ -136,11 +136,22 @@ export async function getAssignedAgent(personId: number): Promise<{ name?: strin
 }
 
 export async function searchContacts(query: string): Promise<FubContact[]> {
+  if (!query.trim()) return [];
   try {
-    const res = await fubFetch(`/people?search=${encodeURIComponent(query)}`);
-    if (!res.ok) return [];
+    const res = await fubFetch(`/people?search=${encodeURIComponent(query)}&limit=20`);
+    if (!res.ok) {
+      logger.warn({ status: res.status, query }, "FUB searchContacts (search) failed");
+      return [];
+    }
     const data = await res.json() as { people?: FubContact[] };
-    return data.people ?? [];
+    const people = data.people ?? [];
+
+    if (people.length > 0) return people;
+
+    const res2 = await fubFetch(`/people?name=${encodeURIComponent(query)}&limit=20`);
+    if (!res2.ok) return [];
+    const data2 = await res2.json() as { people?: FubContact[] };
+    return data2.people ?? [];
   } catch (err) {
     logger.error({ err, query }, "FUB searchContacts error");
     return [];

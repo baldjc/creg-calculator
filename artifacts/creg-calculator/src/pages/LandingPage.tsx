@@ -11,7 +11,7 @@ import { checkEmail, requestCode, verifyCode, setToken } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import cregWideLogoTransparent from '@/assets/creg-wide-logo-transparent.png';
 import cregGLogoDark from '@/assets/creg-g-dark.png';
-import cregLockupWideDark from '@/assets/creg-lockup-wide-dark.png';
+import cregLockupWide from '@/assets/creg-lockup-wide.png';
 
 type Step = 'form' | 'code';
 type FormMode = 'unknown' | 'new-lead' | 'returning' | 'team';
@@ -316,8 +316,8 @@ export default function LandingPage() {
                 ))}
               </ul>
 
-              <div className="mt-10 overflow-hidden rounded-2xl">
-                <img src={cregLockupWideDark} alt="Chamberlain Real Estate Group | Real Broker" className="w-full block" />
+              <div className="mt-10 overflow-hidden rounded-2xl bg-[#222]">
+                <img src={cregLockupWide} alt="Chamberlain Real Estate Group | Real Broker" className="w-full block" />
               </div>
             </div>
 

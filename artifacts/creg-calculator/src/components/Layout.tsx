@@ -50,7 +50,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                   )}
                 >
                   <LayoutDashboard className="h-4 w-4" />
-                  Dashboard
+                  Client Calculator
                 </Link>
               </>
             )}

@@ -33,6 +33,7 @@ router.get("/fub/search", requireAuth, requireAgentOrAdmin, async (req, res): Pr
       email: c.emails?.[0]?.value ?? "",
       phone: c.phones?.[0]?.value ?? "",
       assignedTo: c.assignedTo ?? "",
+      lender: c.assignedLender ?? "",
     })),
   });
 });
@@ -48,6 +49,7 @@ router.get("/fub/my-clients", requireAuth, requireAgentOrAdmin, async (req, res)
       email: c.emails?.[0]?.value ?? "",
       phone: c.phones?.[0]?.value ?? "",
       assignedTo: c.assignedTo ?? "",
+      lender: c.assignedLender ?? "",
     })),
   });
 });

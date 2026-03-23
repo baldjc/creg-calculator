@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { Search, X, User, Mail, Phone, Save, Send, CheckCheck, History, ChevronRight, AlertCircle, Home as HomeIcon, Calculator } from 'lucide-react';
+import { Search, X, User, Mail, Phone, Save, Send, CheckCheck, History, ChevronRight, AlertCircle, Home as HomeIcon, Calculator, ExternalLink } from 'lucide-react';
 import { getToken } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -22,6 +22,7 @@ interface FubContact {
   email: string;
   phone: string;
   assignedTo?: string;
+  lender?: string;
 }
 
 interface SavedCalculation {
@@ -256,15 +257,34 @@ export default function DashboardPage() {
   const clientBanner = selectedClient ? (
     <div className="rounded-2xl border-2 border-accent bg-accent/5 p-5 flex items-center justify-between">
       <div className="flex items-center gap-4">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground font-bold text-lg">
+        <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground font-bold text-lg">
           {(selectedClient.name || selectedClient.email).charAt(0).toUpperCase()}
         </div>
         <div>
-          <p className="font-semibold text-primary text-lg">{selectedClient.name || '(No Name)'}</p>
-          <p className="text-sm text-muted-foreground">{selectedClient.email} {selectedClient.phone && `· ${selectedClient.phone}`}</p>
+          <div className="flex items-center gap-2">
+            <p className="font-semibold text-primary text-lg">{selectedClient.name || '(No Name)'}</p>
+            <a
+              href={`https://app.followupboss.com/2/people/view/${selectedClient.id}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 text-xs font-medium text-accent hover:text-accent/80 transition-colors"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              View in FUB
+            </a>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {selectedClient.email}{selectedClient.phone && ` · ${selectedClient.phone}`}
+          </p>
+          <p className="text-xs mt-0.5">
+            {selectedClient.lender
+              ? <span className="text-muted-foreground">Lender: <span className="font-medium text-primary">{selectedClient.lender}</span></span>
+              : <span style={{ color: '#8e8e8e' }}>No lender assigned</span>
+            }
+          </p>
         </div>
       </div>
-      <button onClick={clearClient} className="text-muted-foreground hover:text-destructive transition-colors">
+      <button onClick={clearClient} className="text-muted-foreground hover:text-destructive transition-colors ml-4">
         <X className="h-5 w-5" />
       </button>
     </div>
@@ -444,18 +464,35 @@ export default function DashboardPage() {
               ) : (
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground font-bold text-lg">
+                    <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground font-bold text-lg">
                       {(selectedClient.name || selectedClient.email).charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <p className="font-semibold text-primary">{selectedClient.name || '(No Name)'}</p>
+                      <div className="flex items-center gap-2">
+                        <p className="font-semibold text-primary">{selectedClient.name || '(No Name)'}</p>
+                        <a
+                          href={`https://app.followupboss.com/2/people/view/${selectedClient.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center gap-1 text-xs font-medium text-accent hover:text-accent/80 transition-colors"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          View in FUB
+                        </a>
+                      </div>
                       <div className="flex gap-3 text-sm text-muted-foreground">
                         {selectedClient.email && <span className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" />{selectedClient.email}</span>}
                         {selectedClient.phone && <span className="flex items-center gap-1"><Phone className="h-3.5 w-3.5" />{selectedClient.phone}</span>}
                       </div>
+                      <p className="text-xs mt-0.5">
+                        {selectedClient.lender
+                          ? <span className="text-muted-foreground">Lender: <span className="font-medium text-primary">{selectedClient.lender}</span></span>
+                          : <span style={{ color: '#8e8e8e' }}>No lender assigned</span>
+                        }
+                      </p>
                     </div>
                   </div>
-                  <span className="rounded-full bg-success/10 px-3 py-1 text-xs font-semibold text-success">Selected</span>
+                  <span className="rounded-full bg-success/10 px-3 py-1 text-xs font-semibold text-success flex-shrink-0">Selected</span>
                 </div>
               )}
             </div>

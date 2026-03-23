@@ -303,7 +303,10 @@ export default function DashboardPage() {
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
                   <User className="h-5 w-5" />
                 </div>
-                <h2 className="font-display text-2xl font-bold text-primary">Client Selector</h2>
+                <div>
+                  <h2 className="font-display text-2xl font-bold text-primary">Client Selector</h2>
+                  <p className="text-sm text-muted">Search below to find the name of the lead in Follow Up Boss</p>
+                </div>
               </div>
               {selectedClient && (
                 <button onClick={clearClient} className="flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-2 text-sm text-muted-foreground hover:text-destructive hover:border-destructive/30 transition-all">

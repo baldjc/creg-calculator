@@ -10,10 +10,12 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@sendgrid/mail": "^8.1.6",
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",
     "cookie-parser": "^1.4.7",
     "cors": "^2",
+    "crypto": "^1.0.1",
     "drizzle-orm": "catalog:",
     "express": "^5",
     "pino": "^9",

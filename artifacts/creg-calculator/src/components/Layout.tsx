@@ -1,9 +1,16 @@
 import { Link, useLocation } from 'wouter';
 import { Building2, LogOut } from 'lucide-react';
+import { logout } from '@/lib/auth';
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const isCalculator = location === '/calculator';
+
+  const handleSignOut = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    await logout();
+    setLocation('/');
+  };
 
   return (
     <div className="min-h-screen bg-muted font-sans flex flex-col">
@@ -22,10 +29,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
               Real Broker
             </span>
             {isCalculator && (
-              <Link href="/" className="flex items-center gap-2 text-sm text-white/80 hover:text-white transition-colors">
+              <button onClick={handleSignOut} className="flex items-center gap-2 text-sm text-white/80 hover:text-white transition-colors">
                 <LogOut className="h-4 w-4" />
                 Sign Out
-              </Link>
+              </button>
             )}
           </div>
         </div>

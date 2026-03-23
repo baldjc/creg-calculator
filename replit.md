@@ -69,14 +69,23 @@ Pure JavaScript math functions used by both frontend and backend:
 Run tests: `node shared/tests.js` (68 tests, all pass)
 
 ### Build Phases
-- Phase 1 ✅ — Math engine + tests
-- Phase 2 — Landing page + calculator UI (CREG branding)
-- Phase 3 — Database + authentication (SendGrid)
+- Phase 1 ✅ — Math engine + tests (68/68 passing)
+- Phase 2 ✅ — Landing page + calculator UI (CREG branding, all 3 sections)
+- Phase 3 ✅ — Database + authentication (PostgreSQL schema, SendGrid email verification, session management)
 - Phase 4 — Follow Up Boss integration
 - Phase 5 — Team dashboard
 - Phase 6 — Auto-save + email templates
 - Phase 7 — Validation + edge cases + privacy page
 - Phase 8 — Deploy + custom domain (calculator.chamberlaingroup.ca)
+
+### Auth System (Phase 3)
+- **DB Tables**: users, verification_codes, sessions, calculations (Drizzle ORM)
+- **User types**: lead (public), agent (@chamberlaingroup.ca), admin (jared/jessica@chamberlaingroup.ca)
+- **API routes**: POST /api/auth/check-email, /request-code, /verify-code, /logout, GET /api/auth/me
+- **SendGrid**: Sends branded 6-digit code emails from noreply@chamberlaingroup.ca
+- **Rate limiting**: Max 3 codes per email per 15 minutes; max 3 verify attempts per code
+- **Sessions**: Leads expire after 30 days; agents/admins never expire
+- **Frontend**: Smart form (hides name/phone for returning leads and team), email blur check, real API calls, localStorage token, route protection on /calculator
 
 ## Packages
 

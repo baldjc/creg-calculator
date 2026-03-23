@@ -1,0 +1,131 @@
+  Add authentication with email verification codes. Use PostgreSQL for
+   the database and SendGrid for sending emails.
+
+  Database Schema
+
+  Create these tables:
+
+  1. users
+    - id: UUID primary key
+    - email: unique, not null
+    - first_name: string
+    - last_name: string
+    - phone: string
+    - user_type: enum ('lead', 'agent', 'admin')
+    - created_at: timestamp
+    - updated_at: timestamp
+
+  User type rules:
+    - If email ends with @chamberlaingroup.ca → check admin list
+    - Admin emails: jared@chamberlaingroup.ca,
+  jessica@chamberlaingroup.ca
+    - All other @chamberlaingroup.ca emails → 'agent'
+    - All other emails → 'lead'
+  2. verification_codes
+    - id: UUID primary key
+    - email: string, not null
+    - code: 6-digit string
+    - expires_at: timestamp (10 minutes from creation)
+    - attempts: integer, default 0
+    - used: boolean, default false
+    - created_at: timestamp
+  3. sessions
+    - id: UUID primary key
+    - user_id: foreign key to users
+    - token: unique string
+    - expires_at: timestamp
+        - Lead sessions: 30 days
+      - Agent/Admin sessions: no expiry (until explicit logout)
+    - created_at: timestamp
+  4. calculations
+    - id: UUID primary key
+    - user_id: foreign key to users
+    - client_email: string (nullable — for agent calculations on
+  behalf of clients)
+    - calculation_data: JSONB (stores all inputs and results)
+    - created_at: timestamp
+
+  API Endpoints
+
+  POST /api/auth/request-code
+  - Body: { email, firstName, lastName, phone }
+  - If @chamberlaingroup.ca email: only require email (no name/phone
+  needed)
+  - If email already exists in our users table (returning lead): only
+  require email, skip name/phone. Return { success: true, isReturning:
+   true } so the frontend knows to skip form fields.
+  - If new lead: require all fields (firstName, lastName, phone)
+  - Generate 6-digit code, store in verification_codes
+  - Send code via SendGrid to the email
+  - Rate limit: max 3 codes per email per 15 minutes
+  - Response: { success: true, isTeamMember: boolean, isReturning:
+  boolean }
+
+  POST /api/auth/verify-code
+  - Body: { email, code }
+  - Check code exists, not expired, not used, attempts < 3
+  - If wrong code: increment attempts
+  - If correct: mark as used, create/update user, create session
+  - Response: { success: true, token, user: { email, firstName,
+  lastName, userType } }
+
+  POST /api/auth/logout
+  - Header: Authorization: Bearer
+  - Delete session
+  - Response: { success: true }
+
+  GET /api/auth/me
+  - Header: Authorization: Bearer
+  - Validate session token and expiry
+  - Response: { user: { id, email, firstName, lastName, userType } }
+
+  Frontend Auth Flow
+
+  The landing page always shows the full form (first name, last name,
+  email, phone, consent checkbox).
+
+  Smart form flow:
+  1. User enters email first
+  2. On email blur, call a lightweight check endpoint (or include in
+  request-code response): does this email already exist?
+  3. If returning lead: hide name/phone/consent fields, show message
+  "Welcome back! We've sent a verification code to your email."
+  4. If new lead: keep full form visible, require all fields
+  5. If @chamberlaingroup.ca email: hide name/phone/consent fields,
+  show team login flow
+  6. Submit to POST /api/auth/request-code
+  7. On success, show verification code input
+  8. User enters code, submits to POST /api/auth/verify-code
+  9. On success, store token in localStorage
+    - Leads → redirect to /calculator
+    - Agents/Admins → redirect to /dashboard (built in Phase 5, for
+  now redirect to /calculator)
+  10. On every page load, call GET /api/auth/me to validate session
+  11. If session invalid/expired, redirect to landing page
+
+  Add a new endpoint for the email check:
+
+  POST /api/auth/check-email
+  - Body: { email }
+  - Response: { exists: boolean, isTeamMember: boolean }
+  - This is called on email field blur to determine which form fields
+  to show
+
+  SendGrid Setup
+
+  Use SendGrid's API to send verification emails. The email should be
+  branded:
+  - From: "Chamberlain Real Estate Group" noreply@chamberlaingroup.ca
+  (or whatever SendGrid allows)
+  - Subject: "Your Verification Code"
+  - Body: Clean HTML email with CREG branding, showing the 6-digit
+  code prominently
+  - Include: "This code expires in 10 minutes."
+
+  Environment Variables Needed
+
+  - DATABASE_URL (PostgreSQL connection string — Replit provides this)
+  - SENDGRID_API_KEY
+  - SESSION_SECRET (random string for signing tokens)
+
+  ---

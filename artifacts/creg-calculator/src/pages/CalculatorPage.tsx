@@ -5,6 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Layout } from '@/components/Layout';
 import { useCalculatorState } from '@/hooks/useCalculatorState';
 import { CalculatorSections } from '@/components/CalculatorSections';
+import { YouTubeSection } from '@/components/YouTubeSection';
 import { cn } from '@/lib/utils';
 import {
   Dialog,
@@ -169,6 +170,11 @@ export default function CalculatorPage() {
           </div>
 
         </div>
+      </div>
+
+      {/* YouTube Section — leads only */}
+      <div className="bg-white border-t border-border">
+        <YouTubeSection />
       </div>
 
       {/* Share Dialog */}

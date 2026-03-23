@@ -1,0 +1,78 @@
+Add a YouTube video section that shows recent
+  videos from the Chamberlain Real Estate Group
+  YouTube channel. This section is ONLY visible to
+  leads/clients, NOT to agents or admins.
+
+  YouTube API Integration
+
+  1. Use the YouTube Data API v3 to fetch the
+  latest videos
+  2. API endpoint: GET
+  https://www.googleapis.com/youtube/v3/search
+    - Parameters:
+        - channelId — the CREG YouTube channel ID
+  (we'll need to set this)
+      - order=date
+      - maxResults=3
+      - type=video
+      - part=snippet
+    - This returns the latest 3 videos with title,
+  thumbnail, and video ID
+  3. Add a new environment variable in Replit
+  Secrets:
+    - YOUTUBE_API_KEY — a Google/YouTube Data API
+  key
+  4. Create a backend endpoint to proxy the YouTube
+   API call:
+    - GET /api/youtube/latest
+    - Returns: [{ videoId, title, thumbnail,
+  publishedAt }]
+    - Cache the results for 6 hours (so we don't
+  hit API limits on every page load)
+
+  Frontend Display
+
+  Desktop (screens 768px+):
+  - Show below the save/email buttons, before the
+  footer
+  - Heading: "Latest from Our YouTube Channel"
+  (Playfair Display, 24px)
+  - 3 video cards in a row (equal width)
+  - Each card:
+    - YouTube thumbnail image (use medium quality:
+  320x180)
+    - Video title below (Poppins, 14px, max 2
+  lines, truncate with ellipsis)
+    - Clicking the thumbnail OR title opens the
+  video on YouTube in a new tab
+  (https://www.youtube.com/watch?v={videoId})
+    - Subtle hover effect: slight scale up
+  (transform: scale(1.02)) with 0.3s transition
+
+  Mobile (screens below 768px):
+  - Show only the most recent 1 video (not all 3)
+  - Same card style, full width
+
+  Visibility Rules
+
+  - Leads/clients: Show the YouTube section
+  - Agents/admins: Do NOT show the YouTube section
+  (they don't need it)
+  - Check the user's userType to determine
+  visibility
+
+  Fallback
+
+  - If the YouTube API fails or no API key is set,
+  simply hide the section (don't show an error)
+  - If the channel has fewer than 3 videos, show
+  however many are available
+
+  ---
+  You'll need a YouTube Data API key:
+  1. Go to console.cloud.google.com
+  2. Create a project (or use an existing one)
+  3. Enable YouTube Data API v3
+  4. Go to Credentials → Create Credentials → API
+  Key
+  5. Add it to Replit Secrets as YOUTUBE_API_KEY

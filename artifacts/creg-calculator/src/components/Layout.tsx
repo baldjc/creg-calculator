@@ -4,6 +4,7 @@ import { logout } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import cregLogo from '@/assets/creg-navbar-logo.png';
+import cregIcon from '@/assets/cg-logo-dark-icon.png';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
@@ -22,7 +23,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-primary shadow-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link href={isAgent ? '/dashboard' : '/'} className="flex items-center transition-opacity hover:opacity-80">
-            <img src={cregLogo} alt="Chamberlain Real Estate Group" className="h-9 w-auto" />
+            <img src={cregLogo} alt="Chamberlain Real Estate Group" className="hidden sm:block h-9 w-auto" />
+            <img src={cregIcon} alt="Chamberlain Real Estate Group" className="block sm:hidden h-9 w-9 object-contain" />
           </Link>
 
           <div className="flex items-center gap-1">

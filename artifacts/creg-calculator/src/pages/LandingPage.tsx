@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { checkEmail, requestCode, verifyCode, setToken } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import cregWideLogoTransparent from '@/assets/creg-wide-logo-transparent.png';
+import cregIcon from '@/assets/cg-logo-dark-icon.png';
 import cregGLogo from '@/assets/creg-g-logo.png';
 import cregGHero from '@/assets/creg-g-hero.png';
 import cregLockupWide from '@/assets/creg-lockup-wide.png';
@@ -170,7 +171,8 @@ export default function LandingPage() {
       {/* ── Sticky Nav ── */}
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#222]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <img src={cregWideLogoTransparent} alt="Chamberlain Real Estate Group" className="h-9 w-auto" />
+          <img src={cregWideLogoTransparent} alt="Chamberlain Real Estate Group" className="hidden sm:block h-9 w-auto" />
+          <img src={cregIcon} alt="Chamberlain Real Estate Group" className="block sm:hidden h-9 w-9 object-contain rounded-sm" />
           <button
             onClick={scrollToForm}
             className="rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-white/20"

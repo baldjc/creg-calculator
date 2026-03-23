@@ -1,0 +1,14 @@
+packages:
+  "framer-motion": "For smooth transitions between the signup and OTP steps, and smooth section reveals."
+  "clsx": "Utility for constructing className strings conditionally."
+  "tailwind-merge": "Utility to safely merge Tailwind CSS classes."
+  "lucide-react": "Beautiful consistent icons."
+
+images:
+  - path: "artifacts/creg-calculator/public/images/hero-house.png"
+    description: "An elegant, modern, minimal line-art illustration of a luxury house. White background, sophisticated charcoal and subtle blue accents. Clean vector style, professional real estate branding."
+    aspect_ratio: "16:9"
+
+notes:
+  - Phase 2 implementation. Purely client-side calculations using ESM modules.
+  - Branding matches CREG exact specifications: Charcoal, Blue, Green, Red.

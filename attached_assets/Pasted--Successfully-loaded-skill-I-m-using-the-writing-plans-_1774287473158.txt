@@ -1,0 +1,1043 @@
+ ⎿  Successfully loaded skill
+
+⏺ I'm using the writing-plans skill to create the implementation plan.
+
+  Let me first read the final spec and explore what we're working
+  with.
+
+⏺ Read 1 file (ctrl+o to expand)
+
+⏺ Now since this is going to be built on Replit (not locally), the
+  implementation plan needs to be structured as prompts for Replit's
+  AI agent. Let me write the plan with that in mind — phased prompts
+  that build on each other.
+
+⏺ Write(CREG Replit Builds/Mortgage 
+       Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Wrote 879 lines to CREG Replit Builds/Mortgage
+     Calculator/2026-03-23-mortgage-calculator-plan.md
+       1 # CREG Mortgage Calculator — Implementation Plan
+       2
+       3 > **Build platform:** Replit AI Agent
+       4 > **Spec:** `2026-03-23-mortgage-calculator-design.md`
+          (same folder)
+       5
+       6 **Goal:** Build a branded mortgage & budget calculator
+          web app for Chamberlain Real Estate Group that serves
+          as both a lead magnet and a field tool for agents.
+       7
+       8 **Architecture:** React frontend with Node.js/Express
+         backend, PostgreSQL database, Follow Up Boss API integ
+         ration, email-based authentication via SendGrid.
+       9
+      10 **Tech Stack:** React, Node.js, Express, PostgreSQL, S
+         endGrid, Follow Up Boss API
+     … +869 lines (ctrl+o to expand)
+
+⏺ Now let me run the plan review.
+
+⏺ superpowers:code-reviewer(Review mortgage calculator plan)
+  ⎿  Done (2 tool uses · 32.3k tokens · 1m 14s)
+  (ctrl+o to expand)
+
+❯ I think we should brainstorm the name of this, as it's more than a  
+mortgage calculator as it is about their income, costs and more       
+too...                                                                
+
+❯ Affordability Calculator?                                           
+
+⏺ Good thinking — "Mortgage Calculator" undersells what this actually
+  does. "Affordability Calculator" is strong — it captures the full
+  picture (mortgage + income + living costs + budget).
+
+  A few options to consider:
+
+  1. Affordability Calculator — clean, clear, exactly what it does
+  2. Home Affordability Planner — adds "planner" which feels more
+  comprehensive than just a calculator
+  3. Homebuyer Budget Planner — emphasises the budget/living costs
+  side
+  4. Affordability & Budget Calculator — covers both but gets a bit
+  long
+  5. Home Cost Planner — short and simple
+
+  My pick is "Affordability Calculator" — it's what people actually
+  search for, it's concise, and it covers mortgage qualification +
+  income + living costs without being wordy. Works great as
+  calculator.chamberlaingroup.ca too.
+
+  What feels right to you?
+
+  While you think on the name, let me fix the issues the plan review
+  caught — the main ones are adding an "Other Monthly Debt Payments"
+  input for TDS to actually work, and handling the returning lead flow
+   properly.
+
+⏺ Read 1 file (ctrl+o to expand)
+
+⏺ Now let me apply the critical fixes to the plan. I'll update the
+  prompts to fix the issues found.
+
+⏺ Read 1 file (ctrl+o to expand)
+
+⏺ Now let me apply all the fixes in one go. The key changes needed:
+
+  1. Add "Other Monthly Debt Payments" input for TDS
+  2. Add heat allowance visibility
+  3. Handle returning lead flow in auth
+  4. Widen tax test tolerance
+  5. Add "no validation yet" notes to early prompts
+  6. Remove the Compare feature (too complex for v1)
+  7. Clarify shared utils file structure
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 6 lines, removed 2 lines
+       92  ```
+       93  Create a new web app with React frontend and Node.js
+           /Express backend using PostgreSQL.
+       94  
+       95 -FIRST, create the core calculation engine as pure Ja
+          -vaScript functions in a shared utils folder that bot
+          -h frontend and backend can use. These are Canadian m
+          -ortgage calculations — accuracy is critical.        
+       95 +IMPORTANT: Do not add any input validation in this p
+          +hase — that comes in Phase 7.                       
+       96  
+       97 -### File: src/utils/mortgageCalc.js                 
+       97 +FIRST, create the core calculation engine as pure Ja
+          +vaScript functions. Place these in a `shared/` folde
+          +r at the project root (e.g., `shared/mortgageCalc.js
+          +`, `shared/taxCalc.js`, `shared/budgetCalc.js`). Bot
+          +h the React frontend and Express backend should impo
+          +rt from this shared folder. Configure your bundler/b
+          +uild to allow this shared import path.              
+       98  
+       99 +These are Canadian mortgage calculations — accuracy 
+          +is critical.                                        
+      100 +                                                    
+      101 +### File: shared/mortgageCalc.js                    
+      102 +                                                    
+      103  Create these functions:
+      104  
+      105  1. calculateCMHC(purchasePrice, downPayment)
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 1 line, removed 1 line
+      159      - Return array of { percentage, label, benchmark
+           Amount, amountToReach, currentPercentage }
+      160      - currentPercentage = totalMonthlyCost / netMont
+           hlyIncome
+      161  
+      162 -### File: src/utils/taxCalc.js                      
+      162 +### File: shared/taxCalc.js                         
+      163  
+      164  Create these functions for Canadian (Alberta) income
+            tax:
+      165  
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 1 line, removed 1 line
+      215  
+      216  Store tax table values in a config object at the top
+            of the file with a TAX_YEAR = "2025" constant.
+      217  
+      218 -### File: src/utils/budgetCalc.js                   
+      218 +### File: shared/budgetCalc.js                      
+      219  
+      220  1. calculateBudget(netMonthlyIncome, needs, wants, s
+           avings)
+      221     - needs, wants, savings are arrays of { label, am
+           ount }
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 1 line, removed 1 line
+      237    - Min down payment for $600K: $35,000 (5% of $500K
+            + 10% of $100K)
+      238  
+      239  - $150,000 gross income (Alberta):
+      240 -  - Should produce approximately $8,400 net monthly 
+          -(verify against ca.talent.com/tax-calculator)       
+      240 +  - Should produce approximately $8,200–$8,600 net m
+          +onthly (the exact value depends on marginal bracket 
+          +calculation — verify the math step by step, don't ju
+          +st match a single number)                           
+      241  
+      242  - $800,000 purchase, 10% ($80,000) down:
+      243    - Principal: $720,000
+
+⏺ Now add the debt payments input and heat allowance to Prompt 2:
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 3 lines
+      317  - Condo Fees: currency input, default $0
+      318  - Homeowner's Insurance: currency input, default $3,
+           500
+      319    - Helper text: "Typical range for Calgary homes: $
+           2,500–$4,000/yr"
+      320 +- Heat Allowance: currency input, default $150/month
+          +, shown as read-only with small note: "Standard esti
+          +mate; your lender may use a different amount"       
+      321 +- Other Monthly Debt Payments: currency input, defau
+          +lt $0                                               
+      322 +  - Helper text: "Car loans, student loans, lines of
+          + credit, etc. — used for TDS qualification"         
+      323  
+      324  Right column — calculated results:
+      325  - Est. Monthly Mortgage (P+I): large bold number
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 2 lines, removed 1 line
+      403  - All currency inputs should format as Canadian doll
+           ars ($X,XXX.XX) on blur
+      404  - All calculations update instantly as the user type
+           s
+      405  - Mobile responsive — stack columns vertically on sm
+           all screens
+      406 -- Use the calculation functions from src/utils/ — do
+          - NOT duplicate math logic in components             
+      406 +- Use the calculation functions from shared/ folder 
+          +— do NOT duplicate math logic in components         
+      407 +- Do NOT add input validation in this phase — that c
+          +omes in Phase 7                                     
+      408  ```
+      409  
+      410  ---
+
+⏺ Now fix the returning lead flow in Prompt 3:
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 3 lines, removed 1 line
+      464  POST /api/auth/request-code
+      465  - Body: { email, firstName, lastName, phone }
+      466  - If @chamberlaingroup.ca email: only require email
+           (no name/phone needed)
+      467 +- If email already exists in our users table (return
+          +ing lead): only require email, skip name/phone. Retu
+          +rn { success: true, isReturning: true } so the front
+          +end knows to skip form fields.                      
+      468 +- If new lead: require all fields (firstName, lastNa
+          +me, phone)                                          
+      469  - Generate 6-digit code, store in verification_codes
+      470  - Send code via SendGrid to the email
+      471  - Rate limit: max 3 codes per email per 15 minutes
+      470 -- Response: { success: true, isTeamMember: boolean }
+      472 +- Response: { success: true, isTeamMember: boolean, 
+          +isReturning: boolean }                              
+      473  
+      474  POST /api/auth/verify-code
+      475  - Body: { email, code }
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 22 lines, removed 9 lines
+      490  
+      491  ### Frontend Auth Flow
+      492  
+      493 -1. Landing page signup form submits to POST /api/aut
+          -h/request-code                                      
+      494 -2. On success, show verification code input         
+      495 -3. User enters code, submits to POST /api/auth/verif
+          -y-code                                              
+      496 -4. On success, store token in localStorage, redirect
+          - to /calculator                                     
+      497 -5. On every page load, call GET /api/auth/me to vali
+          -date session                                        
+      498 -6. If session invalid/expired, redirect to landing p
+          -age                                                 
+      493 +The landing page always shows the full form (first n
+          +ame, last name, email, phone, consent checkbox).    
+      494  
+      500 -For @chamberlaingroup.ca emails:                    
+      501 -- Show a simpler login form (just email, no name/pho
+          -ne/consent)                                         
+      502 -- After verification, redirect to /dashboard (team d
+          -ashboard — we'll build this in Phase 5)             
+      495 +**Smart form flow:**                                
+      496 +1. User enters email first                          
+      497 +2. On email blur, call a lightweight check endpoint 
+          +(or include in request-code response): does this ema
+          +il already exist?                                   
+      498 +3. If returning lead: hide name/phone/consent fields
+          +, show message "Welcome back! We've sent a verificat
+          +ion code to your email."                            
+      499 +4. If new lead: keep full form visible, require all 
+          +fields                                              
+      500 +5. If @chamberlaingroup.ca email: hide name/phone/co
+          +nsent fields, show team login flow                  
+      501 +6. Submit to POST /api/auth/request-code            
+      502 +7. On success, show verification code input         
+      503 +8. User enters code, submits to POST /api/auth/verif
+          +y-code                                              
+      504 +9. On success, store token in localStorage          
+      505 +   - Leads → redirect to /calculator                
+      506 +   - Agents/Admins → redirect to /dashboard (built i
+          +n Phase 5, for now redirect to /calculator)         
+      507 +10. On every page load, call GET /api/auth/me to val
+          +idate session                                       
+      508 +11. If session invalid/expired, redirect to landing 
+          +page                                                
+      509  
+      510 +Add a new endpoint for the email check:             
+      511 +                                                    
+      512 +POST /api/auth/check-email                          
+      513 +- Body: { email }                                   
+      514 +- Response: { exists: boolean, isTeamMember: boolean
+          + }                                                  
+      515 +- This is called on email field blur to determine wh
+          +ich form fields to show                             
+      516 +                                                    
+      517  ### SendGrid Setup
+      518  
+      519  Use SendGrid's API to send verification emails. The
+           email should be branded:
+
+⏺ Now remove the Compare feature from Prompt 6 (too complex for v1)
+  and fix the email template agent phone issue:
+
+⏺ Read 1 file (ctrl+o to expand)
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 1 line, removed 2 lines
+      727    3. Show a brief success toast: "Scenario saved! Yo
+           ur agent has been notified."
+      728  - Leads can save multiple scenarios
+      729  - Show a "My Saved Scenarios" section below the calc
+           ulator:
+      730 -  - List of previously saved calculations with date 
+          -and key numbers                                     
+      730 +  - List of previously saved calculations with date 
+          +and key numbers (purchase price, down payment, month
+          +ly cost)                                            
+      731    - Click to reload a scenario into the calculator
+      732 -  - "Compare" toggle to show two scenarios side by s
+          -ide                                                 
+      732  
+      733  ### Branded Email Template
+      734  
+
+⏺ Now fix the email template to use agent info from FUB instead of
+  assuming we have their phone:
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 2 lines, removed 2 lines
+      700    - CREG branding (logo, colours)
+      701    - "Your Mortgage Scenario from Chamberlain Real Es
+           tate Group"
+      702    - All calculation details formatted nicely
+      703 -  - Agent's name and contact info at the bottom     
+      704 -  - "Have questions? Reply to this email or call [ag
+          -ent phone]"                                         
+      703 +  - Agent's name and email at the bottom (pulled fro
+          +m the logged-in agent's profile)                    
+      704 +  - "Have questions? Reply to this email to reach yo
+          +ur agent directly."                                 
+      705  
+      706  ### Navigation Updates
+      707  - Leads: show "Calculator" in nav, no Dashboard link
+
+⏺ Now let me read and fix the email template footer in Prompt 6:
+
+⏺ Read 1 file (ctrl+o to expand)
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 1 line, removed 2 lines
+      762     - Simple table from amortization data
+      763  
+      764  Footer:
+      765 -- Agent name, email, phone                          
+      765 +- Agent name and email (from logged-in agent's profi
+          +le)                                                 
+      766  - "This is an estimate for planning purposes. Consul
+           t your mortgage broker for exact qualification."
+      767  - CREG logo small
+      768 -- Unsubscribe link (for CASL compliance)            
+      768  
+      769  ### Polish
+      770  - Add loading spinners on all async operations
+
+⏺ Now add FUB error handling notes to Prompt 4:
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 6 lines
+      634  - Response: { calculations: [...] }
+      635  
+      636  Add a "Save Calculation" button to the calculator UI
+            that triggers POST /api/calculations.
+      637 +                                                    
+      638 +### Error Handling                                  
+      639 +- Wrap ALL FUB API calls in try/catch               
+      640 +- If FUB is unreachable during signup: still create 
+          +the user in our database and let them access the cal
+          +culator. Log the FUB error. Show no error to the use
+          +r — retry the FUB sync later or on next login.      
+      641 +- If FUB is unreachable during calculation save: sav
+          +e to our database, show toast "Saved locally. CRM sy
+          +nc will retry automatically." Queue for retry.      
+      642 +- Never let a FUB API failure block the user from us
+          +ing the calculator.                                 
+      643  ```
+      644  
+      645  ---
+
+⏺ Now let me also add the "Quick Calc" email flow for agents and add a
+   privacy policy placeholder to Prompt 7:
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 1 line, removed 1 line
+      676    - "Save as Note to FUB" button — pushes the format
+           ted note
+      677    - "Email Summary to Client" button — sends branded
+            email via FUB
+      678    - "Save Note + Email" button — does both
+      679 -- If no client selected: only show a "Save" button (
+          -saves to our DB but doesn't push to FUB)            
+      679 +- If no client selected: show "Save" button (saves t
+          +o our DB only) and "Email to..." button that prompts
+          + for a client email address, then sends the branded 
+          +summary to that email via FUB                       
+      680  
+      681  #### 3. Client History (below calculator)
+      682  - Table showing saved calculations
+
+⏺ Read 1 file (ctrl+o to expand)
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 10 lines
+      851  - Show skeleton loader while checking auth on page l
+           oad
+      852  - Show error message if FUB API is unreachable: "Una
+           ble to connect to CRM. Calculations still work — sav
+           e will be available when connection is restored."
+      853  - Retry failed API calls once after 3 seconds, then
+           show error
+      854 +                                                    
+      855 +### Privacy Policy Page                             
+      856 +- Create a simple /privacy page                     
+      857 +- Include standard PIPEDA/PIPA-compliant language ab
+          +out data collection:                                
+      858 +  - What data is collected (name, email, phone, calc
+          +ulation data)                                       
+      859 +  - How it's used (to provide real estate services, 
+          +send newsletters)                                   
+      860 +  - Who it's shared with (your assigned Chamberlain 
+          +Real Estate Group agent)                            
+      861 +  - How to opt out (email jared@chamberlaingroup.ca)
+      862 +- Link the "View our Privacy Policy" text on the lan
+          +ding page to this page                              
+      863 +- This is a basic placeholder — the team should have
+          + a lawyer review it                                 
+      864  ```
+      865  
+      866  ---
+
+⏺ Plan is updated with all fixes. Here's what you've got:
+
+  Two files in CREG Replit Builds/Mortgage Calculator/:
+
+  1. 2026-03-23-mortgage-calculator-design.md — the full spec
+  2. 2026-03-23-mortgage-calculator-plan.md — 8 Replit prompts to
+  build it
+
+  How to use the prompts:
+  1. Create a new Replit project (React + Node.js + PostgreSQL)
+  2. Copy Prompt 1 into Replit's AI agent → let it build → test the
+  math
+  3. Copy Prompt 2 → let it build → verify the UI and branding
+  4. Continue through Prompts 3–8 in order, testing after each
+
+  You'll need these before starting:
+  - SendGrid API key (for verification emails)
+  - Follow Up Boss API key (for CRM integration)
+  - Your CREG logo files + Real Broker logo
+
+  Once you pick the name, I'll update both documents. Are you going
+  with Affordability Calculator?
+
+✻ Baked for 8m 5s
+
+❯ yes                                                                 
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-design.md)
+  ⎿  Added 1 line, removed 1 line
+      1 -# CREG Mortgage & Budget Calculator — Design Spec     
+      1 +# CREG Affordability Calculator — Design Spec         
+      2  
+      3  **Date:** 2026-03-23
+      4  **Status:** Approved
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 1 line, removed 1 line
+      1 -# CREG Mortgage Calculator — Implementation Plan      
+      1 +# CREG Affordability Calculator — Implementation Plan 
+      2  
+      3  > **Build platform:** Replit AI Agent
+      4  > **Spec:** `2026-03-23-mortgage-calculator-design.md`
+          (same folder)
+
+⏺ Now update the landing page copy in the prompts to use the new name:
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 1 line, removed 1 line
+      282  - "Real Broker" text/logo on the right
+      283  
+      284  Hero section:
+      285 -- Headline (Playfair Display): "Sign up for our week
+          -ly newsletter and get access to our mortgage & budge
+          -t planning calculator"                              
+      285 +- Headline (Playfair Display): "Sign up for our week
+          +ly newsletter and get access to our affordability ca
+          +lculator"                                           
+      286  - Subheadline (Poppins): "Plan your home purchase wi
+           th confidence — powered by Chamberlain Real Estate G
+           roup"
+      287  - House illustration or clean real estate imagery (u
+           se a tasteful placeholder)
+      288  
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-design.md)
+  ⎿  Added 1 line, removed 1 line
+      43  
+      44  ### Flow 1 — New Lead
+      45  1. Landing page with CREG branding
+      46 -2. Headline: "Sign up for our weekly newsletter and g
+         -et access to our mortgage & budget planning calculato
+         -r"                                                   
+      46 +2. Headline: "Sign up for our weekly newsletter and g
+         +et access to our affordability calculator"           
+      47  3. Form: first name, last name, email, cell number
+      48  4. Consent checkbox: "By signing up, you consent to r
+          eceiving our newsletter and your information being sh
+          ared with your Chamberlain Real Estate Group agent to
+           provide personalised real estate services." + privac
+          y policy link
+      49  5. Submit → create contact in FUB:
+
+⏺ Now update the FUB-facing references (tags, source, alerts):
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-design.md)
+  ⎿  Added 2 lines, removed 2 lines
+      47  3. Form: first name, last name, email, cell number
+      48  4. Consent checkbox: "By signing up, you consent to r
+          eceiving our newsletter and your information being sh
+          ared with your Chamberlain Real Estate Group agent to
+           provide personalised real estate services." + privac
+          y policy link
+      49  5. Submit → create contact in FUB:
+      50 -   - Tags: "weekly newsletter", "mortgage calculator 
+         -access"                                              
+      50 +   - Tags: "weekly newsletter", "affordability calcul
+         +ator access"                                         
+      51     - Source: "Mortgage Calculator"
+      52     - Assigned to: `jaredc@chamberlaingroup.ca`
+      53  6. Email verification code sent → enter code → access
+           calculator
+     ...
+      55  
+      56  ### Flow 2 — Existing Lead (already in FUB)
+      57  1. Landing page → enters info
+      58 -2. FUB matched by email → tags added ("weekly newslet
+         -ter", "mortgage calculator access") if not already pr
+         -esent                                                
+      58 +2. FUB matched by email → tags added ("weekly newslet
+         +ter", "affordability calculator access") if not alrea
+         +dy present                                           
+      59  3. Assigned agent unchanged
+      60  4. Email alert sent to their assigned agent: "[Name]
+          is now using the mortgage calculator. Any mortgage ca
+          lculations they save will be saved for reference as n
+          otes in FUB."
+      61  5. Email verification code → access calculator
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-design.md)
+  ⎿  Added 4 lines, removed 4 lines
+      12  
+      13  ### Core Modules
+      14  
+      15 -1. **Mortgage Calculator** — Canadian structure (semi
+         --annual compounding), CMHC insurance, property tax, c
+         -ondo fees, insurance, qualification rules, amortizati
+         -on table                                             
+      15 +1. **Affordability Calculator** — Canadian structure 
+         +(semi-annual compounding), CMHC insurance, property t
+         +ax, condo fees, insurance, qualification rules, amort
+         +ization table                                        
+      16  2. **Income & Tax Calculator** — Gross → net income u
+          sing built-in 2025 federal + Alberta tax tables, dual
+           income support, manual override
+      17  3. **Living Costs Budget** — 50/30/20 framework (Need
+          s/Wants/Savings) with fixed categories + 2 "Other" li
+          nes per bucket
+      18  
+     ...
+      48  4. Consent checkbox: "By signing up, you consent to r
+          eceiving our newsletter and your information being sh
+          ared with your Chamberlain Real Estate Group agent to
+           provide personalised real estate services." + privac
+          y policy link
+      49  5. Submit → create contact in FUB:
+      50     - Tags: "weekly newsletter", "affordability calcul
+          ator access"
+      51 -   - Source: "Mortgage Calculator"                   
+      51 +   - Source: "Affordability Calculator"              
+      52     - Assigned to: `jaredc@chamberlaingroup.ca`
+      53  6. Email verification code sent → enter code → access
+           calculator
+      54  7. All saved calculations auto-pushed as notes to the
+          ir FUB contact
+     ...
+      83  
+      84  ---
+      85  
+      86 -## 4. Mortgage Calculator — Detailed Logic           
+      86 +## 4. Affordability Calculator — Detailed Logic      
+      87  
+      88  ### Inputs
+      89  - **Purchase price** — dollar amount (max $1,500,000
+          for insured mortgages with < 20% down)
+     ...
+      271  
+      272  ### FUB Note Format
+      273  ```
+      274 -🏠 Mortgage Calculator Scenario — [Date]            
+      274 +🏠 Affordability Calculator Scenario — [Date]       
+      275  Purchase: $[price] | Down: $[amount] ([%])
+      276  Monthly Mortgage (P+I): $[amount] | Total Monthly: $
+           [amount]
+      277  Income: $[gross] gross | $[net] net monthly
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 3 lines, removed 3 lines
+      556         emails: [{ value: email }],
+      557         phones: [{ value: phone }],
+      558         source: "Mortgage Calculator",
+      559 -       tags: ["weekly newsletter", "mortgage calcula
+          -tor access"],                                       
+      559 +       tags: ["weekly newsletter", "affordability ca
+          +lculator access"],                                  
+      560         assignedTo: "jaredc@chamberlaingroup.ca"
+      561       }
+      562     - Returns the created contact
+     ...
+      593  IF new lead (not @chamberlaingroup.ca):
+      594    1. Search FUB for existing contact by email
+      595    2. IF found:
+      596 -     - Add tags "weekly newsletter" and "mortgage ca
+          -lculator access" (don't duplicate)                  
+      596 +     - Add tags "weekly newsletter" and "affordabili
+          +ty calculator access" (don't duplicate)             
+      597       - DO NOT change assigned agent
+      598       - Get assigned agent info
+      599       - Send alert email to assigned agent:
+     ...
+      601         Body: "[First Name] [Last Name] is now using
+           the mortgage calculator. Any mortgage calculations t
+           hey save will be saved for reference as notes in Fol
+           low Up Boss."
+      602    3. IF not found:
+      603       - Create new contact in FUB with:
+      604 -       - Tags: "weekly newsletter", "mortgage calcul
+          -ator access"                                        
+      604 +       - Tags: "weekly newsletter", "affordability c
+          +alculator access"                                   
+      605         - Source: "Mortgage Calculator"
+      606         - Assigned to: jaredc@chamberlaingroup.ca
+      607  
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 4 lines, removed 4 lines
+      555         firstName, lastName,
+      556         emails: [{ value: email }],
+      557         phones: [{ value: phone }],
+      558 -       source: "Mortgage Calculator",               
+      558 +       source: "Affordability Calculator",          
+      559         tags: ["weekly newsletter", "affordability ca
+           lculator access"],
+      560         assignedTo: "jaredc@chamberlaingroup.ca"
+      561       }
+     ...
+      597       - DO NOT change assigned agent
+      598       - Get assigned agent info
+      599       - Send alert email to assigned agent:
+      600 -       Subject: "Mortgage Calculator Access — [Lead 
+          -Name]"                                              
+      600 +       Subject: "Affordability Calculator Access — [
+          +Lead Name]"                                         
+      601         Body: "[First Name] [Last Name] is now using
+           the mortgage calculator. Any mortgage calculations t
+           hey save will be saved for reference as notes in Fol
+           low Up Boss."
+      602    3. IF not found:
+      603       - Create new contact in FUB with:
+      604         - Tags: "weekly newsletter", "affordability c
+           alculator access"
+      605 -       - Source: "Mortgage Calculator"              
+      605 +       - Source: "Affordability Calculator"         
+      606         - Assigned to: jaredc@chamberlaingroup.ca
+      607  
+      608  #### On Calculation Save (new endpoint POST /api/cal
+           culations):
+      609  - Save calculation to our database
+      610  - Format the note:
+      611 -  🏠 Mortgage Calculator Scenario — [Date in format:
+          - Mar 23, 2026]                                      
+      611 +  🏠 Affordability Calculator Scenario — [Date in fo
+          +rmat: Mar 23, 2026]                                 
+      612    Purchase: $[price] | Down: $[amount] ([%])
+      613    Monthly Mortgage (P+I): $[amount] | Total Monthly:
+            $[amount]
+      614    Income: $[gross] gross | $[net] net monthly
+
+⏺ Also update the "mortgage calculator" references in alert text and
+  other places:
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-design.md)
+  ⎿  Added 2 lines, removed 2 lines
+      57  1. Landing page → enters info
+      58  2. FUB matched by email → tags added ("weekly newslet
+          ter", "affordability calculator access") if not alrea
+          dy present
+      59  3. Assigned agent unchanged
+      60 -4. Email alert sent to their assigned agent: "[Name] 
+         -is now using the mortgage calculator. Any mortgage ca
+         -lculations they save will be saved for reference as n
+         -otes in FUB."                                        
+      60 +4. Email alert sent to their assigned agent: "[Name] 
+         +is now using the affordability calculator. Any mortga
+         +ge calculations they save will be saved for reference
+         + as notes in FUB."                                   
+      61  5. Email verification code → access calculator
+      62  6. Calculations auto-saved as FUB notes
+      63  
+     ...
+      280  
+      281  ### Agent Alert Email
+      282  When an existing lead accesses the calculator, their
+            assigned agent receives:
+      283 -> "[Lead Name] is now using the mortgage calculator.
+          - Any mortgage calculations they save will be saved f
+          -or reference as notes in Follow Up Boss."           
+      283 +> "[Lead Name] is now using the affordability calcul
+          +ator. Any mortgage calculations they save will be sa
+          +ved for reference as notes in Follow Up Boss."      
+      284  
+      285  ---
+      286  
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 1 line, removed 1 line
+      598       - Get assigned agent info
+      599       - Send alert email to assigned agent:
+      600         Subject: "Affordability Calculator Access — [
+           Lead Name]"
+      601 -       Body: "[First Name] [Last Name] is now using 
+          -the mortgage calculator. Any mortgage calculations t
+          -hey save will be saved for reference as notes in Fol
+          -low Up Boss."                                       
+      601 +       Body: "[First Name] [Last Name] is now using 
+          +the affordability calculator. Any mortgage calculati
+          +ons they save will be saved for reference as notes i
+          +n Follow Up Boss."                                  
+      602    3. IF not found:
+      603       - Create new contact in FUB with:
+      604         - Tags: "weekly newsletter", "affordability c
+           alculator access"
+
+⏺ Update(CREG Replit Builds/Mortgage 
+        Calculator/2026-03-23-mortgage-calculator-plan.md)
+  ⎿  Added 1 line, removed 1 line
+      3  > **Build platform:** Replit AI Agent
+      4  > **Spec:** `2026-03-23-mortgage-calculator-design.md`
+          (same folder)
+      5  
+      6 -**Goal:** Build a branded mortgage & budget calculator
+        - web app for Chamberlain Real Estate Group that serves
+        - as both a lead magnet and a field tool for agents.   
+      6 +**Goal:** Build a branded affordability calculator web
+        + app for Chamberlain Real Estate Group that serves as 
+        +both a lead magnet and a field tool for agents.       
+      7  
+      8  **Architecture:** React frontend with Node.js/Express
+         backend, PostgreSQL database, Follow Up Boss API integ
+         ration, email-based authentication via SendGrid.
+      9  
+
+⏺ All updated. Both files now consistently use "Affordability
+  Calculator" throughout — the app name, FUB tags (affordability
+  calculator access), FUB source (Affordability Calculator), landing
+  page copy, alert emails, everything.
+
+  You're ready to build. Start with Prompt 1 in Replit and work
+  through them in order. You'll need your SendGrid API key and FUB API
+   key ready by Prompt 3 and 4 respectively.
+
+✻ Worked for 1m 8s
+
+❯ ok give me the file and the prompts and we'll do each step and      
+build it all out                                                      
+
+⏺ Read 1 file (ctrl+o to expand)
+
+⏺ Here are all 8 prompts. Start by creating a new Replit project
+  (React + Node.js + PostgreSQL), then paste Prompt 1 below into
+  Replit's AI agent.
+
+  ---
+  PROMPT 1: Project Setup & Calculator Math Engine
+
+  Copy everything between the triple backticks from the plan file
+  starting at line 93. Here it is ready to paste:
+
+  ▎ Go to the plan file at CREG Replit Builds/Mortgage
+  Calculator/2026-03-23-mortgage-calculator-plan.md and copy the
+  content inside the ``` block under "PROMPT 1" (lines 93–248).
+
+  Since copying from the plan file is easier than me repeating all
+  800+ lines here, let me give you a quick guide:
+
+  The plan file has all 8 prompts clearly marked. Each one starts with
+   ## PROMPT X: and the prompt content is inside the ``` code block
+  below it. Just copy the content between the backticks and paste into
+   Replit.
+
+  ┌────────┬─────────┬───────────────────┬────────────────────────┐
+  │ Prompt │  Lines  │  What it builds   │  What you need first   │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 1      │ 93–248  │ Math engine +     │ Nothing — start here   │
+  │        │         │ tests             │                        │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 2      │ 255–408 │ Landing page +    │ Prompt 1 working       │
+  │        │         │ calculator UI     │                        │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 3      │ 415–529 │ Database + auth   │ SendGrid API key       │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 4      │ 536–643 │ FUB integration   │ FUB API key            │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 5      │ 650–717 │ Team dashboard    │ Prompts 3+4 working    │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 6      │ 724–779 │ Auto-save + email │ Prompt 5 working       │
+  │        │         │  templates        │                        │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │        │         │ Validation + edge │                        │
+  │ 7      │ 786–864 │  cases + privacy  │ Prompt 6 working       │
+  │        │         │ page              │                        │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 8      │ 871–916 │ Deploy + custom   │ DNS access for         │
+  │        │         │ domain            │ chamberlaingroup.ca    │
+  └────────┴─────────┴───────────────────┴────────────────────────┘
+
+  Start with Prompt 1, let me know how it goes, and we'll work through
+   each one together.
+
+❯ ok phase 2 prompt please                                            
+
+⏺ Here's Prompt 2 — copy and paste this into Replit's AI agent:
+
+  ---
+  Now build the frontend UI for the calculator. This is for
+  Chamberlain Real Estate Group (CREG), a Calgary real estate team.
+  Match their website (chamberlaingroup.ca) branding exactly.
+
+  Branding
+
+  Colours:
+  - Primary: #222 (dark charcoal — header, nav, buttons)
+  - Background: #fff (white) and #f7f7f7 (light grey alternating
+  sections)
+  - Accent: #0b64c5 (blue — links, focus states, CTAs)
+  - Success: #3c8227 (green — positive indicators, within-budget)
+  - Danger: #dc3545 (red — over budget, warnings)
+  - Muted text: #8e8e8e
+  - Borders: #ccc
+
+  Typography (Google Fonts):
+  - Headings: "Playfair Display" (serif)
+  - Body/UI: "Poppins" (sans-serif)
+
+  Layout:
+  - Clean, professional, premium feel
+  - Generous whitespace
+  - Responsive — must work beautifully on mobile phones (agents use
+  this in the field)
+
+  Landing Page (/)
+
+  Header:
+  - Dark charcoal (#222) background
+  - CREG logo on the left (use placeholder for now, we'll add the real
+   logo later)
+  - "Real Broker" text/logo on the right
+
+  Hero section:
+  - Headline (Playfair Display): "Sign up for our weekly newsletter
+  and get access to our affordability calculator"
+  - Subheadline (Poppins): "Plan your home purchase with confidence —
+  powered by Chamberlain Real Estate Group"
+  - House illustration or clean real estate imagery (use a tasteful
+  placeholder)
+
+  Signup form (below hero):
+  - First Name, Last Name, Email, Cell Phone
+  - Consent checkbox: "By signing up, you consent to receiving our
+  newsletter and your information being shared with your Chamberlain
+  Real Estate Group agent to provide personalised real estate
+  services."
+  - Link text under checkbox: "View our Privacy Policy"
+  - Submit button: "Get Access" (dark charcoal background, white text)
+
+  After signup → show verification code input:
+  - "We've sent a verification code to your email. Enter it below."
+  - 6-digit code input
+  - "Verify" button
+  - (For now, just skip verification and go straight to the calculator
+   — we'll wire up real auth in Phase 3)
+
+  Calculator Page (/calculator)
+
+  Three sections in a clean tabbed or scrollable layout. All
+  calculations use the functions from Phase 1 (src/utils/). All
+  calculations update in real-time as inputs change.
+
+  Section 1: Mortgage Data Input
+
+  Left column — inputs:
+  - Purchase Price: currency input, default $600,000
+  - Down Payment: currency input, default $30,000
+    - Show calculated percentage next to it (e.g., "5.00%")
+    - Show equity amount (same as down payment) and CMHC cost
+  - Interest Rate: percentage input, default 4.00%
+  - Amortization Period: number input, default 25 years
+    - If down payment < 20%, show note: "Max 25 years for insured
+  mortgages"
+  - Property Tax Mill Rate: number input, default 6.2
+    - Helper text: "Per $1,000 of assessed value"
+  - Condo Fees: currency input, default $0
+  - Homeowner's Insurance: currency input, default $3,500
+    - Helper text: "Typical range for Calgary homes: $2,500–$4,000/yr"
+  - Heat Allowance: currency input, default $150/month, shown as
+  read-only with small note: "Standard estimate; your lender may use a
+   different amount"
+  - Other Monthly Debt Payments: currency input, default $0
+    - Helper text: "Car loans, student loans, lines of credit, etc. —
+  used for TDS qualification"
+
+  Right column — calculated results:
+  - Est. Monthly Mortgage (P+I): large bold number
+  - Total Monthly Cost: large bold number (P+I + tax + condo +
+  insurance)
+  - Percentage of NET Income (auto-linked from income section)
+  - Mortgage Qualification Rules box:
+    - "Mortgage Rules (Gross)" header
+    - GDS 39%: show threshold amount and "Amount to Reach"
+    - TDS 44%: show threshold amount and "Amount to Reach"
+    - Stress test rate used, shown in small text
+  - Affordability Benchmarks box:
+    - "Affordability (Net)" header
+    - 45% of Net: amount and difference
+    - 35% of Net: amount and difference
+    - 25% of Net: amount and difference
+  - Amortization Table:
+    - 5 rows (Year 1-5)
+    - Columns: Year, Balance, Equity, Interest Paid
+
+  Section 2: Personal Income Data Input
+
+  - Income: currency input, default $150,000
+  - Monthly: auto-calculated (income / 12)
+  - Taxes: auto-calculated percentage from tax engine
+  - Net Monthly: auto-calculated from tax engine
+  - "Add Second Income" toggle — shows duplicate income field
+  - Rental Income: currency input, default $0
+    - Show "Annual" amount next to it
+    - Show "100%" label (full rental income displayed)
+    - Note: "50% used for mortgage qualification. Some lenders may use
+   up to 80%."
+  - Adjusted Monthly Mortgage: total monthly cost including rental
+  offset
+  - Override toggle: "I know my exact net income" — lets user type in
+  their net monthly directly
+  - "Tax tables last updated: 2025 tax year" in small muted text
+
+  Section 3: Actual Living Costs
+
+  Three sub-sections with colour-coded headers:
+
+  NEEDS (target: 50% of net):
+  - Total Mortgage (auto-filled from Section 1, read-only, greyed
+  slightly)
+  - Utilities: $0
+  - Groceries: $0
+  - Car Payment: $0
+  - Insurance (auto/life): $0
+  - Cell Phone: $0
+  - Child Care: $0
+  - Credit Card: $0
+  - Other 1: editable label + $0
+  - Other 2: editable label + $0
+  - TOTAL NEEDS: calculated
+  - Percentage of net income shown (colour: green if ≤ 50%, red if >
+  50%)
+
+  WANTS (target: 30% of net):
+  - Clothing: $0
+  - Subscriptions: $0
+  - Entertainment: $0
+  - Future Travel: $0
+  - Other 1: editable label + $0
+  - Other 2: editable label + $0
+  - TOTAL WANTS: calculated
+  - Percentage of net income shown (colour: green if ≤ 30%, red if >
+  30%)
+
+  SAVINGS (target: 20% of net):
+  - Savings: $0
+  - Investments: $0
+  - Donations/Debt: $0
+  - Other 1: editable label + $0
+  - Other 2: editable label + $0
+  - TOTAL SAVINGS: calculated
+  - Percentage of net income shown (colour: green if ≥ 20%, red if <
+  20%)
+
+  Summary box:
+  - TOTAL: sum of all three buckets
+  - Difference: net monthly income - total (positive = surplus,
+  negative = deficit)
+  - Goal for Living Costs table:
+    - 50% | Needs | goal amount | actual amount
+    - 30% | Wants | goal amount | actual amount
+    - 20% | Savings | goal amount | actual amount
+
+  Important UX Notes
+
+  - All currency inputs should format as Canadian dollars ($X,XXX.XX)
+  on blur
+  - All calculations update instantly as the user types
+  - Mobile responsive — stack columns vertically on small screens
+  - Use the calculation functions from shared/ folder — do NOT
+  duplicate math logic in components
+  - Do NOT add input validation in this phase — that comes in Phase 7
+
+  ---

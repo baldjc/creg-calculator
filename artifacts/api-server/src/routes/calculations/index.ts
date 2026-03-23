@@ -158,12 +158,15 @@ router.post("/calculations/email", requireAuth, requireAgentOrAdmin, async (req,
   const agentName = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email;
   const agentEmail = user.email;
 
+  const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const resolvedCc = ccEmail && emailRx.test(ccEmail) ? ccEmail : agentEmail;
+
   try {
     await sendScenarioEmail({
       to: clientEmail,
       agentName,
       agentEmail,
-      cc: ccEmail || agentEmail,
+      cc: resolvedCc,
       data: calc.calculationData as FullCalcData,
     });
     res.json({ success: true });

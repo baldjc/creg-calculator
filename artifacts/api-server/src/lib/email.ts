@@ -42,10 +42,7 @@ export async function sendVerificationEmail(to: string, code: string): Promise<v
 
           <!-- Hero band -->
           <tr>
-            <td style="background:${DARK};padding:0 36px 32px;">
-              <p style="font-size:13px;font-weight:600;color:${ACCENT};letter-spacing:2px;text-transform:uppercase;margin:0 0 10px;">
-                CREG Affordability Calculator
-              </p>
+            <td style="background:${DARK};padding:28px 36px 32px;">
               <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:700;color:#ffffff;margin:0;line-height:1.25;">
                 Your login code<br />is ready
               </h1>

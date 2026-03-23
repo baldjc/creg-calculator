@@ -34,9 +34,9 @@ export async function sendVerificationEmail(to: string, code: string): Promise<v
 
           <!-- Header: black with logo -->
           <tr>
-            <td style="background:#000000;padding:20px 32px;">
-              <img src="${LOGO_URL}" alt="Chamberlain Real Estate Group" width="220" height="auto"
-                style="display:block;max-height:52px;width:auto;border:0;" />
+            <td style="background:${DARK};padding:22px 36px;">
+              <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#ffffff;letter-spacing:0.3px;">Chamberlain Real Estate Group</p>
+              <p style="margin:4px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:${ACCENT};letter-spacing:2px;text-transform:uppercase;">Affordability Calculator</p>
             </td>
           </tr>
 
@@ -177,9 +177,9 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
 
           <!-- Header -->
           <tr>
-            <td style="background:#000000;padding:20px 32px;">
-              <img src="${LOGO_URL}" alt="Chamberlain Real Estate Group" width="220" height="auto"
-                style="display:block;max-height:52px;width:auto;border:0;" />
+            <td style="background:${DARK};padding:22px 36px;">
+              <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#ffffff;letter-spacing:0.3px;">Chamberlain Real Estate Group</p>
+              <p style="margin:4px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:${ACCENT};letter-spacing:2px;text-transform:uppercase;">Affordability Calculator</p>
             </td>
           </tr>
 
@@ -427,9 +427,9 @@ export async function sendShareEmail(params: ShareEmailParams): Promise<void> {
 
           <!-- Header -->
           <tr>
-            <td style="background:#000000;padding:20px 32px;">
-              <img src="${LOGO_URL}" alt="Chamberlain Real Estate Group" width="220" height="auto"
-                style="display:block;max-height:52px;width:auto;border:0;" />
+            <td style="background:${DARK};padding:22px 36px;">
+              <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#ffffff;letter-spacing:0.3px;">Chamberlain Real Estate Group</p>
+              <p style="margin:4px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:${ACCENT};letter-spacing:2px;text-transform:uppercase;">Affordability Calculator</p>
             </td>
           </tr>
 

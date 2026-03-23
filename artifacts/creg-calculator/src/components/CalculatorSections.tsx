@@ -27,7 +27,76 @@ export function CalculatorSections({ cs, actionSlot, clientBanner }: Props) {
   const { setPurchasePrice, setDownPayment, setInterestRate, setAmortization, setMillRate,
     setCondoFees, setInsurance, setOtherDebt, setIncome1, setHasIncome2, setIncome2,
     setRentalIncome, setOverrideNet, setManualNet, updateBudgetList } = setters;
-  const { netMonthly, effectiveTaxRate, mortgageCalcs, budget } = computed;
+  const { netMonthly, grossHousehold, effectiveTaxRate, mortgageCalcs, budget } = computed;
+
+  // ── Derived validation state ──────────────────────────────────────────────
+  const isInsured = mortgageCalcs.downPaymentPercent < 20;
+  const maxAmort = isInsured ? 25 : 30;
+  const noIncome = grossHousehold === 0 && !state.overrideNet;
+
+  // Purchase price
+  const ppError = purchasePrice > 0 && purchasePrice < 10_000
+    ? "Minimum purchase price is $10,000."
+    : purchasePrice > 1_500_000 && isInsured
+    ? "Insured mortgages are limited to $1,500,000. A minimum 20% down payment is required for this purchase price."
+    : null;
+  const ppWarning = !ppError && purchasePrice > 2_000_000
+    ? "Purchase prices above $2,000,000 are unusual — please verify."
+    : null;
+
+  // Down payment
+  const dpError = downPayment <= 0
+    ? "Down payment must be greater than $0."
+    : downPayment > purchasePrice
+    ? "Down payment cannot exceed the purchase price."
+    : downPayment < mortgageCalcs.minDown && purchasePrice >= 10_000
+    ? `Minimum down payment for a ${formatCurrency(purchasePrice)} home is ${formatCurrency(mortgageCalcs.minDown)} (${((mortgageCalcs.minDown / purchasePrice) * 100).toFixed(1)}%).`
+    : null;
+
+  // Interest rate
+  const irError = interestRate < 0.01
+    ? "Minimum interest rate is 0.01%."
+    : interestRate > 25
+    ? "Interest rate cannot exceed 25%."
+    : null;
+  const irWarning = !irError && interestRate > 15
+    ? "Interest rate above 15% is very high. Please verify."
+    : null;
+
+  // Amortization (auto-cap enforced via this handler)
+  const handleSetAmortization = (val: number) => {
+    const whole = Math.floor(Math.max(1, val));
+    setAmortization(Math.min(whole, maxAmort));
+  };
+  const amortNote = isInsured && amortization > 25
+    ? "Maximum 25-year amortization for insured mortgages (less than 20% down)."
+    : null;
+
+  // Mill rate
+  const mrNote = millRate > 0 && millRate < 1
+    ? `Did you mean ${(millRate * 1000).toFixed(1)}? Enter the mill rate per $1,000 of assessed value.`
+    : null;
+  const mrWarning = !mrNote && millRate > 20
+    ? "Mill rate above 20 is unusually high. Calgary's current rate is approximately 6.2."
+    : null;
+
+  // Condo fees
+  const cfWarning = condoFees > 2_000
+    ? "Condo fees above $2,000/month are unusually high. Please verify."
+    : null;
+
+  // Insurance
+  const insWarning = insurance > 10_000
+    ? "Homeowner's insurance above $10,000/year is unusually high. Please verify."
+    : null;
+
+  // Rental income (max $20K/month = $240K/year)
+  const rentalWarning = rentalIncome > 240_000
+    ? "Rental income above $20,000/month is unusually high. Please verify."
+    : null;
+
+  // Budget overrun
+  const budgetOverrun = netMonthly > 0 && budget.totalLivingCosts > netMonthly;
 
   return (
     <div className="space-y-12">
@@ -48,7 +117,11 @@ export function CalculatorSections({ cs, actionSlot, clientBanner }: Props) {
           {/* Left: Inputs */}
           <div className="rounded-2xl border border-border bg-white p-6 shadow-sm lg:col-span-5">
             <div className="space-y-6">
-              <CurrencyInput label="Purchase Price" value={purchasePrice} onChange={setPurchasePrice} icon={<DollarSign className="h-4 w-4" />} />
+              <div>
+                <CurrencyInput label="Purchase Price" value={purchasePrice} onChange={setPurchasePrice} icon={<DollarSign className="h-4 w-4" />} />
+                {ppError && <p className="mt-1.5 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{ppError}</p>}
+                {ppWarning && <p className="mt-1.5 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{ppWarning}</p>}
+              </div>
 
               <div className="space-y-2">
                 <CurrencyInput label="Down Payment" value={downPayment} onChange={setDownPayment} icon={<DollarSign className="h-4 w-4" />} />
@@ -60,6 +133,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner }: Props) {
                   </span>
                   <span className="text-muted-foreground">Min required: {formatCurrency(mortgageCalcs.minDown)}</span>
                 </div>
+                {dpError && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{dpError}</p>}
                 {mortgageCalcs.cmhcError ? (
                   <p className="text-sm text-destructive mt-1 flex items-center gap-1">
                     <XCircle className="h-4 w-4" /> {mortgageCalcs.cmhcError}
@@ -75,28 +149,36 @@ export function CalculatorSections({ cs, actionSlot, clientBanner }: Props) {
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                <PercentInput label="Interest Rate" value={interestRate} onChange={setInterestRate} />
+                <div>
+                  <PercentInput label="Interest Rate" value={interestRate} onChange={setInterestRate} />
+                  {irError && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{irError}</p>}
+                  {irWarning && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{irWarning}</p>}
+                </div>
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-sm font-semibold text-primary">Amortization (Yrs)</Label>
-                  <Input type="number" value={amortization} onChange={e => setAmortization(Number(e.target.value))} className="h-12 rounded-xl focus:border-accent focus:ring-accent/10" />
+                  <Input type="number" min={1} max={maxAmort} value={amortization} onChange={e => handleSetAmortization(Number(e.target.value))} className="h-12 rounded-xl focus:border-accent focus:ring-accent/10" />
+                  {amortNote && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{amortNote}</p>}
                 </div>
               </div>
-              {mortgageCalcs.downPaymentPercent < 20 && amortization > 25 && (
-                <p className="text-sm text-[#f59e0b] flex items-center gap-1">
-                  <Info className="h-4 w-4" /> Max 25 years for insured mortgages
-                </p>
-              )}
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-sm font-semibold text-primary">Property Tax Mill Rate</Label>
                   <Input type="number" step="0.1" value={millRate} onChange={e => setMillRate(Number(e.target.value))} className="h-12 rounded-xl focus:border-accent focus:ring-accent/10" />
                   <span className="text-xs text-muted-foreground">Per $1,000 assessed value</span>
+                  {mrNote && <p className="flex items-start gap-1.5 text-sm text-[#0b64c5]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{mrNote}</p>}
+                  {mrWarning && <p className="flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{mrWarning}</p>}
                 </div>
-                <CurrencyInput label="Condo Fees" value={condoFees} onChange={setCondoFees} icon={<DollarSign className="h-4 w-4" />} />
+                <div>
+                  <CurrencyInput label="Condo Fees" value={condoFees} onChange={setCondoFees} icon={<DollarSign className="h-4 w-4" />} />
+                  {cfWarning && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{cfWarning}</p>}
+                </div>
               </div>
 
-              <CurrencyInput label="Homeowner's Insurance (Annual)" value={insurance} onChange={setInsurance} helperText="Typical range for Calgary homes: $2,500–$4,000/yr" icon={<DollarSign className="h-4 w-4" />} />
+              <div>
+                <CurrencyInput label="Homeowner's Insurance (Annual)" value={insurance} onChange={setInsurance} helperText="Typical range for Calgary homes: $2,500–$4,000/yr" icon={<DollarSign className="h-4 w-4" />} />
+                {insWarning && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{insWarning}</p>}
+              </div>
 
               <div className="flex flex-col gap-1.5 opacity-70 cursor-not-allowed">
                 <Label className="text-sm font-semibold text-primary">Heat Allowance (Monthly)</Label>
@@ -149,19 +231,25 @@ export function CalculatorSections({ cs, actionSlot, clientBanner }: Props) {
                       <p className="font-semibold text-primary">Gross Debt Service (GDS) — Target: 39%</p>
                       <p className="text-sm text-muted-foreground mt-0.5">Housing costs vs. Gross Income</p>
                     </div>
-                    <p className="font-bold text-lg">{formatPercent(mortgageCalcs.gds * 100)}</p>
+                    <p className="font-bold text-lg">{noIncome ? "N/A" : formatPercent(mortgageCalcs.gds * 100)}</p>
                   </div>
-                  <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
-                    <div className={cn("h-full transition-all duration-500", mortgageCalcs.gds > 0.39 ? "bg-destructive" : "bg-success")} style={{ width: `${Math.min(mortgageCalcs.gds * 100, 100)}%` }} />
-                  </div>
-                  <div className="mt-2 flex justify-between text-sm">
-                    <span className="text-muted-foreground">Max Allowed: {formatCurrency(mortgageCalcs.maxGdsAmount)}</span>
-                    {mortgageCalcs.gds > 0.39 ? (
-                      <span className="text-destructive font-medium flex items-center gap-1"><XCircle className="h-3.5 w-3.5" /> Over by: {formatCurrency(mortgageCalcs.gdsNumerator - mortgageCalcs.maxGdsAmount)}</span>
-                    ) : (
-                      <span className="text-success font-medium flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> Under by: {formatCurrency(mortgageCalcs.maxGdsAmount - mortgageCalcs.gdsNumerator)}</span>
-                    )}
-                  </div>
+                  {noIncome ? (
+                    <p className="text-sm text-muted-foreground flex items-center gap-1.5"><Info className="h-4 w-4" />Enter income in Section 2 to see qualification ratios.</p>
+                  ) : (
+                    <>
+                      <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
+                        <div className={cn("h-full transition-all duration-500", mortgageCalcs.gds > 0.39 ? "bg-destructive" : "bg-success")} style={{ width: `${Math.min(mortgageCalcs.gds * 100, 100)}%` }} />
+                      </div>
+                      <div className="mt-2 flex justify-between text-sm">
+                        <span className="text-muted-foreground">Max Allowed: {formatCurrency(mortgageCalcs.maxGdsAmount)}</span>
+                        {mortgageCalcs.gds > 0.39 ? (
+                          <span className="text-destructive font-medium flex items-center gap-1"><XCircle className="h-3.5 w-3.5" /> Over by: {formatCurrency(mortgageCalcs.gdsNumerator - mortgageCalcs.maxGdsAmount)}</span>
+                        ) : (
+                          <span className="text-success font-medium flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> Under by: {formatCurrency(mortgageCalcs.maxGdsAmount - mortgageCalcs.gdsNumerator)}</span>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
                 <div>
                   <div className="flex justify-between items-end mb-2">
@@ -169,19 +257,23 @@ export function CalculatorSections({ cs, actionSlot, clientBanner }: Props) {
                       <p className="font-semibold text-primary">Total Debt Service (TDS) — Target: 44%</p>
                       <p className="text-sm text-muted-foreground mt-0.5">All debts vs. Gross Income</p>
                     </div>
-                    <p className="font-bold text-lg">{formatPercent(mortgageCalcs.tds * 100)}</p>
+                    <p className="font-bold text-lg">{noIncome ? "N/A" : formatPercent(mortgageCalcs.tds * 100)}</p>
                   </div>
-                  <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
-                    <div className={cn("h-full transition-all duration-500", mortgageCalcs.tds > 0.44 ? "bg-destructive" : "bg-success")} style={{ width: `${Math.min(mortgageCalcs.tds * 100, 100)}%` }} />
-                  </div>
-                  <div className="mt-2 flex justify-between text-sm">
-                    <span className="text-muted-foreground">Max Allowed: {formatCurrency(mortgageCalcs.maxTdsAmount)}</span>
-                    {mortgageCalcs.tds > 0.44 ? (
-                      <span className="text-destructive font-medium flex items-center gap-1"><XCircle className="h-3.5 w-3.5" /> Over by: {formatCurrency(mortgageCalcs.tdsNumerator - mortgageCalcs.maxTdsAmount)}</span>
-                    ) : (
-                      <span className="text-success font-medium flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> Under by: {formatCurrency(mortgageCalcs.maxTdsAmount - mortgageCalcs.tdsNumerator)}</span>
-                    )}
-                  </div>
+                  {!noIncome && (
+                    <>
+                      <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
+                        <div className={cn("h-full transition-all duration-500", mortgageCalcs.tds > 0.44 ? "bg-destructive" : "bg-success")} style={{ width: `${Math.min(mortgageCalcs.tds * 100, 100)}%` }} />
+                      </div>
+                      <div className="mt-2 flex justify-between text-sm">
+                        <span className="text-muted-foreground">Max Allowed: {formatCurrency(mortgageCalcs.maxTdsAmount)}</span>
+                        {mortgageCalcs.tds > 0.44 ? (
+                          <span className="text-destructive font-medium flex items-center gap-1"><XCircle className="h-3.5 w-3.5" /> Over by: {formatCurrency(mortgageCalcs.tdsNumerator - mortgageCalcs.maxTdsAmount)}</span>
+                        ) : (
+                          <span className="text-success font-medium flex items-center gap-1"><CheckCircle2 className="h-3.5 w-3.5" /> Under by: {formatCurrency(mortgageCalcs.maxTdsAmount - mortgageCalcs.tdsNumerator)}</span>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -302,6 +394,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner }: Props) {
                   <Info className="h-4 w-4 flex-shrink-0" />
                   50% used for mortgage qualification. Some lenders may use up to 80%.
                 </p>
+                {rentalWarning && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{rentalWarning}</p>}
               </div>
             </div>
 
@@ -455,6 +548,18 @@ export function CalculatorSections({ cs, actionSlot, clientBanner }: Props) {
         </div>
 
         {/* Budget Summary Box */}
+        {budgetOverrun && (
+          <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#dc3545]/30 bg-[#dc3545]/5 px-5 py-4">
+            <XCircle className="h-5 w-5 flex-shrink-0 text-[#dc3545] mt-0.5" />
+            <div>
+              <p className="font-semibold text-[#dc3545]">Total living costs exceed net income</p>
+              <p className="mt-0.5 text-sm text-[#dc3545]/80">
+                Your budget adds up to {formatCurrency(budget.totalLivingCosts)}/mo against {formatCurrency(netMonthly)}/mo net income — a deficit of {formatCurrency(budget.totalLivingCosts - netMonthly)}/mo. Consider reducing expenses or increasing income.
+              </p>
+            </div>
+          </div>
+        )}
+
         <div className="mt-8 rounded-2xl border-2 border-primary bg-primary p-6 lg:p-8 text-primary-foreground shadow-xl relative overflow-hidden">
           <div className="absolute right-0 bottom-0 h-64 w-64 bg-white/5 rounded-tl-full pointer-events-none" />
           <div className="grid gap-8 lg:grid-cols-2 items-center relative z-10">

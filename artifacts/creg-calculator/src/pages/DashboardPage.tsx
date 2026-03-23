@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { Search, X, User, Mail, Phone, Save, Send, CheckCheck, History, ChevronRight } from 'lucide-react';
+import { Search, X, User, Mail, Phone, Save, Send, CheckCheck, History, ChevronRight, AlertCircle } from 'lucide-react';
 import { getToken } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -54,6 +54,7 @@ export default function DashboardPage() {
   const [emailPrompt, setEmailPrompt] = useState('');
   const [showEmailInput, setShowEmailInput] = useState(false);
   const [savedCalculations, setSavedCalculations] = useState<SavedCalculation[]>([]);
+  const [fubError, setFubError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchHistory();
@@ -80,16 +81,24 @@ export default function DashboardPage() {
   }, []);
 
   const doSearch = useCallback(async (q: string) => {
-    if (!q.trim()) { setSearchResults([]); return; }
+    if (!q.trim()) { setSearchResults([]); setFubError(null); return; }
     setIsSearching(true);
+    setFubError(null);
     try {
       const res = await fetch(`/api/fub/search?q=${encodeURIComponent(q)}`, { headers: authHeaders() });
       if (res.ok) {
         const data = await res.json();
         setSearchResults(data.contacts ?? []);
         setDropdownOpen(true);
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        setFubError(errData.error ?? `FUB search failed (${res.status}). Check your API key or try again.`);
+        setSearchResults([]);
       }
-    } catch {} finally {
+    } catch (err) {
+      setFubError('Could not reach Follow Up Boss. Please check your connection and try again.');
+      setSearchResults([]);
+    } finally {
       setIsSearching(false);
     }
   }, []);
@@ -351,9 +360,16 @@ export default function DashboardPage() {
                     </div>
                   )}
 
-                  {dropdownOpen && !isSearching && query && searchResults.length === 0 && (
+                  {!isSearching && query && searchResults.length === 0 && !fubError && dropdownOpen && (
                     <div className="absolute z-50 mt-2 w-full rounded-xl border border-border bg-white shadow-xl px-5 py-4 text-sm text-muted-foreground">
                       No clients found for "{query}"
+                    </div>
+                  )}
+
+                  {fubError && (
+                    <div className="absolute z-50 mt-2 w-full rounded-xl border border-[#dc3545]/30 bg-[#dc3545]/5 px-5 py-4 text-sm text-[#dc3545] flex items-start gap-2 shadow-xl">
+                      <AlertCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                      <span>{fubError}</span>
                     </div>
                   )}
                 </div>

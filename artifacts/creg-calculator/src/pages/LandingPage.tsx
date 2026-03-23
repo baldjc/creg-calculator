@@ -468,8 +468,8 @@ export default function LandingPage() {
                             className="mt-0.5 flex-shrink-0"
                           />
                           <label htmlFor="consent" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
-                            By signing up, you consent to receiving our newsletter and your information being shared with your Chamberlain Real Estate Group agent to provide personalised real estate services.{' '}
-                            <a href="#" className="font-medium text-[#0b64c5] hover:underline">Privacy Policy</a>
+                            By signing up, you consent to receiving our newsletter and your information being shared with your Chamberlain Real Estate Group agent to provide personalised real estate services. View our{' '}
+                            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-[#0b64c5] hover:underline">Privacy Policy</a>.
                           </label>
                         </div>
                       )}

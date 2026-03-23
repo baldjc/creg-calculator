@@ -563,9 +563,7 @@ export default function LandingPage() {
               </div>
             </div>
             <div className="h-8 w-px bg-[#ccc] hidden sm:block" />
-            <div className="overflow-hidden rounded-xl bg-black">
-              <img src={realBrokerLogoGrey} alt="Real Broker" className="h-14 w-auto block" />
-            </div>
+            <img src={realBrokerLogoGrey} alt="Real Broker" className="h-14 w-auto block" />
             <div className="h-8 w-px bg-[#ccc] hidden sm:block" />
             <div className="text-left">
               <p className="text-2xl font-bold text-[#222]">100%</p>

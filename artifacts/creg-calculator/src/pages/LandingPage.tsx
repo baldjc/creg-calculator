@@ -9,11 +9,13 @@ import { checkEmail, requestCode, verifyCode, setToken } from '@/lib/auth';
 
 type Step = 'form' | 'code';
 type FormMode = 'unknown' | 'new-lead' | 'returning' | 'team';
+type UIMode = 'signup' | 'signin';
 
 export default function LandingPage() {
   const [, setLocation] = useLocation();
   const [step, setStep] = useState<Step>('form');
   const [mode, setMode] = useState<FormMode>('unknown');
+  const [uiMode, setUiMode] = useState<UIMode>('signup');
   const [isLoading, setIsLoading] = useState(false);
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
   const [error, setError] = useState('');
@@ -94,7 +96,8 @@ export default function LandingPage() {
         return;
       }
       setToken(result.token);
-      setLocation('/calculator');
+      const isAgent = result.user?.userType === 'agent' || result.user?.userType === 'admin';
+      setLocation(isAgent ? '/dashboard' : '/calculator');
     } catch {
       setError('Network error. Please check your connection and try again.');
     } finally {
@@ -119,8 +122,27 @@ export default function LandingPage() {
     }
   };
 
-  const showNamePhone = mode === 'new-lead' || mode === 'unknown';
+  const isSignIn = uiMode === 'signin';
+  const showNamePhone = !isSignIn && (mode === 'new-lead' || mode === 'unknown');
   const showConsent = showNamePhone;
+
+  const switchToSignIn = () => {
+    setUiMode('signin');
+    setMode('returning');
+    setFirstName('');
+    setLastName('');
+    setPhone('');
+    setError('');
+    setConsent(false);
+    setTimeout(() => emailRef.current?.focus(), 50);
+  };
+
+  const switchToSignUp = () => {
+    setUiMode('signup');
+    setMode('unknown');
+    setEmail('');
+    setError('');
+  };
 
   return (
     <Layout>
@@ -160,8 +182,39 @@ export default function LandingPage() {
 
                 {step === 'form' ? (
                   <div>
+                    {/* Sign In / Sign Up Toggle */}
+                    <div className="mb-8 flex rounded-2xl border border-border bg-muted p-1">
+                      <button
+                        type="button"
+                        onClick={switchToSignUp}
+                        className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all ${
+                          !isSignIn
+                            ? 'bg-white text-primary shadow-sm'
+                            : 'text-muted-foreground hover:text-primary'
+                        }`}
+                      >
+                        New User
+                      </button>
+                      <button
+                        type="button"
+                        onClick={switchToSignIn}
+                        className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all ${
+                          isSignIn
+                            ? 'bg-white text-primary shadow-sm'
+                            : 'text-muted-foreground hover:text-primary'
+                        }`}
+                      >
+                        Sign In
+                      </button>
+                    </div>
+
                     <div className="mb-8">
-                      {mode === 'team' ? (
+                      {isSignIn ? (
+                        <>
+                          <h2 className="font-display text-2xl font-bold text-primary">Welcome back</h2>
+                          <p className="mt-2 text-sm text-muted-foreground">Enter your email and we'll send you a login code.</p>
+                        </>
+                      ) : mode === 'team' ? (
                         <>
                           <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                             <Users className="h-6 w-6 text-primary" />
@@ -287,7 +340,7 @@ export default function LandingPage() {
                         disabled={isLoading || isCheckingEmail}
                         className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 text-base font-semibold text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70"
                       >
-                        {isLoading ? "Sending code..." : "Get Access"}
+                        {isLoading ? "Sending code..." : isSignIn ? "Send Login Code" : "Get Access"}
                         {!isLoading && <ArrowRight className="h-5 w-5" />}
                       </button>
                     </form>

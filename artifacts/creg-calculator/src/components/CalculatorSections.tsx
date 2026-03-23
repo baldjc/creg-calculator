@@ -114,19 +114,19 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                 </div>
                 <div className="space-y-2">
                   <CurrencyInput label="Down Payment" value={downPayment} onChange={setDownPayment} icon={<DollarSign className="h-4 w-4" />} />
-                  <div className="flex gap-1.5">
+                  <div className="flex flex-wrap gap-1.5">
                     {[5, 10, 15, 20].map(pct => {
                       const dpVal = Math.round(purchasePrice * pct / 100);
                       const isActive = Math.abs(mortgageCalcs.downPaymentPercent - pct) < 0.05;
                       return (
                         <button key={pct} type="button" onClick={() => setDownPayment(dpVal)}
-                          className={cn("flex-1 rounded-lg border py-1.5 text-xs font-semibold transition-all",
+                          className={cn("flex-1 min-w-[60px] rounded-lg border py-1.5 text-xs font-semibold transition-all",
                             isActive ? "border-accent bg-accent text-accent-foreground" : "border-border bg-muted/50 text-muted-foreground hover:border-accent hover:text-accent"
                           )}>{pct}%</button>
                       );
                     })}
                   </div>
-                  <div className="flex items-center justify-between text-sm">
+                  <div className="flex flex-wrap items-center gap-1 justify-between text-sm">
                     <span className={cn("font-medium px-2 py-0.5 rounded", mortgageCalcs.downPaymentPercent < 5 ? "bg-destructive/10 text-destructive" : "bg-accent/10 text-accent")}>
                       {mortgageCalcs.downPaymentPercent.toFixed(2)}% of purchase price
                     </span>
@@ -142,7 +142,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                     </div>
                   )}
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <PercentInput label="Interest Rate" value={interestRate} onChange={setInterestRate} />
                     {irError && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{irError}</p>}
@@ -154,7 +154,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                     {amortNote && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{amortNote}</p>}
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1.5">
                     <Label className="text-sm font-semibold text-primary">Property Tax Mill Rate</Label>
                     <Input type="number" step="0.1" value={millRate} onChange={e => setMillRate(Number(e.target.value))} className="h-12 rounded-xl focus:border-accent focus:ring-accent/10" />
@@ -525,7 +525,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
 
               <div className="space-y-2">
                 <CurrencyInput label="Down Payment" value={downPayment} onChange={setDownPayment} icon={<DollarSign className="h-4 w-4" />} />
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
                   {[5, 10, 15, 20].map(pct => {
                     const dpVal = Math.round(purchasePrice * pct / 100);
                     const isActive = Math.abs(mortgageCalcs.downPaymentPercent - pct) < 0.05;
@@ -535,7 +535,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                         type="button"
                         onClick={() => setDownPayment(dpVal)}
                         className={cn(
-                          "flex-1 rounded-lg border py-1.5 text-xs font-semibold transition-all",
+                          "flex-1 min-w-[60px] rounded-lg border py-1.5 text-xs font-semibold transition-all",
                           isActive
                             ? "border-accent bg-accent text-accent-foreground"
                             : "border-border bg-muted/50 text-muted-foreground hover:border-accent hover:text-accent"
@@ -546,7 +546,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                     );
                   })}
                 </div>
-                <div className="flex items-center justify-between text-sm">
+                <div className="flex flex-wrap items-center gap-1 justify-between text-sm">
                   <span className={cn("font-medium px-2 py-0.5 rounded",
                     mortgageCalcs.downPaymentPercent < 5 ? "bg-destructive/10 text-destructive" : "bg-accent/10 text-accent"
                   )}>
@@ -569,7 +569,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <PercentInput label="Interest Rate" value={interestRate} onChange={setInterestRate} />
                   {irError && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{irError}</p>}
@@ -582,7 +582,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-sm font-semibold text-primary">Property Tax Mill Rate</Label>
                   <Input type="number" step="0.1" value={millRate} onChange={e => setMillRate(Number(e.target.value))} className="h-12 rounded-xl focus:border-accent focus:ring-accent/10" />

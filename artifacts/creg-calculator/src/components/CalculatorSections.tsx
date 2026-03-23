@@ -200,11 +200,8 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                 </div>
               </div>
               <div className="rounded-2xl border border-border bg-white overflow-hidden shadow-sm">
-                <div className="bg-muted px-4 py-4 border-b border-border flex flex-wrap gap-2 items-center justify-between">
+                <div className="bg-muted px-4 py-4 border-b border-border flex items-center">
                   <h3 className="font-display font-bold text-lg text-primary">Mortgage Breakdown</h3>
-                  <span className="text-xs font-medium text-muted-foreground bg-white px-2 py-1 rounded-md border border-border whitespace-nowrap">
-                    Stress Test: {formatPercent(mortgageCalcs.stressRate * 100)}
-                  </span>
                 </div>
                 <div className="p-4 grid grid-cols-2 gap-4 text-sm">
                   <div><p className="text-muted-foreground">Principal + Interest</p><p className="font-bold text-primary text-base mt-0.5">{formatCurrency(mortgageCalcs.monthlyPI)}/mo</p></div>
@@ -242,73 +239,29 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                   </table>
                 </div>
               </div>
-            </div>
-          </div>
-
-          {/* Mortgage Summary Card — mortgage mode */}
-          {(() => {
-            const housingRemaining = netMonthly - mortgageCalcs.totalMonthlyCost;
-            const hasIncome = netMonthly > 0;
-            const gdsOk = mortgageCalcs.gds < 0.39;
-            const tdsOk = mortgageCalcs.tds < 0.44;
-            return (
-              <div className="mt-2 rounded-2xl border-2 border-primary bg-primary p-6 lg:p-8 text-primary-foreground shadow-xl relative overflow-hidden">
-                <div className="absolute right-0 bottom-0 h-64 w-64 bg-white/5 rounded-tl-full pointer-events-none" />
-                <div className="grid gap-8 lg:grid-cols-2 items-center relative z-10">
+              {/* Simple mortgage cost summary */}
+              <div className="rounded-2xl bg-primary p-5 text-primary-foreground shadow-md">
+                <p className="text-xs font-medium text-white/60 uppercase tracking-wider mb-1">Total Monthly Cost</p>
+                <p className="font-display text-4xl font-bold">{formatCurrency(mortgageCalcs.totalMonthlyCost)}</p>
+                <div className="mt-4 pt-4 border-t border-white/20 grid grid-cols-3 gap-3 text-sm">
                   <div>
-                    <h3 className="text-sm font-medium text-white/80 uppercase tracking-wider">Total Monthly Housing Cost</h3>
-                    <p className="font-display text-5xl font-bold mt-2">{formatCurrency(mortgageCalcs.totalMonthlyCost)}</p>
-                    {hasIncome && (
-                      <div className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-3 backdrop-blur-md">
-                        <span className="font-medium">After-housing income:</span>
-                        <span className={cn("font-bold text-lg", housingRemaining >= 0 ? "text-green-400" : "text-red-400")}>
-                          {housingRemaining >= 0 ? "Surplus" : "Deficit"} of {formatCurrency(Math.abs(housingRemaining))}
-                        </span>
-                      </div>
-                    )}
+                    <p className="text-white/50 text-xs mb-0.5">Principal + Interest</p>
+                    <p className="font-semibold">{formatCurrency(mortgageCalcs.monthlyPI)}</p>
                   </div>
-                  <div className="bg-white/5 rounded-xl p-5 backdrop-blur-sm border border-white/10">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="border-b border-white/20 text-white/70 text-left">
-                          <th className="pb-3 font-medium">Metric</th>
-                          <th className="pb-3 font-medium text-right">Value</th>
-                          <th className="pb-3 font-medium text-right">Limit</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-white/10">
-                        {hasIncome && (
-                          <>
-                            <tr>
-                              <td className="py-3 font-medium">GDS</td>
-                              <td className={cn("py-3 text-right font-bold", gdsOk ? "text-white" : "text-red-400")}>
-                                {(mortgageCalcs.gds * 100).toFixed(1)}%
-                              </td>
-                              <td className="py-3 text-right text-white/70">39%</td>
-                            </tr>
-                            <tr>
-                              <td className="py-3 font-medium">TDS</td>
-                              <td className={cn("py-3 text-right font-bold", tdsOk ? "text-white" : "text-red-400")}>
-                                {(mortgageCalcs.tds * 100).toFixed(1)}%
-                              </td>
-                              <td className="py-3 text-right text-white/70">44%</td>
-                            </tr>
-                          </>
-                        )}
-                        <tr>
-                          <td className="py-3 font-medium">Stress Test Rate</td>
-                          <td className="py-3 text-right font-bold text-accent">
-                            {(mortgageCalcs.stressRate * 100).toFixed(2)}%
-                          </td>
-                          <td className="py-3 text-right text-white/70">—</td>
-                        </tr>
-                      </tbody>
-                    </table>
+                  <div>
+                    <p className="text-white/50 text-xs mb-0.5">Property Tax</p>
+                    <p className="font-semibold">{formatCurrency(mortgageCalcs.propertyTax.monthly)}</p>
                   </div>
+                  {parseNumber(condoFees) > 0 && (
+                    <div>
+                      <p className="text-white/50 text-xs mb-0.5">Condo Fees</p>
+                      <p className="font-semibold">{formatCurrency(parseNumber(condoFees))}</p>
+                    </div>
+                  )}
                 </div>
               </div>
-            );
-          })()}
+            </div>
+          </div>
         </section>
         {actionSlot && <div className="flex justify-center pt-4 pb-8">{actionSlot}</div>}
       </div>
@@ -704,11 +657,8 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
 
             {/* Mortgage Qualification Rules */}
             <div className="rounded-2xl border border-border bg-white overflow-hidden shadow-sm">
-              <div className="bg-muted px-4 py-4 border-b border-border flex flex-wrap gap-2 items-center justify-between">
+              <div className="bg-muted px-4 py-4 border-b border-border flex items-center">
                 <h3 className="font-display font-bold text-lg text-primary">Mortgage Rules (Gross)</h3>
-                <span className="text-xs font-medium text-muted-foreground bg-white px-2 py-1 rounded-md border border-border whitespace-nowrap">
-                  Stress Test: {formatPercent(mortgageCalcs.stressRate * 100)}
-                </span>
               </div>
               <div className="p-4 space-y-5">
                 <div>
@@ -870,13 +820,6 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                               {(mortgageCalcs.tds * 100).toFixed(1)}%
                             </td>
                             <td className="py-3 text-right text-white/70">44%</td>
-                          </tr>
-                          <tr>
-                            <td className="py-3 font-medium">Stress Test Rate</td>
-                            <td className="py-3 text-right font-bold text-accent">
-                              {(mortgageCalcs.stressRate * 100).toFixed(2)}%
-                            </td>
-                            <td className="py-3 text-right text-white/70">—</td>
                           </tr>
                         </tbody>
                       </table>

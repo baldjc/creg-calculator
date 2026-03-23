@@ -251,7 +251,7 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
           <!-- QUALIFICATION -->
           <tr>
             <td style="padding:0 40px 28px;">
-              ${sectionHeader(`Qualification (Stress Test Rate: ${P(d.stressRate ?? 0)})`)}
+              ${sectionHeader("Qualification")}
               <table width="100%" cellpadding="0" cellspacing="0">
                 ${row("GDS Ratio (Max 39%)", `<span style="color:${gdsColor}">${P(d.gds * 100)}</span>`)}
                 ${row("TDS Ratio (Max 44%)", `<span style="color:${tdsColor}">${P(d.tds * 100)}</span>`, true)}

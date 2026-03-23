@@ -579,7 +579,7 @@ export default function LandingPage() {
             <p className="text-sm leading-relaxed text-[#8e8e8e]">
               <span className="font-semibold text-[#222]">"Plan your home purchase with confidence."</span>{' '}
               Powered by Chamberlain Real Estate Group — Calgary's trusted real estate team.
-              Our calculator uses real Canadian mortgage math, current tax tables, and the Bank of Canada stress test rate.
+              Our calculator uses real Canadian mortgage math and current tax tables.
             </p>
           </div>
         </div>
@@ -590,9 +590,6 @@ export default function LandingPage() {
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <p className="text-xs text-white/40">
             &copy; {new Date().getFullYear()} Chamberlain Real Estate Group. All rights reserved. · Real Broker · Calgary, AB
-          </p>
-          <p className="mt-2 text-xs text-white/25">
-            This tool provides estimates for planning purposes only. Always consult a licensed mortgage professional before making purchase decisions.
           </p>
         </div>
       </footer>

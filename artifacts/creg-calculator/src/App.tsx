@@ -51,8 +51,16 @@ function RootRedirect() {
   return <LandingPage />;
 }
 
+function ScrollToTop() {
+  const [location] = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [location]);
+  return null;
+}
+
 function Router() {
   return (
+    <>
+    <ScrollToTop />
     <Switch>
       <Route path="/" component={RootRedirect} />
       <Route path="/calculator">
@@ -68,6 +76,7 @@ function Router() {
       <Route path="/privacy" component={PrivacyPage} />
       <Route component={NotFound} />
     </Switch>
+    </>
   );
 }
 

@@ -1,7 +1,9 @@
 import { useState, useRef } from 'react';
 import { useLocation } from 'wouter';
-import { ArrowRight, ShieldCheck, Mail, Users } from 'lucide-react';
-import { Layout } from '@/components/Layout';
+import {
+  ArrowRight, ShieldCheck, Mail, Users,
+  Building2, Calculator, TrendingUp, Wallet, ChevronDown,
+} from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -31,6 +33,14 @@ export default function LandingPage() {
   const [code, setCode] = useState('');
 
   const emailRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  const scrollToForm = () => {
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => emailRef.current?.focus(), 600);
+  };
+
+  // ── Auth handlers (logic unchanged) ───────────────────────────────────────
 
   const handleEmailBlur = async () => {
     const val = email.trim();
@@ -147,53 +157,192 @@ export default function LandingPage() {
     setError('');
   };
 
+  // ── Render ────────────────────────────────────────────────────────────────
+
   return (
-    <Layout>
-      <div className="relative flex-1 bg-white">
-        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-accent/5 blur-3xl" />
-          <div className="absolute top-40 -left-20 h-72 w-72 rounded-full bg-primary/5 blur-3xl" />
+    <div className="min-h-screen font-sans">
+
+      {/* ── Sticky Nav ── */}
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#222]">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded bg-[#0b64c5]">
+              <Building2 className="h-5 w-5 text-white" />
+            </div>
+            <span className="font-display text-xl font-bold tracking-tight text-white">CREG</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <span className="hidden text-sm text-white/50 sm:block">Real Broker</span>
+            <button
+              onClick={scrollToForm}
+              className="rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-white/20"
+            >
+              Get Access
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* ── Hero ── */}
+      <section className="relative overflow-hidden bg-[#222] pb-24 pt-20 sm:pb-32 sm:pt-28">
+        {/* Subtle decorative gradients */}
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#0b64c5]/10 blur-[100px]" />
+          <div className="absolute -right-20 bottom-0 h-[400px] w-[400px] rounded-full bg-[#0b64c5]/8 blur-[80px]" />
+          <div
+            className="absolute inset-0 opacity-[0.03]"
+            style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,255,255,1) 60px, rgba(255,255,255,1) 61px), repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(255,255,255,1) 60px, rgba(255,255,255,1) 61px)' }}
+          />
         </div>
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-24">
-          <div className="grid gap-12 lg:grid-cols-2 lg:gap-8 items-center">
+        <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+          <div className="lp-fade-up">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#0b64c5]/40 bg-[#0b64c5]/10 px-4 py-1.5 text-sm font-medium text-[#0b64c5]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0b64c5]" />
+              Exclusive Access — Calgary Real Estate
+            </span>
+          </div>
 
-            {/* Left: Text & Image */}
-            <div className="flex flex-col justify-center">
-              <span className="mb-4 inline-flex w-fit items-center rounded-full bg-accent/10 px-3 py-1 text-sm font-medium text-accent">
-                Exclusive Access
-              </span>
-              <h1 className="font-display text-4xl font-extrabold leading-tight text-primary sm:text-5xl lg:text-6xl">
-                Sign up for our weekly newsletter and get access to our affordability calculator
-              </h1>
-              <p className="mt-6 text-lg leading-relaxed text-muted-foreground">
-                Plan your home purchase with confidence — powered by Chamberlain Real Estate Group.
+          <h1 className="lp-fade-up-1 mt-8 font-display text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl lg:leading-tight">
+            Sign up for our weekly newsletter<br />
+            <span className="text-white/70">and get access to our</span>{' '}
+            <span className="text-[#0b64c5]">affordability calculator</span>
+          </h1>
+
+          <p className="lp-fade-up-2 mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/60">
+            Plan your home purchase with confidence — powered by Chamberlain Real Estate Group.
+            Canadian math, 2025 tax tables, and a full budget planner built right in.
+          </p>
+
+          <div className="lp-fade-up-3 mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+            <button
+              onClick={scrollToForm}
+              className="group flex items-center gap-2 rounded-xl bg-[#0b64c5] px-8 py-4 text-base font-semibold text-white shadow-lg shadow-[#0b64c5]/30 transition-all hover:bg-[#0b64c5]/90 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#0b64c5]/40 active:translate-y-0"
+            >
+              Get Free Access
+              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+            </button>
+            <span className="text-sm text-white/40">No credit card required</span>
+          </div>
+
+          {/* Scroll hint */}
+          <div className="lp-fade-in-slow mt-16 flex flex-col items-center gap-2 text-white/30">
+            <span className="text-xs uppercase tracking-widest">Scroll to learn more</span>
+            <ChevronDown className="h-4 w-4 animate-bounce" />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Value Props ── */}
+      <section className="bg-white py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-14 text-center">
+            <h2 className="font-display text-3xl font-bold text-[#222] sm:text-4xl">
+              Everything you need to plan your purchase
+            </h2>
+            <p className="mt-4 text-[#8e8e8e]">
+              Built specifically for the Calgary market — accurate, detailed, and free.
+            </p>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-3">
+            {[
+              {
+                icon: <Calculator className="h-7 w-7 text-[#0b64c5]" />,
+                title: 'Mortgage Calculations',
+                desc: 'Canadian semi-annual compounding, CMHC insurance, stress test qualification at the Bank of Canada rate — all calculated automatically.',
+                bg: 'bg-[#0b64c5]/5',
+                border: 'border-[#0b64c5]/15',
+              },
+              {
+                icon: <TrendingUp className="h-7 w-7 text-[#3c8227]" />,
+                title: 'Income & Tax Planning',
+                desc: 'Built-in 2025 Alberta tax tables with federal + provincial brackets, CPP, EI, and full dual-income household support.',
+                bg: 'bg-[#3c8227]/5',
+                border: 'border-[#3c8227]/15',
+              },
+              {
+                icon: <Wallet className="h-7 w-7 text-[#222]" />,
+                title: 'Budget Planning',
+                desc: 'The 50/30/20 framework applied to your real numbers — track needs, wants, and savings side-by-side with your housing costs.',
+                bg: 'bg-[#222]/5',
+                border: 'border-[#222]/10',
+              },
+            ].map((card) => (
+              <div
+                key={card.title}
+                className={`group rounded-2xl border ${card.border} ${card.bg} p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg`}
+              >
+                <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-white shadow-sm">
+                  {card.icon}
+                </div>
+                <h3 className="mb-3 font-display text-xl font-bold text-[#222]">{card.title}</h3>
+                <p className="text-sm leading-relaxed text-[#8e8e8e]">{card.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Signup Form ── */}
+      <section ref={formRef} className="bg-[#f7f7f7] py-20 sm:py-28">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 lg:items-start">
+
+            {/* Left: Pitch */}
+            <div className="flex flex-col justify-center pt-4">
+              <h2 className="font-display text-3xl font-bold text-[#222] sm:text-4xl leading-tight">
+                Get instant access —<br />
+                <span className="text-[#0b64c5]">completely free</span>
+              </h2>
+              <p className="mt-5 text-[#8e8e8e] leading-relaxed">
+                Join Calgarians using our calculator to make smarter homebuying decisions. Sign up for our weekly real estate newsletter and unlock the full tool immediately.
               </p>
 
-              <div className="mt-10 max-w-md overflow-hidden rounded-2xl border border-border bg-muted/50 shadow-lg">
-                <img
-                  src={`${import.meta.env.BASE_URL}images/hero-house.png`}
-                  alt="Luxury modern home illustration"
-                  className="w-full h-auto object-cover opacity-90"
-                />
+              <ul className="mt-8 space-y-3">
+                {[
+                  'Instant access — no waiting period',
+                  'Weekly Calgary market updates',
+                  'Personalized guidance from a CREG agent',
+                  'Save and revisit multiple scenarios',
+                ].map((item) => (
+                  <li key={item} className="flex items-center gap-3 text-sm text-[#222]">
+                    <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#3c8227]/15 text-[#3c8227]">
+                      <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M2 6l3 3 5-5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-10 flex items-center gap-4 rounded-2xl border border-[#ccc] bg-white p-5 shadow-sm">
+                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-[#222]">
+                  <Building2 className="h-6 w-6 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-[#222]">Chamberlain Real Estate Group</p>
+                  <p className="text-xs text-[#8e8e8e]">Real Broker · Calgary, AB</p>
+                </div>
               </div>
             </div>
 
-            {/* Right: Forms */}
-            <div className="flex justify-center lg:justify-end">
-              <div className="w-full max-w-lg rounded-3xl border border-border bg-white p-8 shadow-2xl shadow-primary/5 sm:p-10">
+            {/* Right: Form card */}
+            <div>
+              <div className="rounded-3xl border border-[#ccc] bg-white p-8 shadow-xl shadow-black/5 sm:p-10">
 
                 {step === 'form' ? (
-                  <div>
-                    {/* Sign In / Sign Up Toggle */}
-                    <div className="mb-8 flex rounded-2xl border border-border bg-muted p-1">
+                  <>
+                    {/* Toggle */}
+                    <div className="mb-7 flex rounded-xl border border-[#ccc] bg-[#f7f7f7] p-1">
                       <button
                         type="button"
                         onClick={switchToSignUp}
-                        className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all ${
+                        className={`flex-1 rounded-lg py-2.5 text-sm font-semibold transition-all ${
                           !isSignIn
-                            ? 'bg-white text-primary shadow-sm'
-                            : 'text-muted-foreground hover:text-primary'
+                            ? 'bg-white text-[#222] shadow-sm'
+                            : 'text-[#8e8e8e] hover:text-[#222]'
                         }`}
                       >
                         New User
@@ -201,64 +350,64 @@ export default function LandingPage() {
                       <button
                         type="button"
                         onClick={switchToSignIn}
-                        className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition-all ${
+                        className={`flex-1 rounded-lg py-2.5 text-sm font-semibold transition-all ${
                           isSignIn
-                            ? 'bg-white text-primary shadow-sm'
-                            : 'text-muted-foreground hover:text-primary'
+                            ? 'bg-white text-[#222] shadow-sm'
+                            : 'text-[#8e8e8e] hover:text-[#222]'
                         }`}
                       >
                         Sign In
                       </button>
                     </div>
 
-                    <div className="mb-8">
+                    {/* Header */}
+                    <div className="mb-7">
                       {isSignIn ? (
                         <>
-                          <h2 className="font-display text-2xl font-bold text-primary">Welcome back</h2>
-                          <p className="mt-2 text-sm text-muted-foreground">Enter your email and we'll send you a login code.</p>
+                          <h3 className="font-display text-2xl font-bold text-[#222]">Welcome back</h3>
+                          <p className="mt-1.5 text-sm text-[#8e8e8e]">Enter your email and we'll send you a login code.</p>
                         </>
                       ) : mode === 'team' ? (
                         <>
-                          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                            <Users className="h-6 w-6 text-primary" />
+                          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#222]/10">
+                            <Users className="h-5 w-5 text-[#222]" />
                           </div>
-                          <h2 className="font-display text-2xl font-bold text-primary">Team Login</h2>
-                          <p className="mt-2 text-sm text-muted-foreground">Enter your @chamberlaingroup.ca email to receive a login code.</p>
+                          <h3 className="font-display text-2xl font-bold text-[#222]">Team Login</h3>
+                          <p className="mt-1.5 text-sm text-[#8e8e8e]">CREG team member detected. We'll send a code to your inbox.</p>
                         </>
                       ) : mode === 'returning' ? (
                         <>
-                          <h2 className="font-display text-2xl font-bold text-primary">Welcome back!</h2>
-                          <p className="mt-2 text-sm text-muted-foreground">We'll send a verification code to your email address.</p>
+                          <h3 className="font-display text-2xl font-bold text-[#222]">Welcome back!</h3>
+                          <p className="mt-1.5 text-sm text-[#8e8e8e]">We'll send a verification code to your email address.</p>
                         </>
                       ) : (
                         <>
-                          <h2 className="font-display text-2xl font-bold text-primary">Get Instant Access</h2>
-                          <p className="mt-2 text-sm text-muted-foreground">Join thousands of Calgarians making smarter real estate decisions.</p>
+                          <h3 className="font-display text-2xl font-bold text-[#222]">Get Instant Access</h3>
+                          <p className="mt-1.5 text-sm text-[#8e8e8e]">Fill in your details and we'll send you a verification code.</p>
                         </>
                       )}
                     </div>
 
-                    <form onSubmit={handleSignup} className="space-y-5">
-                      {/* Name fields — only for new leads */}
+                    <form onSubmit={handleSignup} className="space-y-4">
                       {showNamePhone && (
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="space-y-2">
-                            <Label htmlFor="firstName">First Name</Label>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="space-y-1.5">
+                            <Label htmlFor="firstName" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">First Name</Label>
                             <Input
                               id="firstName"
                               required={showNamePhone}
-                              className="h-12 rounded-xl"
+                              className="h-11 rounded-xl border-[#ccc]"
                               placeholder="John"
                               value={firstName}
                               onChange={e => setFirstName(e.target.value)}
                             />
                           </div>
-                          <div className="space-y-2">
-                            <Label htmlFor="lastName">Last Name</Label>
+                          <div className="space-y-1.5">
+                            <Label htmlFor="lastName" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">Last Name</Label>
                             <Input
                               id="lastName"
                               required={showNamePhone}
-                              className="h-12 rounded-xl"
+                              className="h-11 rounded-xl border-[#ccc]"
                               placeholder="Doe"
                               value={lastName}
                               onChange={e => setLastName(e.target.value)}
@@ -267,15 +416,15 @@ export default function LandingPage() {
                         </div>
                       )}
 
-                      <div className="space-y-2">
-                        <Label htmlFor="email">Email Address</Label>
+                      <div className="space-y-1.5">
+                        <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">Email Address</Label>
                         <div className="relative">
                           <Input
                             id="email"
                             ref={emailRef}
                             type="email"
                             required
-                            className="h-12 rounded-xl"
+                            className="h-11 rounded-xl border-[#ccc]"
                             placeholder="john@example.com"
                             value={email}
                             onChange={e => { setEmail(e.target.value); setMode('unknown'); }}
@@ -283,27 +432,26 @@ export default function LandingPage() {
                           />
                           {isCheckingEmail && (
                             <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#0b64c5] border-t-transparent" />
                             </div>
                           )}
                         </div>
-                        {mode === 'returning' && (
-                          <p className="text-xs text-green-600 font-medium">Welcome back! We'll send a code to this address.</p>
+                        {mode === 'returning' && !isSignIn && (
+                          <p className="text-xs text-[#3c8227] font-medium">Welcome back! We'll send a code to this address.</p>
                         )}
                         {mode === 'team' && (
-                          <p className="text-xs text-accent font-medium">CREG team member detected.</p>
+                          <p className="text-xs text-[#0b64c5] font-medium">CREG team member detected.</p>
                         )}
                       </div>
 
-                      {/* Phone — only for new leads */}
                       {showNamePhone && (
-                        <div className="space-y-2">
-                          <Label htmlFor="phone">Cell Phone</Label>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="phone" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">Cell Phone</Label>
                           <Input
                             id="phone"
                             type="tel"
                             required={showNamePhone}
-                            className="h-12 rounded-xl"
+                            className="h-11 rounded-xl border-[#ccc]"
                             placeholder="(403) 555-0123"
                             value={phone}
                             onChange={e => setPhone(e.target.value)}
@@ -311,61 +459,55 @@ export default function LandingPage() {
                         </div>
                       )}
 
-                      {/* Consent — only for new leads */}
                       {showConsent && (
-                        <div className="flex items-start space-x-3 pt-2">
+                        <div className="flex items-start gap-3 rounded-xl bg-[#f7f7f7] p-4">
                           <Checkbox
                             id="consent"
                             checked={consent}
                             onCheckedChange={v => setConsent(!!v)}
-                            className="mt-1"
+                            className="mt-0.5 flex-shrink-0"
                           />
-                          <div className="grid gap-1.5 leading-none">
-                            <label
-                              htmlFor="consent"
-                              className="text-sm leading-snug text-muted-foreground cursor-pointer"
-                            >
-                              By signing up, you consent to receiving our newsletter and your information being shared with your Chamberlain Real Estate Group agent to provide personalised real estate services.
-                            </label>
-                            <a href="#" className="text-xs font-medium text-accent hover:underline">
-                              View our Privacy Policy
-                            </a>
-                          </div>
+                          <label htmlFor="consent" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
+                            By signing up, you consent to receiving our newsletter and your information being shared with your Chamberlain Real Estate Group agent to provide personalised real estate services.{' '}
+                            <a href="#" className="font-medium text-[#0b64c5] hover:underline">Privacy Policy</a>
+                          </label>
                         </div>
                       )}
 
                       {error && (
-                        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 font-medium">{error}</p>
+                        <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{error}</div>
                       )}
 
                       <button
                         type="submit"
                         disabled={isLoading || isCheckingEmail}
-                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-4 text-base font-semibold text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70"
+                        className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#222] px-4 py-3.5 text-base font-semibold text-white shadow-md transition-all hover:bg-black hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:opacity-60"
                       >
-                        {isLoading ? "Sending code..." : isSignIn ? "Send Login Code" : "Get Access"}
-                        {!isLoading && <ArrowRight className="h-5 w-5" />}
+                        {isLoading
+                          ? <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> Sending code...</>
+                          : <>{isSignIn ? 'Send Login Code' : 'Get Access'} <ArrowRight className="h-4 w-4" /></>
+                        }
                       </button>
                     </form>
-                  </div>
+                  </>
                 ) : (
                   <div className="text-center">
-                    <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-accent/10 text-accent">
-                      <Mail className="h-8 w-8" />
+                    <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#0b64c5]/10">
+                      <Mail className="h-8 w-8 text-[#0b64c5]" />
                     </div>
-                    <h2 className="font-display text-2xl font-bold text-primary">Check your email</h2>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      We've sent a 6-digit verification code to <strong>{email}</strong>.
+                    <h3 className="font-display text-2xl font-bold text-[#222]">Check your email</h3>
+                    <p className="mt-2 text-sm text-[#8e8e8e]">
+                      We've sent a 6-digit verification code to <strong className="text-[#222]">{email}</strong>.
                     </p>
 
-                    <form onSubmit={handleVerify} className="mt-8 space-y-6">
-                      <div className="space-y-2 text-left">
+                    <form onSubmit={handleVerify} className="mt-8 space-y-5">
+                      <div>
                         <Label htmlFor="code" className="sr-only">Verification Code</Label>
                         <Input
                           id="code"
                           required
                           maxLength={6}
-                          className="h-16 text-center text-2xl tracking-widest rounded-xl"
+                          className="h-16 border-[#ccc] text-center text-3xl font-bold tracking-[0.4em] rounded-xl"
                           placeholder="000000"
                           value={code}
                           onChange={e => setCode(e.target.value.replace(/\D/g, ''))}
@@ -374,33 +516,31 @@ export default function LandingPage() {
                       </div>
 
                       {error && (
-                        <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 font-medium">{error}</p>
+                        <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{error}</div>
                       )}
                       {resendMsg && (
-                        <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700 font-medium">{resendMsg}</p>
+                        <div className="rounded-xl border border-green-100 bg-green-50 px-4 py-3 text-sm font-medium text-[#3c8227]">{resendMsg}</div>
                       )}
 
                       <button
                         type="submit"
                         disabled={isLoading || code.length !== 6}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-4 text-base font-semibold text-white shadow-lg shadow-accent/20 transition-all hover:bg-accent/90 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-70"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b64c5] px-4 py-3.5 text-base font-semibold text-white shadow-md shadow-[#0b64c5]/20 transition-all hover:bg-[#0b64c5]/90 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:opacity-60"
                       >
-                        {isLoading ? "Verifying..." : "Verify & Continue"}
-                        {!isLoading && <ShieldCheck className="h-5 w-5" />}
+                        {isLoading
+                          ? <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> Verifying...</>
+                          : <><ShieldCheck className="h-5 w-5" /> Verify &amp; Continue</>
+                        }
                       </button>
 
-                      <div className="flex flex-col gap-2">
-                        <button
-                          type="button"
-                          onClick={handleResend}
-                          className="text-sm font-medium text-accent hover:text-accent/80"
-                        >
+                      <div className="flex flex-col gap-2 pt-1">
+                        <button type="button" onClick={handleResend} className="text-sm font-medium text-[#0b64c5] hover:text-[#0b64c5]/80 transition-colors">
                           Resend code
                         </button>
                         <button
                           type="button"
                           onClick={() => { setStep('form'); setCode(''); setError(''); }}
-                          className="text-sm font-medium text-muted-foreground hover:text-primary"
+                          className="text-sm text-[#8e8e8e] hover:text-[#222] transition-colors"
                         >
                           Use a different email
                         </button>
@@ -412,7 +552,72 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
-      </div>
-    </Layout>
+      </section>
+
+      {/* ── Trust Section ── */}
+      <section className="bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+          <p className="mb-8 text-xs font-semibold uppercase tracking-widest text-[#8e8e8e]">Trusted by Calgary homebuyers</p>
+          <div className="flex flex-wrap items-center justify-center gap-10">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#222]">
+                <Building2 className="h-5 w-5 text-white" />
+              </div>
+              <div className="text-left">
+                <p className="text-sm font-bold text-[#222]">Chamberlain Real Estate Group</p>
+                <p className="text-xs text-[#8e8e8e]">Calgary, Alberta</p>
+              </div>
+            </div>
+            <div className="h-8 w-px bg-[#ccc] hidden sm:block" />
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#f7f7f7] border border-[#ccc]">
+                <span className="text-xs font-bold text-[#222]">RB</span>
+              </div>
+              <div className="text-left">
+                <p className="text-sm font-bold text-[#222]">Real Broker</p>
+                <p className="text-xs text-[#8e8e8e]">Licensed brokerage</p>
+              </div>
+            </div>
+            <div className="h-8 w-px bg-[#ccc] hidden sm:block" />
+            <div className="text-left">
+              <p className="text-2xl font-bold text-[#222]">100%</p>
+              <p className="text-xs text-[#8e8e8e]">Free — always</p>
+            </div>
+            <div className="h-8 w-px bg-[#ccc] hidden sm:block" />
+            <div className="text-left">
+              <p className="text-2xl font-bold text-[#222]">2025</p>
+              <p className="text-xs text-[#8e8e8e]">Tax tables built in</p>
+            </div>
+          </div>
+
+          <div className="mt-12 rounded-2xl border border-[#ccc] bg-[#f7f7f7] px-8 py-6">
+            <p className="text-sm leading-relaxed text-[#8e8e8e]">
+              <span className="font-semibold text-[#222]">"Plan your home purchase with confidence."</span>{' '}
+              Powered by Chamberlain Real Estate Group — Calgary's trusted real estate team.
+              Our calculator uses real Canadian mortgage math, current tax tables, and the Bank of Canada stress test rate.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Footer ── */}
+      <footer className="border-t border-white/10 bg-[#222] py-10">
+        <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+          <div className="mb-4 flex items-center justify-center gap-2">
+            <div className="flex h-6 w-6 items-center justify-center rounded bg-[#0b64c5]">
+              <Building2 className="h-4 w-4 text-white" />
+            </div>
+            <span className="font-display text-sm font-bold text-white">CREG</span>
+          </div>
+          <p className="text-xs text-white/40">
+            &copy; {new Date().getFullYear()} Chamberlain Real Estate Group. All rights reserved. · Real Broker · Calgary, AB
+          </p>
+          <p className="mt-2 text-xs text-white/25">
+            This tool provides estimates for planning purposes only. Always consult a licensed mortgage professional before making purchase decisions.
+          </p>
+        </div>
+      </footer>
+
+    </div>
   );
 }

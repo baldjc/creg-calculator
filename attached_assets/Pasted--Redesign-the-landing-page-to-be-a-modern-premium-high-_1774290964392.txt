@@ -1,0 +1,65 @@
+  Redesign the landing page (/) to be a modern, premium,
+  high-converting lead magnet page. Use the taste-skill for design
+  quality. Apply these exact brand constraints:
+
+  Brand Constraints (DO NOT change these)
+
+  Colours:
+  - Primary: #222 (dark charcoal)
+  - Background: #fff and #f7f7f7
+  - Accent: #0b64c5 (blue)
+  - Success: #3c8227 (green)
+  - Muted: #8e8e8e
+  - Borders: #ccc
+
+  Typography (Google Fonts):
+  - Headings: "Playfair Display" (serif)
+  - Body/UI: "Poppins" (sans-serif)
+
+  Landing Page Design Goals
+
+  - Premium, trust-building real estate feel — not generic SaaS
+  - Smooth scroll animations and subtle entrance transitions
+  - Generous whitespace, elegant spacing
+  - Mobile-first responsive design
+
+  Page Structure
+
+  1. Hero Section
+    - Dark charcoal (#222) background with subtle gradient or texture
+    - CREG logo + Real Broker logo in header
+    - Headline (Playfair Display, white): "Sign up for our weekly
+  newsletter and get access to our affordability calculator"
+    - Subheadline (Poppins, lighter weight): "Plan your home purchase
+  with confidence — powered by Chamberlain Real Estate Group"
+    - Subtle hero image or illustration of Calgary skyline or modern
+  home
+  2. Value Proposition Section (white background)
+    - Three feature cards with icons showing what the calculator does:
+        - "Mortgage Calculations" — Canadian semi-annual compounding,
+  CMHC insurance, stress test qualification
+      - "Income & Tax Planning" — Built-in 2025 Alberta tax tables,
+  dual income support
+      - "Budget Planning" — 50/30/20 framework, track needs, wants,
+  and savings
+    - Cards should have subtle hover animations
+  3. Signup Form Section (light grey #f7f7f7 background)
+    - Clean card-style form with shadow
+    - Fields: First Name, Last Name, Email, Cell Phone
+    - Consent checkbox with privacy policy link
+    - "Get Access" button — dark charcoal with white text, subtle
+  hover effect
+    - After submit → verification code input with smooth transition
+  4. Trust Section (white background)
+    - "Powered by Chamberlain Real Estate Group — Calgary's trusted
+  real estate team"
+    - Small CREG + Real Broker logos
+    - Optional: brief trust indicators (years in business, homes sold,
+   etc.)
+
+  Important
+
+  - Keep all existing auth logic and form submission behaviour intact
+  — only redesign the visual layout and styling
+  - All animations should be smooth and professional, not flashy
+  - Must look premium on both desktop and mobile

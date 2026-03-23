@@ -4,6 +4,7 @@ import { logout } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import cregLogo from '@/assets/creg-navbar-logo.png';
 import cregIcon from '@/assets/cg-logo-dark-icon.png';
+import cregWide from '@/assets/creg-lockup-wide-real-broker.png';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [, setLocation] = useLocation();
@@ -59,9 +60,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <p className="text-sm text-muted-foreground">
             &copy; {new Date().getFullYear()} Chamberlain Real Estate Group. All rights reserved.
           </p>
-          <p className="mt-2 text-xs text-muted-foreground/70">
-            Powered by Chamberlain Real Estate Group
-          </p>
+          <div className="mt-3 flex items-center justify-center gap-2">
+            <span className="text-xs" style={{ color: '#8e8e8e' }}>Powered by</span>
+            <img src={cregWide} alt="Chamberlain Real Estate Group | Real Broker" style={{ maxWidth: '200px', height: 'auto' }} />
+          </div>
         </div>
       </footer>
     </div>

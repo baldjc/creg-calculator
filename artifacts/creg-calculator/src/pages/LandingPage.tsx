@@ -12,6 +12,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import cregWideLogoTransparent from '@/assets/creg-wide-logo-transparent.png';
 import cregGLogoDark from '@/assets/creg-g-dark.png';
 import cregLockupWide from '@/assets/creg-lockup-wide.png';
+import realBrokerLogoGrey from '@/assets/real-broker-logo-grey.png';
 
 type Step = 'form' | 'code';
 type FormMode = 'unknown' | 'new-lead' | 'returning' | 'team';
@@ -553,8 +554,8 @@ export default function LandingPage() {
           <p className="mb-8 text-xs font-semibold uppercase tracking-widest text-[#8e8e8e]">Trusted by Calgary homebuyers</p>
           <div className="flex flex-wrap items-center justify-center gap-10">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#222]">
-                <Building2 className="h-5 w-5 text-white" />
+              <div className="h-10 w-10 overflow-hidden rounded-lg">
+                <img src={cregGLogoDark} alt="CREG" className="h-full w-full object-cover block" />
               </div>
               <div className="text-left">
                 <p className="text-sm font-bold text-[#222]">Chamberlain Real Estate Group</p>
@@ -562,14 +563,8 @@ export default function LandingPage() {
               </div>
             </div>
             <div className="h-8 w-px bg-[#ccc] hidden sm:block" />
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#f7f7f7] border border-[#ccc]">
-                <span className="text-xs font-bold text-[#222]">RB</span>
-              </div>
-              <div className="text-left">
-                <p className="text-sm font-bold text-[#222]">Real Broker</p>
-                <p className="text-xs text-[#8e8e8e]">Licensed brokerage</p>
-              </div>
+            <div className="overflow-hidden rounded-xl bg-black">
+              <img src={realBrokerLogoGrey} alt="Real Broker" className="h-14 w-auto block" />
             </div>
             <div className="h-8 w-px bg-[#ccc] hidden sm:block" />
             <div className="text-left">

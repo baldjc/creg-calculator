@@ -105,7 +105,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
       <div className="space-y-8">
         <section className="scroll-mt-24" id="section-mortgage">
           <div className="grid gap-8 lg:grid-cols-12">
-            <div className="rounded-2xl border border-border bg-white p-6 shadow-sm lg:col-span-5">
+            <div className="min-w-0 rounded-2xl border border-border bg-white p-6 shadow-sm lg:col-span-5">
               <div className="space-y-6">
                 <div>
                   <CurrencyInput label="Purchase Price" value={purchasePrice} onChange={setPurchasePrice} icon={<DollarSign className="h-4 w-4" />} />
@@ -182,7 +182,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                 <CurrencyInput label="Other Monthly Debt Payments" value={otherDebt} onChange={setOtherDebt} helperText="Car loans, student loans, lines of credit — used for TDS" icon={<DollarSign className="h-4 w-4" />} />
               </div>
             </div>
-            <div className="space-y-6 lg:col-span-7">
+            <div className="min-w-0 space-y-6 lg:col-span-7">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="rounded-2xl border border-border bg-white p-5 shadow-sm text-center flex flex-col justify-center items-center relative overflow-hidden">
                   <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
@@ -200,13 +200,13 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                 </div>
               </div>
               <div className="rounded-2xl border border-border bg-white overflow-hidden shadow-sm">
-                <div className="bg-muted px-6 py-4 border-b border-border flex justify-between items-center">
+                <div className="bg-muted px-4 py-4 border-b border-border flex flex-wrap gap-2 items-center justify-between">
                   <h3 className="font-display font-bold text-lg text-primary">Mortgage Breakdown</h3>
-                  <span className="text-xs font-medium text-muted-foreground bg-white px-2 py-1 rounded-md border border-border">
+                  <span className="text-xs font-medium text-muted-foreground bg-white px-2 py-1 rounded-md border border-border whitespace-nowrap">
                     Stress Test: {formatPercent(mortgageCalcs.stressRate * 100)}
                   </span>
                 </div>
-                <div className="p-6 grid grid-cols-2 gap-4 text-sm">
+                <div className="p-4 grid grid-cols-2 gap-4 text-sm">
                   <div><p className="text-muted-foreground">Principal + Interest</p><p className="font-bold text-primary text-base mt-0.5">{formatCurrency(mortgageCalcs.monthlyPI)}/mo</p></div>
                   <div><p className="text-muted-foreground">Property Tax</p><p className="font-bold text-primary text-base mt-0.5">{formatCurrency(mortgageCalcs.propertyTax.monthly)}/mo</p></div>
                   <div><p className="text-muted-foreground">Condo Fees</p><p className="font-bold text-primary text-base mt-0.5">{formatCurrency(condoFees)}/mo</p></div>
@@ -515,7 +515,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
 
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Left: Inputs */}
-          <div className="rounded-2xl border border-border bg-white p-6 shadow-sm lg:col-span-5">
+          <div className="min-w-0 rounded-2xl border border-border bg-white p-6 shadow-sm lg:col-span-5">
             <div className="space-y-6">
               <div>
                 <CurrencyInput label="Purchase Price" value={purchasePrice} onChange={setPurchasePrice} icon={<DollarSign className="h-4 w-4" />} />
@@ -615,7 +615,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
           </div>
 
           {/* Right: Results */}
-          <div className="space-y-6 lg:col-span-7">
+          <div className="min-w-0 space-y-6 lg:col-span-7">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="rounded-2xl border border-border bg-white p-5 shadow-sm text-center flex flex-col justify-center items-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
@@ -639,20 +639,20 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
 
             {/* Mortgage Qualification Rules */}
             <div className="rounded-2xl border border-border bg-white overflow-hidden shadow-sm">
-              <div className="bg-muted px-6 py-4 border-b border-border flex justify-between items-center">
+              <div className="bg-muted px-4 py-4 border-b border-border flex flex-wrap gap-2 items-center justify-between">
                 <h3 className="font-display font-bold text-lg text-primary">Mortgage Rules (Gross)</h3>
-                <span className="text-xs font-medium text-muted-foreground bg-white px-2 py-1 rounded-md border border-border">
+                <span className="text-xs font-medium text-muted-foreground bg-white px-2 py-1 rounded-md border border-border whitespace-nowrap">
                   Stress Test: {formatPercent(mortgageCalcs.stressRate * 100)}
                 </span>
               </div>
-              <div className="p-6 space-y-5">
+              <div className="p-4 space-y-5">
                 <div>
-                  <div className="flex justify-between items-end mb-2">
-                    <div>
-                      <p className="font-semibold text-primary">Gross Debt Service (GDS) — Target: 39%</p>
+                  <div className="flex flex-wrap justify-between items-start gap-1 mb-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-primary">GDS — Target: 39%</p>
                       <p className="text-sm text-muted-foreground mt-0.5">Housing costs vs. Gross Income</p>
                     </div>
-                    <p className="font-bold text-lg">{noIncome ? "N/A" : formatPercent(mortgageCalcs.gds * 100)}</p>
+                    <p className="font-bold text-lg shrink-0">{noIncome ? "N/A" : formatPercent(mortgageCalcs.gds * 100)}</p>
                   </div>
                   {noIncome ? (
                     <p className="text-sm text-muted-foreground flex items-center gap-1.5"><Info className="h-4 w-4" />Enter income in Section 1 to see qualification ratios.</p>
@@ -661,7 +661,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                       <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
                         <div className={cn("h-full transition-all duration-500", mortgageCalcs.gds > 0.39 ? "bg-destructive" : "bg-success")} style={{ width: `${Math.min(mortgageCalcs.gds * 100, 100)}%` }} />
                       </div>
-                      <div className="mt-2 flex justify-between text-sm">
+                      <div className="mt-2 flex flex-wrap justify-between gap-1 text-sm">
                         <span className="text-muted-foreground">Max Allowed: {formatCurrency(mortgageCalcs.maxGdsAmount)}</span>
                         {mortgageCalcs.gds > 0.39 ? (
                           <span className="text-destructive font-medium flex items-center gap-1"><XCircle className="h-3.5 w-3.5" /> Over by: {formatCurrency(mortgageCalcs.gdsNumerator - mortgageCalcs.maxGdsAmount)}</span>
@@ -673,19 +673,19 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                   )}
                 </div>
                 <div>
-                  <div className="flex justify-between items-end mb-2">
-                    <div>
-                      <p className="font-semibold text-primary">Total Debt Service (TDS) — Target: 44%</p>
+                  <div className="flex flex-wrap justify-between items-start gap-1 mb-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-primary">TDS — Target: 44%</p>
                       <p className="text-sm text-muted-foreground mt-0.5">All debts vs. Gross Income</p>
                     </div>
-                    <p className="font-bold text-lg">{noIncome ? "N/A" : formatPercent(mortgageCalcs.tds * 100)}</p>
+                    <p className="font-bold text-lg shrink-0">{noIncome ? "N/A" : formatPercent(mortgageCalcs.tds * 100)}</p>
                   </div>
                   {!noIncome && (
                     <>
                       <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
                         <div className={cn("h-full transition-all duration-500", mortgageCalcs.tds > 0.44 ? "bg-destructive" : "bg-success")} style={{ width: `${Math.min(mortgageCalcs.tds * 100, 100)}%` }} />
                       </div>
-                      <div className="mt-2 flex justify-between text-sm">
+                      <div className="mt-2 flex flex-wrap justify-between gap-1 text-sm">
                         <span className="text-muted-foreground">Max Allowed: {formatCurrency(mortgageCalcs.maxTdsAmount)}</span>
                         {mortgageCalcs.tds > 0.44 ? (
                           <span className="text-destructive font-medium flex items-center gap-1"><XCircle className="h-3.5 w-3.5" /> Over by: {formatCurrency(mortgageCalcs.tdsNumerator - mortgageCalcs.maxTdsAmount)}</span>
@@ -701,26 +701,26 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
 
             {/* Affordability Benchmarks */}
             <div className="rounded-2xl border border-border bg-white overflow-hidden shadow-sm">
-              <div className="bg-accent/5 px-6 py-4 border-b border-accent/10">
+              <div className="bg-accent/5 px-4 py-4 border-b border-accent/10">
                 <h3 className="font-display font-bold text-lg text-accent flex items-center gap-2">
                   <TrendingUp className="h-5 w-5" /> Affordability Benchmarks (Net)
                 </h3>
               </div>
-              <div className="p-0">
+              <div className="p-0 overflow-x-auto">
                 <table className="w-full text-sm text-left">
                   <thead className="bg-muted text-muted-foreground text-xs uppercase">
                     <tr>
-                      <th className="px-6 py-3">Benchmark</th>
-                      <th className="px-6 py-3">Budget Limit</th>
-                      <th className="px-6 py-3 text-right">Status</th>
+                      <th className="px-4 py-3">Benchmark</th>
+                      <th className="px-4 py-3">Budget Limit</th>
+                      <th className="px-4 py-3 text-right">Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
                     {mortgageCalcs.affordability.map((b, i) => (
                       <tr key={i} className="hover:bg-muted/50 transition-colors">
-                        <td className="px-6 py-4 font-medium text-primary">{b.label} <span className="text-muted-foreground font-normal ml-1">({b.percentage * 100}%)</span></td>
-                        <td className="px-6 py-4 font-medium">{formatCurrency(b.benchmarkAmount)}</td>
-                        <td className="px-6 py-4 text-right">
+                        <td className="px-4 py-3 font-medium text-primary">{b.label} <span className="text-muted-foreground font-normal ml-1">({b.percentage * 100}%)</span></td>
+                        <td className="px-4 py-3 font-medium whitespace-nowrap">{formatCurrency(b.benchmarkAmount)}</td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
                           {b.amountToReach < 0 ? (
                             <span className="text-destructive font-medium bg-destructive/10 px-2 py-1 rounded">Over by {formatCurrency(Math.abs(b.amountToReach))}</span>
                           ) : (

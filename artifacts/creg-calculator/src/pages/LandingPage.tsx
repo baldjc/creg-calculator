@@ -183,7 +183,7 @@ export default function LandingPage() {
       </header>
 
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden bg-[#222] pb-24 pt-20 sm:pb-32 sm:pt-28">
+      <section className="relative overflow-hidden bg-[#222] pb-10 pt-8 sm:pb-32 sm:pt-28">
         {/* Subtle decorative gradients */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#05c3f9]/10 blur-[100px]" />
@@ -195,8 +195,8 @@ export default function LandingPage() {
         </div>
 
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-          <div className="lp-fade-up flex justify-center mb-10">
-            <img src={cregGHero} alt="Chamberlain Real Estate Group" className="h-28 w-28 block" />
+          <div className="lp-fade-up flex justify-center mb-4 sm:mb-10">
+            <img src={cregGHero} alt="Chamberlain Real Estate Group" className="h-16 w-16 sm:h-28 sm:w-28 block" />
           </div>
           <div className="lp-fade-up">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#05c3f9]/40 bg-[#05c3f9]/10 px-4 py-1.5 text-sm font-medium text-[#05c3f9]">
@@ -205,18 +205,18 @@ export default function LandingPage() {
             </span>
           </div>
 
-          <h1 className="lp-fade-up-1 mt-8 font-display text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl lg:leading-tight">
+          <h1 className="lp-fade-up-1 mt-4 sm:mt-8 font-display text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight text-white lg:leading-tight">
             Sign up for our weekly newsletter<br />
             <span className="text-white/70">and get access to our</span>{' '}
             <span className="text-[#05c3f9]">affordability calculator</span>
           </h1>
 
-          <p className="lp-fade-up-2 mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/60">
+          <p className="lp-fade-up-2 mx-auto mt-3 sm:mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-white/60">
             Plan your home purchase with confidence — powered by Chamberlain Real Estate Group.
             Canadian math, 2025 tax tables, and a full budget planner built right in.
           </p>
 
-          <div className="lp-fade-up-3 mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+          <div className="lp-fade-up-3 mt-6 sm:mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
             <button
               onClick={scrollToForm}
               className="group flex items-center gap-2 rounded-xl bg-[#05c3f9] px-8 py-4 text-base font-semibold text-primary shadow-lg shadow-[#05c3f9]/30 transition-all hover:bg-[#05c3f9]/90 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#05c3f9]/40 active:translate-y-0"
@@ -227,7 +227,7 @@ export default function LandingPage() {
           </div>
 
           {/* Scroll hint */}
-          <div className="lp-fade-in-slow mt-16 flex flex-col items-center gap-2 text-white/30">
+          <div className="lp-fade-in-slow mt-8 sm:mt-16 flex flex-col items-center gap-2 text-white/30">
             <span className="text-xs uppercase tracking-widest">Scroll to learn more</span>
             <ChevronDown className="h-4 w-4 animate-bounce" />
           </div>

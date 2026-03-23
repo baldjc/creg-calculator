@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { checkEmail, requestCode, verifyCode, setToken } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
+import cregWideLogoTransparent from '@/assets/creg-wide-logo-transparent.png';
+import cregLockupTall from '@/assets/creg-lockup-tall-transparent.png';
 
 type Step = 'form' | 'code';
 type FormMode = 'unknown' | 'new-lead' | 'returning' | 'team';
@@ -165,21 +167,13 @@ export default function LandingPage() {
       {/* ── Sticky Nav ── */}
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#222]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded bg-[#05c3f9]">
-              <Building2 className="h-5 w-5 text-white" />
-            </div>
-            <span className="font-display text-xl font-bold tracking-tight text-white">CREG</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="hidden text-sm text-white/50 sm:block">Real Broker</span>
-            <button
-              onClick={scrollToForm}
-              className="rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-white/20"
-            >
-              Get Access
-            </button>
-          </div>
+          <img src={cregWideLogoTransparent} alt="Chamberlain Real Estate Group" className="h-9 w-auto" />
+          <button
+            onClick={scrollToForm}
+            className="rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-white/20"
+          >
+            Get Access
+          </button>
         </div>
       </header>
 
@@ -196,6 +190,9 @@ export default function LandingPage() {
         </div>
 
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+          <div className="lp-fade-up flex justify-center mb-10">
+            <img src={cregLockupTall} alt="Chamberlain Real Estate Group | Real Broker" className="h-36 w-auto" />
+          </div>
           <div className="lp-fade-up">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#05c3f9]/40 bg-[#05c3f9]/10 px-4 py-1.5 text-sm font-medium text-[#05c3f9]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#05c3f9]" />
@@ -317,14 +314,8 @@ export default function LandingPage() {
                 ))}
               </ul>
 
-              <div className="mt-10 flex items-center gap-4 rounded-2xl border border-[#ccc] bg-white p-5 shadow-sm">
-                <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-[#222]">
-                  <Building2 className="h-6 w-6 text-white" />
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-[#222]">Chamberlain Real Estate Group</p>
-                  <p className="text-xs text-[#8e8e8e]">Real Broker · Calgary, AB</p>
-                </div>
+              <div className="mt-10 flex items-center justify-center rounded-2xl bg-[#222] px-6 py-5 shadow-sm">
+                <img src={cregLockupTall} alt="Chamberlain Real Estate Group | Real Broker" className="h-28 w-auto" />
               </div>
             </div>
 

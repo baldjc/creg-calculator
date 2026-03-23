@@ -142,6 +142,7 @@ export interface ScenarioEmailParams {
   to: string;
   agentName: string;
   agentEmail: string;
+  cc?: string;
   data: FullCalcData;
 }
 
@@ -381,16 +382,18 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
     "Have questions? Reply to this email to reach your agent.",
   ];
 
+  const { cc } = params;
   await sgMail.send({
     to,
-    from: { email: agentEmail, name: agentName },
+    from: { email: FROM_EMAIL, name: FROM_NAME },
     replyTo: agentEmail,
+    ...(cc ? { cc } : {}),
     subject: "Your Affordability Scenario from Chamberlain Real Estate Group",
     html,
     text: textLines.join("\n"),
   });
 
-  logger.info({ to, agent: agentEmail }, "Scenario email sent");
+  logger.info({ to, agent: agentEmail, cc }, "Scenario email sent");
 }
 
 export interface ShareEmailParams {

@@ -14,6 +14,7 @@ interface FubContact {
   name: string;
   email: string;
   phone: string;
+  assignedTo?: string;
 }
 
 interface SavedCalculation {
@@ -136,11 +137,11 @@ export default function DashboardPage() {
     return null;
   }, [cs, selectedClient]);
 
-  const sendEmail = useCallback(async (calcId: number, toEmail: string) => {
+  const sendEmail = useCallback(async (calcId: number, toEmail: string, ccEmail?: string) => {
     const res = await fetch('/api/calculations/email', {
       method: 'POST',
       headers: authHeaders(),
-      body: JSON.stringify({ calculationId: calcId, clientEmail: toEmail }),
+      body: JSON.stringify({ calculationId: calcId, clientEmail: toEmail, ccEmail }),
     });
     return res.ok;
   }, []);
@@ -165,7 +166,7 @@ export default function DashboardPage() {
     try {
       const id = await saveNote();
       if (!id) throw new Error('save failed');
-      const ok = await sendEmail(id, toEmail);
+      const ok = await sendEmail(id, toEmail, selectedClient?.assignedTo || undefined);
       if (ok) {
         toast({ title: 'Email sent!', description: `Scenario emailed to ${toEmail}.` });
         fetchHistory();
@@ -184,7 +185,7 @@ export default function DashboardPage() {
     try {
       const id = await saveNote();
       if (!id) throw new Error('save failed');
-      const ok = await sendEmail(id, toEmail);
+      const ok = await sendEmail(id, toEmail, selectedClient?.assignedTo || undefined);
       toast({
         title: ok ? 'Saved & emailed!' : 'Saved (email failed)',
         description: ok ? `Note pushed to FUB. Email sent to ${toEmail}.` : 'FUB note saved. Email delivery failed.',

@@ -132,9 +132,10 @@ router.post("/calculations/share", requireAuth, async (req, res): Promise<void> 
 });
 
 router.post("/calculations/email", requireAuth, requireAgentOrAdmin, async (req, res): Promise<void> => {
-  const { calculationId, clientEmail } = req.body as {
+  const { calculationId, clientEmail, ccEmail } = req.body as {
     calculationId?: number;
     clientEmail?: string;
+    ccEmail?: string;
   };
 
   if (!calculationId || !clientEmail) {
@@ -162,6 +163,7 @@ router.post("/calculations/email", requireAuth, requireAgentOrAdmin, async (req,
       to: clientEmail,
       agentName,
       agentEmail,
+      cc: ccEmail || agentEmail,
       data: calc.calculationData as FullCalcData,
     });
     res.json({ success: true });

@@ -32,6 +32,7 @@ router.get("/fub/search", requireAuth, requireAgentOrAdmin, async (req, res): Pr
       name: [c.firstName, c.lastName].filter(Boolean).join(" ") || "(No Name)",
       email: c.emails?.[0]?.value ?? "",
       phone: c.phones?.[0]?.value ?? "",
+      assignedTo: c.assignedTo ?? "",
     })),
   });
 });
@@ -46,6 +47,7 @@ router.get("/fub/my-clients", requireAuth, requireAgentOrAdmin, async (req, res)
       name: [c.firstName, c.lastName].filter(Boolean).join(" ") || "(No Name)",
       email: c.emails?.[0]?.value ?? "",
       phone: c.phones?.[0]?.value ?? "",
+      assignedTo: c.assignedTo ?? "",
     })),
   });
 });

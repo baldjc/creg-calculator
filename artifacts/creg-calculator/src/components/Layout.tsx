@@ -1,8 +1,9 @@
 import { Link, useLocation } from 'wouter';
-import { Building2, LogOut, LayoutDashboard, Calculator } from 'lucide-react';
+import { LogOut, LayoutDashboard, Calculator } from 'lucide-react';
 import { logout } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
+import cregLogo from '@/assets/creg-logo.png';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
@@ -20,11 +21,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-muted font-sans flex flex-col">
       <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-primary shadow-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href={isAgent ? '/dashboard' : '/'} className="flex items-center gap-2 text-primary-foreground transition-opacity hover:opacity-80">
-            <div className="flex h-8 w-8 items-center justify-center rounded bg-accent text-white">
-              <Building2 className="h-5 w-5" />
-            </div>
-            <span className="font-display text-xl font-bold tracking-tight">CREG</span>
+          <Link href={isAgent ? '/dashboard' : '/'} className="flex items-center transition-opacity hover:opacity-80">
+            <img src={cregLogo} alt="Chamberlain Real Estate Group" className="h-9 w-auto" />
           </Link>
 
           <div className="flex items-center gap-1">

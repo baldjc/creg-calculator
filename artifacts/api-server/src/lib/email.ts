@@ -153,6 +153,7 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
   const propertyTaxAnnual = d.purchasePrice > 0 && d.millRate ? d.purchasePrice * d.millRate / 1000 : 0;
   const propertyTaxMonthly = propertyTaxAnnual / 12;
 
+  const hasIncome = d.grossHousehold > 0;
   const gdsColor = d.gds * 100 > 39 ? "#dc3545" : "#3c8227";
   const tdsColor = d.tds * 100 > 44 ? "#dc3545" : "#3c8227";
   const housingColor = d.housingPercent > 45 ? "#dc3545" : "#3c8227";
@@ -161,57 +162,82 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
 
   const html = `
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Your Mortgage Scenario</title>
+  <style>
+    @media only screen and (max-width:600px){
+      .em-body{padding:0!important;}
+      .em-inner{border-radius:0!important;width:100%!important;}
+      .em-pad{padding-left:20px!important;padding-right:20px!important;}
+      .em-stat{display:block!important;width:100%!important;box-sizing:border-box!important;padding:0 0 8px 0!important;}
+      .em-stat-box{border-radius:6px!important;padding:14px 16px!important;}
+      .em-h1{font-size:22px!important;}
+      .eq-bal,.eq-int{display:none!important;}
+      .em-eq-cell{padding:8px 6px!important;font-size:13px!important;}
+    }
+  </style>
 </head>
-<body style="margin:0;padding:0;background:#f5f5f5;font-family:'Poppins',Arial,sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;padding:40px 0;">
+<body style="margin:0;padding:0;background:#f2f2f2;font-family:Arial,Helvetica,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" class="em-body" style="background:#f2f2f2;padding:32px 16px;">
     <tr>
-      <td align="center">
-        <table width="620" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+      <td align="center" valign="top">
+        <table class="em-inner" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:10px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.09);">
 
           <!-- Header -->
           <tr>
-            <td style="background:${DARK};padding:22px 36px;">
-              <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#ffffff;letter-spacing:0.3px;">Chamberlain Real Estate Group</p>
-              <p style="margin:4px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:${ACCENT};letter-spacing:2px;text-transform:uppercase;">Affordability Calculator</p>
+            <td class="em-pad" style="background:${DARK};padding:20px 36px;">
+              <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:16px;font-weight:700;color:#ffffff;letter-spacing:0.3px;">Chamberlain Real Estate Group</p>
+              <p style="margin:3px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:10px;color:${ACCENT};letter-spacing:2px;text-transform:uppercase;">Affordability Calculator</p>
             </td>
           </tr>
 
           <!-- Title -->
           <tr>
-            <td style="padding:36px 40px 24px;">
-              <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:26px;color:#222;margin:0 0 6px;">Your Affordability Scenario</h1>
+            <td class="em-pad" style="padding:28px 36px 20px;">
+              <h1 class="em-h1" style="font-family:Georgia,'Times New Roman',serif;font-size:24px;color:#222;margin:0 0 5px;line-height:1.25;">Your ${hasIncome ? "Affordability" : "Mortgage"} Scenario</h1>
               <p style="font-size:13px;color:#8e8e8e;margin:0;">Prepared by ${agentName} &bull; Chamberlain Real Estate Group</p>
             </td>
           </tr>
 
           <!-- Key Numbers -->
           <tr>
-            <td style="padding:0 40px 32px;">
+            <td class="em-pad" style="padding:0 36px 28px;">
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr>
-                  <td width="33%" style="padding-right:6px;">
-                    <div style="background:${DARK};border-radius:8px;padding:18px;text-align:center;">
-                      <p style="font-size:11px;color:rgba(255,255,255,0.6);margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">Total Monthly Mortgage</p>
-                      <p style="font-size:24px;font-weight:700;color:#fff;margin:0;">${C(d.totalMonthlyCost)}</p>
+                  <td class="em-stat" width="34%" style="padding-right:6px;vertical-align:top;">
+                    <div class="em-stat-box" style="background:${DARK};border-radius:8px;padding:16px;text-align:center;">
+                      <p style="font-size:10px;color:rgba(255,255,255,0.6);margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">Total Monthly Cost</p>
+                      <p style="font-size:22px;font-weight:700;color:#fff;margin:0;">${C(d.totalMonthlyCost)}</p>
                     </div>
                   </td>
-                  <td width="33%" style="padding:0 3px;">
-                    <div style="background:#f8f9fa;border:1px solid #eee;border-radius:8px;padding:18px;text-align:center;">
-                      <p style="font-size:11px;color:#8e8e8e;margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">Housing Cost vs % of Net Income</p>
-                      <p style="font-size:24px;font-weight:700;color:${housingColor};margin:0;">${P(d.housingPercent)}</p>
+                  ${hasIncome ? `
+                  <td class="em-stat" width="33%" style="padding:0 3px;vertical-align:top;">
+                    <div class="em-stat-box" style="background:#f8f9fa;border:1px solid #e8e8e8;border-radius:8px;padding:16px;text-align:center;">
+                      <p style="font-size:10px;color:#8e8e8e;margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">Housing % of Net</p>
+                      <p style="font-size:22px;font-weight:700;color:${housingColor};margin:0;">${P(d.housingPercent)}</p>
                     </div>
                   </td>
-                  <td width="33%" style="padding-left:6px;">
-                    <div style="background:#f8f9fa;border:1px solid #eee;border-radius:8px;padding:18px;text-align:center;">
-                      <p style="font-size:11px;color:#8e8e8e;margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">Net Monthly Take Home</p>
-                      <p style="font-size:24px;font-weight:700;color:#222;margin:0;">${C(d.netMonthly)}</p>
+                  <td class="em-stat" width="33%" style="padding-left:6px;vertical-align:top;">
+                    <div class="em-stat-box" style="background:#f8f9fa;border:1px solid #e8e8e8;border-radius:8px;padding:16px;text-align:center;">
+                      <p style="font-size:10px;color:#8e8e8e;margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">Net Take-Home</p>
+                      <p style="font-size:22px;font-weight:700;color:#222;margin:0;">${C(d.netMonthly)}</p>
+                    </div>
+                  </td>` : `
+                  <td class="em-stat" width="33%" style="padding:0 3px;vertical-align:top;">
+                    <div class="em-stat-box" style="background:#f8f9fa;border:1px solid #e8e8e8;border-radius:8px;padding:16px;text-align:center;">
+                      <p style="font-size:10px;color:#8e8e8e;margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">Purchase Price</p>
+                      <p style="font-size:22px;font-weight:700;color:#222;margin:0;">${C(d.purchasePrice)}</p>
                     </div>
                   </td>
+                  <td class="em-stat" width="33%" style="padding-left:6px;vertical-align:top;">
+                    <div class="em-stat-box" style="background:#f8f9fa;border:1px solid #e8e8e8;border-radius:8px;padding:16px;text-align:center;">
+                      <p style="font-size:10px;color:#8e8e8e;margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">Down Payment</p>
+                      <p style="font-size:22px;font-weight:700;color:#222;margin:0;">${d.downPaymentPercent?.toFixed(0) ?? 0}%</p>
+                    </div>
+                  </td>`}
                 </tr>
               </table>
             </td>
@@ -219,38 +245,39 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
 
           <!-- MORTGAGE -->
           <tr>
-            <td style="padding:0 40px 28px;">
+            <td class="em-pad" style="padding:0 36px 24px;">
               ${sectionHeader("Mortgage")}
               <table width="100%" cellpadding="0" cellspacing="0">
                 ${row("Purchase Price", C(d.purchasePrice))}
-                ${row("Down Payment", `${C(d.downPayment)} (${P(d.downPaymentPercent)})`, true)}
+                ${row("Down Payment", `${C(d.downPayment)} (${d.downPaymentPercent?.toFixed(1) ?? 0}%)`, true)}
                 ${row("CMHC Insurance", d.cmhcAmount > 0 ? C(d.cmhcAmount) : "None (≥ 20% down)")}
                 ${row("Interest Rate", P(d.interestRate), true)}
                 ${row("Amortization", `${d.amortization} years`)}
                 ${row("Monthly P+I", C(d.monthlyPI), true)}
-                ${propertyTaxAnnual > 0 ? row("Property Tax", `${C(propertyTaxAnnual)}/yr (${C(propertyTaxMonthly)}/mo)`) : ""}
+                ${d.propertyTax?.monthly ? row("Property Tax", `${C(d.propertyTax.monthly)}/mo`) : propertyTaxAnnual > 0 ? row("Property Tax", `${C(propertyTaxAnnual)}/yr (${C(propertyTaxMonthly)}/mo)`) : ""}
                 ${d.condoFees ? row("Condo Fees", `${C(d.condoFees)}/mo`, true) : ""}
                 ${d.insurance ? row("Homeowner's Insurance", `${C(d.insurance)}/yr`) : ""}
               </table>
 
-              <div style="margin-top:16px;background:${DARK};border-radius:8px;padding:14px 16px;">
+              <div style="margin-top:14px;background:${DARK};border-radius:8px;padding:14px 16px;">
                 <table width="100%" cellpadding="0" cellspacing="0">
                   <tr>
-                    <td style="font-size:14px;color:#fff;font-weight:600;">Total Monthly Mortgage Cost</td>
-                    <td style="text-align:right;font-size:14px;color:#fff;font-weight:700;">${C(d.totalMonthlyCost)}</td>
+                    <td style="font-size:14px;color:#fff;font-weight:600;">Total Monthly Cost</td>
+                    <td style="text-align:right;font-size:15px;color:#fff;font-weight:700;">${C(d.totalMonthlyCost)}</td>
                   </tr>
-                  <tr>
-                    <td style="font-size:13px;color:#8e8e8e;padding-top:4px;">Remaining take-home after housing</td>
+                  ${hasIncome ? `<tr>
+                    <td style="font-size:12px;color:#8e8e8e;padding-top:4px;">Remaining take-home after housing</td>
                     <td style="text-align:right;font-size:13px;color:${ACCENT};font-weight:600;padding-top:4px;">${C(d.netMonthly - d.totalMonthlyCost)}/mo</td>
-                  </tr>
+                  </tr>` : ""}
                 </table>
               </div>
             </td>
           </tr>
 
+          ${hasIncome ? `
           <!-- QUALIFICATION -->
           <tr>
-            <td style="padding:0 40px 28px;">
+            <td class="em-pad" style="padding:0 36px 24px;">
               ${sectionHeader("Qualification")}
               <table width="100%" cellpadding="0" cellspacing="0">
                 ${row("GDS Ratio (Max 39%)", `<span style="color:${gdsColor}">${P(d.gds * 100)}</span>`)}
@@ -262,7 +289,7 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
 
           <!-- INCOME -->
           <tr>
-            <td style="padding:0 40px 28px;">
+            <td class="em-pad" style="padding:0 36px 24px;">
               ${sectionHeader("Income")}
               <table width="100%" cellpadding="0" cellspacing="0">
                 ${row("Gross Annual Income", `${C(d.grossHousehold)}/yr`)}
@@ -272,40 +299,40 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
                 ${d.effectiveTaxRate ? row("Effective Tax Rate", P(d.effectiveTaxRate * 100), true) : ""}
               </table>
             </td>
-          </tr>
+          </tr>` : ""}
 
           ${b ? `
           <!-- MONTHLY EXPENSES -->
           <tr>
-            <td style="padding:0 40px 28px;">
+            <td class="em-pad" style="padding:0 36px 24px;">
               ${sectionHeader("Monthly Expenses")}
 
-              <p style="font-size:12px;font-weight:700;color:#555;margin:0 0 8px;text-transform:uppercase;letter-spacing:0.5px;">Needs</p>
+              <p style="font-size:11px;font-weight:700;color:#555;margin:0 0 8px;text-transform:uppercase;letter-spacing:0.5px;">Needs</p>
               <table width="100%" cellpadding="0" cellspacing="0">
                 ${expenseRows(d.needsItems)}
                 ${row("Total Needs", `${C(b.needsTotal)} (${P(b.needsPct * 100)} of net)`, true)}
               </table>
 
-              <p style="font-size:12px;font-weight:700;color:#555;margin:16px 0 8px;text-transform:uppercase;letter-spacing:0.5px;">Wants</p>
+              <p style="font-size:11px;font-weight:700;color:#555;margin:14px 0 8px;text-transform:uppercase;letter-spacing:0.5px;">Wants</p>
               <table width="100%" cellpadding="0" cellspacing="0">
                 ${expenseRows(d.wantsItems)}
                 ${row("Total Wants", `${C(b.wantsTotal)} (${P(b.wantsPct * 100)} of net)`, true)}
               </table>
 
-              <p style="font-size:12px;font-weight:700;color:#555;margin:16px 0 8px;text-transform:uppercase;letter-spacing:0.5px;">Savings</p>
+              <p style="font-size:11px;font-weight:700;color:#555;margin:14px 0 8px;text-transform:uppercase;letter-spacing:0.5px;">Savings</p>
               <table width="100%" cellpadding="0" cellspacing="0">
                 ${expenseRows(d.savingsItems)}
                 ${row("Total Savings", `${C(b.savingsTotal)} (${P(b.savingsPct * 100)} of net)`, true)}
               </table>
 
-              <div style="margin-top:16px;background:${DARK};border-radius:8px;padding:14px 16px;display:flex;justify-content:space-between;">
+              <div style="margin-top:14px;background:${DARK};border-radius:8px;padding:14px 16px;">
                 <table width="100%" cellpadding="0" cellspacing="0">
                   <tr>
                     <td style="font-size:14px;color:#fff;font-weight:600;">Total Living Costs</td>
                     <td style="text-align:right;font-size:14px;color:#fff;font-weight:700;">${C(b.totalLivingCosts)}</td>
                   </tr>
                   <tr>
-                    <td style="font-size:13px;color:#8e8e8e;padding-top:4px;">Remaining after all costs</td>
+                    <td style="font-size:12px;color:#8e8e8e;padding-top:4px;">Remaining after all costs</td>
                     <td style="text-align:right;font-size:13px;color:${ACCENT};font-weight:600;padding-top:4px;">${C(b.remainingIncome)}/mo</td>
                   </tr>
                 </table>
@@ -316,21 +343,21 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
           ${d.amortizationTable && d.amortizationTable.length > 0 ? `
           <!-- 5-YEAR EQUITY PREVIEW -->
           <tr>
-            <td style="padding:0 40px 28px;">
+            <td class="em-pad" style="padding:0 36px 24px;">
               ${sectionHeader("5-Year Equity Preview")}
               <table width="100%" cellpadding="0" cellspacing="0">
                 <tr style="background:#f8f9fa;">
-                  <td style="font-size:12px;font-weight:700;color:#8e8e8e;padding:8px;text-transform:uppercase;letter-spacing:0.5px;">Year</td>
-                  <td style="font-size:12px;font-weight:700;color:#8e8e8e;padding:8px;text-align:right;text-transform:uppercase;letter-spacing:0.5px;">Balance</td>
-                  <td style="font-size:12px;font-weight:700;color:#8e8e8e;padding:8px;text-align:right;text-transform:uppercase;letter-spacing:0.5px;">Equity</td>
-                  <td style="font-size:12px;font-weight:700;color:#8e8e8e;padding:8px;text-align:right;text-transform:uppercase;letter-spacing:0.5px;">Interest Paid</td>
+                  <td class="em-eq-cell" style="font-size:11px;font-weight:700;color:#8e8e8e;padding:8px;text-transform:uppercase;letter-spacing:0.5px;">Year</td>
+                  <td class="em-eq-cell eq-bal" style="font-size:11px;font-weight:700;color:#8e8e8e;padding:8px;text-align:right;text-transform:uppercase;letter-spacing:0.5px;">Balance</td>
+                  <td class="em-eq-cell" style="font-size:11px;font-weight:700;color:#8e8e8e;padding:8px;text-align:right;text-transform:uppercase;letter-spacing:0.5px;">Equity</td>
+                  <td class="em-eq-cell eq-int" style="font-size:11px;font-weight:700;color:#8e8e8e;padding:8px;text-align:right;text-transform:uppercase;letter-spacing:0.5px;">Interest</td>
                 </tr>
                 ${d.amortizationTable.slice(0, 5).map((r, i) => `
                 <tr style="${i % 2 === 0 ? "" : "background:#f8f9fa;"}">
-                  <td style="font-size:14px;color:#222;padding:8px;font-weight:600;">Year ${r.year}</td>
-                  <td style="font-size:14px;color:#222;padding:8px;text-align:right;">${C(r.balance)}</td>
-                  <td style="font-size:14px;color:#3c8227;padding:8px;text-align:right;font-weight:600;">${C(r.equity)}</td>
-                  <td style="font-size:14px;color:#555;padding:8px;text-align:right;">${C(r.interestPaid)}</td>
+                  <td class="em-eq-cell" style="font-size:14px;color:#222;padding:8px;font-weight:600;">Year ${r.year}</td>
+                  <td class="em-eq-cell eq-bal" style="font-size:14px;color:#555;padding:8px;text-align:right;">${C(r.balance)}</td>
+                  <td class="em-eq-cell" style="font-size:14px;color:#3c8227;padding:8px;text-align:right;font-weight:600;">${C(r.equity)}</td>
+                  <td class="em-eq-cell eq-int" style="font-size:14px;color:#555;padding:8px;text-align:right;">${C(r.interestPaid)}</td>
                 </tr>`).join("")}
               </table>
             </td>
@@ -338,8 +365,8 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
 
           <!-- Disclaimer -->
           <tr>
-            <td style="padding:0 40px 28px;">
-              <div style="background:#fff8e1;border-left:4px solid #f59e0b;border-radius:4px;padding:14px;">
+            <td class="em-pad" style="padding:0 36px 24px;">
+              <div style="background:#fff8e1;border-left:4px solid #f59e0b;border-radius:4px;padding:12px 14px;">
                 <p style="font-size:12px;color:#555;margin:0;line-height:1.6;">
                   <strong>Disclaimer:</strong> This is an estimate based on the information provided. Actual mortgage qualification depends on lender criteria, credit score, and other factors. Always consult a licensed mortgage professional before making purchase decisions.
                 </p>
@@ -349,16 +376,16 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
 
           <!-- Agent Footer -->
           <tr>
-            <td style="background:#f8f9fa;padding:24px 40px;border-top:1px solid #eee;">
-              <p style="font-size:14px;font-weight:600;color:#222;margin:0 0 4px;">${agentName}</p>
-              <p style="font-size:13px;color:#8e8e8e;margin:0 0 10px;">Chamberlain Real Estate Group &bull; Real Broker &bull; Calgary, AB</p>
-              <p style="font-size:13px;color:${ACCENT};margin:0;">Have questions? Reply to this email to reach your agent directly.</p>
+            <td class="em-pad" style="background:#f8f9fa;padding:20px 36px;border-top:1px solid #eee;">
+              <p style="font-size:14px;font-weight:600;color:#222;margin:0 0 3px;">${agentName}</p>
+              <p style="font-size:12px;color:#8e8e8e;margin:0 0 8px;">Chamberlain Real Estate Group &bull; Real Broker &bull; Calgary, AB</p>
+              <p style="font-size:12px;color:${ACCENT};margin:0;">Have questions? Reply to this email to reach your agent directly.</p>
             </td>
           </tr>
 
           <!-- Footer -->
           <tr>
-            <td style="background:${DARK};padding:14px 40px;">
+            <td class="em-pad" style="background:${DARK};padding:12px 36px;">
               <p style="font-size:11px;color:#8e8e8e;margin:0;text-align:center;">
                 &copy; ${new Date().getFullYear()} Chamberlain Real Estate Group. All rights reserved.
               </p>

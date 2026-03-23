@@ -3,7 +3,7 @@ import { LogOut, LayoutDashboard, Calculator } from 'lucide-react';
 import { logout } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
-import cregLogo from '@/assets/creg-logo.png';
+import cregLogo from '@/assets/creg-navbar-logo.png';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();

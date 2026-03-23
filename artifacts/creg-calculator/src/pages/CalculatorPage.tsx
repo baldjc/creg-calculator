@@ -1,15 +1,34 @@
 import { useState, useCallback } from 'react';
-import { Save, Check } from 'lucide-react';
+import { Save, Check, Calculator, Home as HomeIcon } from 'lucide-react';
 import { getToken } from '@/lib/auth';
 import { useToast } from '@/hooks/use-toast';
 import { Layout } from '@/components/Layout';
 import { useCalculatorState } from '@/hooks/useCalculatorState';
 import { CalculatorSections } from '@/components/CalculatorSections';
+import { cn } from '@/lib/utils';
+
+type Mode = 'full' | 'mortgage';
+
+const TABS: { id: Mode; label: string; icon: React.ReactNode; description: string }[] = [
+  {
+    id: 'full',
+    label: 'Affordability Calculator',
+    icon: <HomeIcon className="h-5 w-5" />,
+    description: 'Income → Budget → Mortgage',
+  },
+  {
+    id: 'mortgage',
+    label: 'Mortgage Calculator',
+    icon: <Calculator className="h-5 w-5" />,
+    description: 'Quick mortgage analysis',
+  },
+];
 
 export default function CalculatorPage() {
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [savedOnce, setSavedOnce] = useState(false);
+  const [mode, setMode] = useState<Mode>('full');
 
   const cs = useCalculatorState();
 
@@ -57,8 +76,38 @@ export default function CalculatorPage() {
   return (
     <Layout>
       <div className="bg-muted py-8 pb-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
-          <CalculatorSections cs={cs} actionSlot={saveButton} />
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+          {/* Mode Tabs */}
+          <div className="mb-8">
+            <div className="inline-flex rounded-2xl border border-border bg-white shadow-sm p-1.5 gap-1">
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setMode(tab.id)}
+                  className={cn(
+                    'flex items-center gap-2.5 rounded-xl px-5 py-3 text-sm font-semibold transition-all',
+                    mode === tab.id
+                      ? 'bg-accent text-white shadow-md'
+                      : 'text-muted-foreground hover:text-primary hover:bg-muted/60'
+                  )}
+                >
+                  {tab.icon}
+                  <span className="hidden sm:block">{tab.label}</span>
+                  <span className="sm:hidden">{tab.id === 'full' ? 'Affordability' : 'Mortgage'}</span>
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 ml-1 text-xs text-muted-foreground">
+              {TABS.find((t) => t.id === mode)?.description}
+            </p>
+          </div>
+
+          {/* Calculator Sections */}
+          <div className="space-y-12">
+            <CalculatorSections cs={cs} actionSlot={saveButton} mode={mode} />
+          </div>
+
         </div>
       </div>
     </Layout>

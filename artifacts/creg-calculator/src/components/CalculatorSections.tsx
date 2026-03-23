@@ -17,9 +17,10 @@ interface Props {
   cs: CalculatorStateReturn;
   actionSlot?: React.ReactNode;
   clientBanner?: React.ReactNode;
+  mode?: 'full' | 'mortgage';
 }
 
-export function CalculatorSections({ cs, actionSlot, clientBanner }: Props) {
+export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full' }: Props) {
   const { state, setters, computed } = cs;
   const { purchasePrice, downPayment, interestRate, amortization, millRate, condoFees,
     insurance, otherDebt, income1, hasIncome2, income2, rentalIncome,
@@ -98,19 +99,418 @@ export function CalculatorSections({ cs, actionSlot, clientBanner }: Props) {
   // Budget overrun
   const budgetOverrun = netMonthly > 0 && budget.totalLivingCosts > netMonthly;
 
+  // ── Mortgage-only mode: render just the mortgage section ──────────────────
+  if (mode === 'mortgage') {
+    return (
+      <div className="space-y-8">
+        <section className="scroll-mt-24" id="section-mortgage">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <div className="rounded-2xl border border-border bg-white p-6 shadow-sm lg:col-span-5">
+              <div className="space-y-6">
+                <div>
+                  <CurrencyInput label="Purchase Price" value={purchasePrice} onChange={setPurchasePrice} icon={<DollarSign className="h-4 w-4" />} />
+                  {ppError && <p className="mt-1.5 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{ppError}</p>}
+                  {ppWarning && <p className="mt-1.5 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{ppWarning}</p>}
+                </div>
+                <div className="space-y-2">
+                  <CurrencyInput label="Down Payment" value={downPayment} onChange={setDownPayment} icon={<DollarSign className="h-4 w-4" />} />
+                  <div className="flex gap-1.5">
+                    {[5, 10, 15, 20].map(pct => {
+                      const dpVal = Math.round(purchasePrice * pct / 100);
+                      const isActive = Math.abs(mortgageCalcs.downPaymentPercent - pct) < 0.05;
+                      return (
+                        <button key={pct} type="button" onClick={() => setDownPayment(dpVal)}
+                          className={cn("flex-1 rounded-lg border py-1.5 text-xs font-semibold transition-all",
+                            isActive ? "border-accent bg-accent text-white" : "border-border bg-muted/50 text-muted-foreground hover:border-accent hover:text-accent"
+                          )}>{pct}%</button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className={cn("font-medium px-2 py-0.5 rounded", mortgageCalcs.downPaymentPercent < 5 ? "bg-destructive/10 text-destructive" : "bg-accent/10 text-accent")}>
+                      {mortgageCalcs.downPaymentPercent.toFixed(2)}% of purchase price
+                    </span>
+                    <span className="text-muted-foreground">Min required: {formatCurrency(mortgageCalcs.minDown)}</span>
+                  </div>
+                  {dpError && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{dpError}</p>}
+                  {mortgageCalcs.cmhcError ? (
+                    <p className="text-sm text-destructive mt-1 flex items-center gap-1"><XCircle className="h-4 w-4" /> {mortgageCalcs.cmhcError}</p>
+                  ) : (
+                    <div className="rounded-lg bg-muted p-3 text-sm flex justify-between items-center mt-2 border border-border">
+                      <span className="text-muted-foreground">CMHC Insurance:</span>
+                      <span className="font-semibold text-primary">{mortgageCalcs.cmhcAmount === 0 ? "None (≥ 20% down)" : formatCurrency(mortgageCalcs.cmhcAmount)}</span>
+                    </div>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <PercentInput label="Interest Rate" value={interestRate} onChange={setInterestRate} />
+                    {irError && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{irError}</p>}
+                    {irWarning && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{irWarning}</p>}
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <Label className="text-sm font-semibold text-primary">Amortization (Yrs)</Label>
+                    <Input type="number" min={1} max={maxAmort} value={amortization} onChange={e => handleSetAmortization(Number(e.target.value))} className="h-12 rounded-xl focus:border-accent focus:ring-accent/10" />
+                    {amortNote && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{amortNote}</p>}
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <Label className="text-sm font-semibold text-primary">Property Tax Mill Rate</Label>
+                    <Input type="number" step="0.1" value={millRate} onChange={e => setMillRate(Number(e.target.value))} className="h-12 rounded-xl focus:border-accent focus:ring-accent/10" />
+                    <span className="text-xs text-muted-foreground">Per $1,000 assessed value</span>
+                    {mrNote && <p className="flex items-start gap-1.5 text-sm text-[#0b64c5]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{mrNote}</p>}
+                    {mrWarning && <p className="flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{mrWarning}</p>}
+                  </div>
+                  <div>
+                    <CurrencyInput label="Condo Fees" value={condoFees} onChange={setCondoFees} icon={<DollarSign className="h-4 w-4" />} />
+                    {cfWarning && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{cfWarning}</p>}
+                  </div>
+                </div>
+                <div>
+                  <CurrencyInput label="Homeowner's Insurance (Annual)" value={insurance} onChange={setInsurance} helperText="Typical range for Calgary homes: $2,500–$4,000/yr" icon={<DollarSign className="h-4 w-4" />} />
+                  {insWarning && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{insWarning}</p>}
+                </div>
+                <div className="flex flex-col gap-1.5 opacity-70 cursor-not-allowed">
+                  <Label className="text-sm font-semibold text-primary">Heat Allowance (Monthly)</Label>
+                  <div className="relative">
+                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input readOnly value="150" className="h-12 pl-10 rounded-xl bg-muted" />
+                  </div>
+                  <span className="text-xs text-muted-foreground">Standard estimate; lenders may vary</span>
+                </div>
+                <CurrencyInput label="Other Monthly Debt Payments" value={otherDebt} onChange={setOtherDebt} helperText="Car loans, student loans, lines of credit — used for TDS" icon={<DollarSign className="h-4 w-4" />} />
+              </div>
+            </div>
+            <div className="space-y-6 lg:col-span-7">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="rounded-2xl border border-border bg-white p-5 shadow-sm text-center flex flex-col justify-center items-center relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
+                  <span className="text-sm font-medium text-muted-foreground relative z-10">Est. Monthly P+I</span>
+                  <span className="font-display text-3xl font-bold text-primary mt-1 relative z-10">{formatCurrency(mortgageCalcs.monthlyPI)}</span>
+                </div>
+                <div className="rounded-2xl border-2 border-primary bg-primary p-5 shadow-lg text-center flex flex-col justify-center items-center text-primary-foreground relative overflow-hidden">
+                  <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10 blur-xl pointer-events-none" />
+                  <span className="text-sm font-medium text-white/80 relative z-10">Total Monthly Cost</span>
+                  <span className="font-display text-3xl font-bold mt-1 relative z-10">{formatCurrency(mortgageCalcs.totalMonthlyCost)}</span>
+                </div>
+                <div className="rounded-2xl border border-border bg-white p-5 shadow-sm text-center flex flex-col justify-center items-center relative overflow-hidden">
+                  <span className="text-sm font-medium text-muted-foreground relative z-10">Mortgage Principal</span>
+                  <span className="font-display text-3xl font-bold mt-1 text-primary relative z-10">{formatCurrency(mortgageCalcs.principal)}</span>
+                </div>
+              </div>
+              <div className="rounded-2xl border border-border bg-white overflow-hidden shadow-sm">
+                <div className="bg-muted px-6 py-4 border-b border-border flex justify-between items-center">
+                  <h3 className="font-display font-bold text-lg text-primary">Mortgage Breakdown</h3>
+                  <span className="text-xs font-medium text-muted-foreground bg-white px-2 py-1 rounded-md border border-border">
+                    Stress Test: {formatPercent(mortgageCalcs.stressRate * 100)}
+                  </span>
+                </div>
+                <div className="p-6 grid grid-cols-2 gap-4 text-sm">
+                  <div><p className="text-muted-foreground">Principal + Interest</p><p className="font-bold text-primary text-base mt-0.5">{formatCurrency(mortgageCalcs.monthlyPI)}/mo</p></div>
+                  <div><p className="text-muted-foreground">Property Tax</p><p className="font-bold text-primary text-base mt-0.5">{formatCurrency(mortgageCalcs.propertyTax.monthly)}/mo</p></div>
+                  <div><p className="text-muted-foreground">Condo Fees</p><p className="font-bold text-primary text-base mt-0.5">{formatCurrency(condoFees)}/mo</p></div>
+                  <div><p className="text-muted-foreground">Insurance</p><p className="font-bold text-primary text-base mt-0.5">{formatCurrency(insurance / 12)}/mo</p></div>
+                  <div><p className="text-muted-foreground">Heat Allowance</p><p className="font-bold text-primary text-base mt-0.5">{formatCurrency(heatAllowance)}/mo</p></div>
+                  <div><p className="text-muted-foreground">CMHC Premium</p><p className="font-bold text-primary text-base mt-0.5">{mortgageCalcs.cmhcAmount > 0 ? formatCurrency(mortgageCalcs.cmhcAmount) : "None"}</p></div>
+                </div>
+              </div>
+              <div className="rounded-2xl border border-border bg-white overflow-hidden shadow-sm">
+                <div className="bg-muted px-6 py-4 border-b border-border">
+                  <h3 className="font-display font-bold text-lg text-primary">Amortization (First 5 Years)</h3>
+                </div>
+                <div className="p-0 overflow-x-auto">
+                  <table className="w-full text-sm text-right whitespace-nowrap">
+                    <thead className="bg-muted text-muted-foreground text-xs uppercase">
+                      <tr>
+                        <th className="px-6 py-3 text-center">Year</th>
+                        <th className="px-6 py-3">Remaining Balance</th>
+                        <th className="px-6 py-3">Equity Built</th>
+                        <th className="px-6 py-3">Interest Paid</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {mortgageCalcs.amortizationTable.map((row) => (
+                        <tr key={row.year} className="hover:bg-muted/50 transition-colors">
+                          <td className="px-6 py-3 text-center font-medium">{row.year}</td>
+                          <td className="px-6 py-3">{formatCurrency(row.balance)}</td>
+                          <td className="px-6 py-3 text-success font-medium">{formatCurrency(row.equity)}</td>
+                          <td className="px-6 py-3 text-destructive/80">{formatCurrency(row.interestPaid)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        {actionSlot && <div className="flex justify-center pt-4 pb-8">{actionSlot}</div>}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-12">
       {clientBanner}
 
       {/* ============================================================== */}
-      {/* SECTION 1: MORTGAGE DATA INPUT                                 */}
+      {/* SECTION 1 (full): INCOME                                       */}
+      {/* ============================================================== */}
+      <section className="scroll-mt-24" id="section-income">
+        <div className="mb-6 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-white">
+            <DollarSign className="h-5 w-5" />
+          </div>
+          <h2 className="font-display text-3xl font-bold text-primary">Section 1 of 3 — Income</h2>
+        </div>
+        <div className="rounded-2xl border border-border bg-white p-6 shadow-sm lg:p-10 relative overflow-hidden">
+          <div className="absolute right-0 top-0 w-64 h-64 bg-accent/5 rounded-bl-full pointer-events-none" />
+          <div className="grid gap-8 lg:grid-cols-2 relative z-10">
+            <div className="space-y-6">
+              <div className="rounded-xl border border-border bg-muted/30 p-5">
+                <CurrencyInput label="Primary Income (Gross Annual)" value={income1} onChange={setIncome1} icon={<DollarSign className="h-4 w-4" />} />
+                <div className="mt-4 flex flex-wrap gap-4 text-sm text-muted-foreground">
+                  <div className="bg-white px-3 py-1.5 rounded-md shadow-sm border border-border">
+                    Monthly: <span className="font-semibold text-primary">{formatCurrency(income1 / 12)}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center space-x-3">
+                <Switch id="hasIncome2" checked={hasIncome2} onCheckedChange={setHasIncome2} />
+                <Label htmlFor="hasIncome2" className="cursor-pointer font-medium text-primary">Add Co-Applicant Income</Label>
+              </div>
+              {hasIncome2 && (
+                <div className="rounded-xl border border-border bg-muted/30 p-5">
+                  <CurrencyInput label="Co-Applicant Income (Gross Annual)" value={income2} onChange={setIncome2} icon={<DollarSign className="h-4 w-4" />} />
+                  <div className="mt-4 flex flex-wrap gap-4 text-sm text-muted-foreground">
+                    <div className="bg-white px-3 py-1.5 rounded-md shadow-sm border border-border">
+                      Monthly: <span className="font-semibold text-primary">{formatCurrency(income2 / 12)}</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+              <div className="pt-4 border-t border-border">
+                <CurrencyInput label="Rental Income (Annual)" value={rentalIncome} onChange={setRentalIncome} icon={<DollarSign className="h-4 w-4" />} />
+                <div className="mt-2 flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground font-medium">Monthly: {formatCurrency(rentalIncome / 12)}</span>
+                </div>
+                <p className="text-xs text-muted-foreground mt-2 flex items-start gap-1.5">
+                  <Info className="h-4 w-4 flex-shrink-0" />
+                  50% used for mortgage qualification. Some lenders may use up to 80%.
+                </p>
+                {rentalWarning && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{rentalWarning}</p>}
+              </div>
+            </div>
+            <div className="space-y-6 lg:border-l lg:border-border lg:pl-8">
+              <div className="space-y-4">
+                <h3 className="font-display text-xl font-bold text-primary">Income Summary</h3>
+                <div className="rounded-xl bg-primary text-primary-foreground p-6 shadow-lg">
+                  <p className="text-sm font-medium text-white/80">Net Monthly Household Income</p>
+                  <p className="font-display text-4xl font-bold mt-1">{formatCurrency(netMonthly)}</p>
+                  <div className="mt-4 flex items-center gap-4 text-sm">
+                    <div className="bg-white/10 px-3 py-1.5 rounded-md">Est. Taxes: {formatPercent(effectiveTaxRate)}</div>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-border bg-muted/50 p-5">
+                  <div className="flex items-center space-x-3 mb-4">
+                    <Switch id="overrideNet" checked={overrideNet} onCheckedChange={setOverrideNet} />
+                    <Label htmlFor="overrideNet" className="cursor-pointer font-medium text-primary">I know my exact net income</Label>
+                  </div>
+                  {overrideNet && (
+                    <CurrencyInput label="Manual Net Monthly Income" value={manualNet} onChange={setManualNet} icon={<DollarSign className="h-4 w-4" />} />
+                  )}
+                </div>
+              </div>
+              <p className="text-xs text-muted-foreground">Tax tables last updated: 2025 tax year</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================== */}
+      {/* SECTION 2 (full): BUDGET                                       */}
+      {/* ============================================================== */}
+      <section className="scroll-mt-24" id="section-budget">
+        <div className="mb-6 flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white">
+            <Calculator className="h-5 w-5" />
+          </div>
+          <h2 className="font-display text-3xl font-bold text-primary">Section 2 of 3 — Budget</h2>
+        </div>
+        <div className="grid gap-6 lg:grid-cols-3">
+          {/* NEEDS BUCKET */}
+          <div className="rounded-2xl border border-border bg-white shadow-sm overflow-hidden flex flex-col">
+            <div className="bg-success/10 border-b border-success/20 p-5 relative overflow-hidden">
+              <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-success" />
+              <h3 className="font-display font-bold text-xl text-success flex justify-between items-center">
+                NEEDS <span className="text-sm font-medium bg-white px-2 py-0.5 rounded shadow-sm">Target: 50%</span>
+              </h3>
+            </div>
+            <div className="p-5 flex-1 space-y-4">
+              <div className="flex flex-col gap-1.5 opacity-80">
+                <Label className="text-sm font-semibold text-primary">Total Mortgage</Label>
+                <div className="relative">
+                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input readOnly value={formatCurrency(mortgageCalcs.totalMonthlyCost).replace('$', '')} className="h-10 pl-9 rounded-lg bg-muted" />
+                </div>
+              </div>
+              {needsData.map((item, idx) => (
+                <div key={`need-${idx}`} className="flex flex-col gap-1.5">
+                  {item.editable ? (
+                    <Input value={item.label} onChange={(e) => updateBudgetList('needs', idx, 'label', e.target.value)} className="h-6 px-1 py-0 text-sm font-semibold border-none shadow-none text-primary focus-visible:ring-1 bg-transparent hover:bg-muted" />
+                  ) : (
+                    <Label className="text-sm font-semibold text-primary">{item.label}</Label>
+                  )}
+                  <div className="relative">
+                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input type="number" value={item.amount === 0 ? '' : item.amount} onChange={(e) => updateBudgetList('needs', idx, 'amount', parseNumber(e.target.value))} className="h-10 pl-9 rounded-lg focus:border-success focus:ring-success/10" />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="bg-muted p-5 border-t border-border">
+              <div className="flex justify-between items-end">
+                <span className="font-semibold text-primary">Total Needs:</span>
+                <div className="text-right">
+                  <span className="font-bold text-lg">{formatCurrency(budget.needs.total)}</span>
+                  <span className={cn("block text-sm font-medium", budget.needs.percentage > 0.50 ? "text-destructive" : "text-success")}>{formatPercent(budget.needs.percentage)} of net</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          {/* WANTS BUCKET */}
+          <div className="rounded-2xl border border-border bg-white shadow-sm overflow-hidden flex flex-col">
+            <div className="bg-accent/10 border-b border-accent/20 p-5 relative overflow-hidden">
+              <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-accent" />
+              <h3 className="font-display font-bold text-xl text-accent flex justify-between items-center">
+                WANTS <span className="text-sm font-medium bg-white px-2 py-0.5 rounded shadow-sm text-primary">Target: 30%</span>
+              </h3>
+            </div>
+            <div className="p-5 flex-1 space-y-4">
+              {wantsData.map((item, idx) => (
+                <div key={`want-${idx}`} className="flex flex-col gap-1.5">
+                  {item.editable ? (
+                    <Input value={item.label} onChange={(e) => updateBudgetList('wants', idx, 'label', e.target.value)} className="h-6 px-1 py-0 text-sm font-semibold border-none shadow-none text-primary focus-visible:ring-1 bg-transparent hover:bg-muted" />
+                  ) : (
+                    <Label className="text-sm font-semibold text-primary">{item.label}</Label>
+                  )}
+                  <div className="relative">
+                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input type="number" value={item.amount === 0 ? '' : item.amount} onChange={(e) => updateBudgetList('wants', idx, 'amount', parseNumber(e.target.value))} className="h-10 pl-9 rounded-lg focus:border-accent focus:ring-accent/10" />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="bg-muted p-5 border-t border-border">
+              <div className="flex justify-between items-end">
+                <span className="font-semibold text-primary">Total Wants:</span>
+                <div className="text-right">
+                  <span className="font-bold text-lg">{formatCurrency(budget.wants.total)}</span>
+                  <span className={cn("block text-sm font-medium", budget.wants.percentage > 0.30 ? "text-destructive" : "text-success")}>{formatPercent(budget.wants.percentage)} of net</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          {/* SAVINGS BUCKET */}
+          <div className="rounded-2xl border border-border bg-white shadow-sm overflow-hidden flex flex-col">
+            <div className="bg-primary/5 border-b border-primary/10 p-5 relative overflow-hidden">
+              <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-primary" />
+              <h3 className="font-display font-bold text-xl text-primary flex justify-between items-center">
+                SAVINGS <span className="text-sm font-medium bg-white px-2 py-0.5 rounded shadow-sm">Target: 20%</span>
+              </h3>
+            </div>
+            <div className="p-5 flex-1 space-y-4">
+              {savingsData.map((item, idx) => (
+                <div key={`saving-${idx}`} className="flex flex-col gap-1.5">
+                  {item.editable ? (
+                    <Input value={item.label} onChange={(e) => updateBudgetList('savings', idx, 'label', e.target.value)} className="h-6 px-1 py-0 text-sm font-semibold border-none shadow-none text-primary focus-visible:ring-1 bg-transparent hover:bg-muted" />
+                  ) : (
+                    <Label className="text-sm font-semibold text-primary">{item.label}</Label>
+                  )}
+                  <div className="relative">
+                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input type="number" value={item.amount === 0 ? '' : item.amount} onChange={(e) => updateBudgetList('savings', idx, 'amount', parseNumber(e.target.value))} className="h-10 pl-9 rounded-lg focus:border-primary focus:ring-primary/10" />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="bg-muted p-5 border-t border-border">
+              <div className="flex justify-between items-end">
+                <span className="font-semibold text-primary">Total Savings:</span>
+                <div className="text-right">
+                  <span className="font-bold text-lg">{formatCurrency(budget.savings.total)}</span>
+                  <span className={cn("block text-sm font-medium", budget.savings.percentage < 0.20 ? "text-destructive" : "text-success")}>{formatPercent(budget.savings.percentage)} of net</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {budgetOverrun && (
+          <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#dc3545]/30 bg-[#dc3545]/5 px-5 py-4">
+            <XCircle className="h-5 w-5 flex-shrink-0 text-[#dc3545] mt-0.5" />
+            <div>
+              <p className="font-semibold text-[#dc3545]">Total living costs exceed net income</p>
+              <p className="mt-0.5 text-sm text-[#dc3545]/80">
+                Your budget adds up to {formatCurrency(budget.totalLivingCosts)}/mo against {formatCurrency(netMonthly)}/mo net income — a deficit of {formatCurrency(budget.totalLivingCosts - netMonthly)}/mo. Consider reducing expenses or increasing income.
+              </p>
+            </div>
+          </div>
+        )}
+        <div className="mt-8 rounded-2xl border-2 border-primary bg-primary p-6 lg:p-8 text-primary-foreground shadow-xl relative overflow-hidden">
+          <div className="absolute right-0 bottom-0 h-64 w-64 bg-white/5 rounded-tl-full pointer-events-none" />
+          <div className="grid gap-8 lg:grid-cols-2 items-center relative z-10">
+            <div>
+              <h3 className="text-sm font-medium text-white/80 uppercase tracking-wider">Total Living Costs</h3>
+              <p className="font-display text-5xl font-bold mt-2">{formatCurrency(budget.totalLivingCosts)}</p>
+              <div className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-3 backdrop-blur-md">
+                <span className="font-medium">Difference:</span>
+                <span className={cn("font-bold text-lg", budget.remainingIncome >= 0 ? "text-green-400" : "text-red-400")}>
+                  {budget.remainingIncome >= 0 ? "Surplus" : "Deficit"} of {formatCurrency(Math.abs(budget.remainingIncome))}
+                </span>
+              </div>
+            </div>
+            <div className="bg-white/5 rounded-xl p-5 backdrop-blur-sm border border-white/10">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-white/20 text-white/70 text-left">
+                    <th className="pb-3 font-medium">Bucket</th>
+                    <th className="pb-3 font-medium text-right">Goal Amount</th>
+                    <th className="pb-3 font-medium text-right">Actual Amount</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/10">
+                  <tr>
+                    <td className="py-3 font-medium">Needs (50%)</td>
+                    <td className="py-3 text-right text-white/80">{formatCurrency(budget.needs.goal)}</td>
+                    <td className={cn("py-3 text-right font-bold", budget.needs.difference < 0 ? "text-red-400" : "text-white")}>{formatCurrency(budget.needs.total)}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 font-medium">Wants (30%)</td>
+                    <td className="py-3 text-right text-white/80">{formatCurrency(budget.wants.goal)}</td>
+                    <td className={cn("py-3 text-right font-bold", budget.wants.difference < 0 ? "text-red-400" : "text-white")}>{formatCurrency(budget.wants.total)}</td>
+                  </tr>
+                  <tr>
+                    <td className="py-3 font-medium">Savings (20%)</td>
+                    <td className="py-3 text-right text-white/80">{formatCurrency(budget.savings.goal)}</td>
+                    <td className={cn("py-3 text-right font-bold", budget.savings.difference > 0 ? "text-red-400" : "text-white")}>{formatCurrency(budget.savings.total)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================== */}
+      {/* SECTION 3 (full): MORTGAGE DATA INPUT                          */}
       {/* ============================================================== */}
       <section className="scroll-mt-24" id="section-mortgage">
         <div className="mb-6 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground">
             <HomeIcon className="h-5 w-5" />
           </div>
-          <h2 className="font-display text-3xl font-bold text-primary">Section 1 of 3 — Mortgage</h2>
+          <h2 className="font-display text-3xl font-bold text-primary">Section 3 of 3 — Mortgage</h2>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-12">
@@ -255,7 +655,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner }: Props) {
                     <p className="font-bold text-lg">{noIncome ? "N/A" : formatPercent(mortgageCalcs.gds * 100)}</p>
                   </div>
                   {noIncome ? (
-                    <p className="text-sm text-muted-foreground flex items-center gap-1.5"><Info className="h-4 w-4" />Enter income in Section 2 to see qualification ratios.</p>
+                    <p className="text-sm text-muted-foreground flex items-center gap-1.5"><Info className="h-4 w-4" />Enter income in Section 1 to see qualification ratios.</p>
                   ) : (
                     <>
                       <div className="h-3 w-full bg-muted rounded-full overflow-hidden">
@@ -366,265 +766,6 @@ export function CalculatorSections({ cs, actionSlot, clientBanner }: Props) {
         </div>
       </section>
 
-      {/* ============================================================== */}
-      {/* SECTION 2: PERSONAL INCOME                                     */}
-      {/* ============================================================== */}
-      <section className="scroll-mt-24" id="section-income">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-white">
-            <DollarSign className="h-5 w-5" />
-          </div>
-          <h2 className="font-display text-3xl font-bold text-primary">Section 2 of 3 — Income</h2>
-        </div>
-
-        <div className="rounded-2xl border border-border bg-white p-6 shadow-sm lg:p-10 relative overflow-hidden">
-          <div className="absolute right-0 top-0 w-64 h-64 bg-accent/5 rounded-bl-full pointer-events-none" />
-          <div className="grid gap-8 lg:grid-cols-2 relative z-10">
-            <div className="space-y-6">
-              <div className="rounded-xl border border-border bg-muted/30 p-5">
-                <CurrencyInput label="Primary Income (Gross Annual)" value={income1} onChange={setIncome1} icon={<DollarSign className="h-4 w-4" />} />
-                <div className="mt-4 flex flex-wrap gap-4 text-sm text-muted-foreground">
-                  <div className="bg-white px-3 py-1.5 rounded-md shadow-sm border border-border">
-                    Monthly: <span className="font-semibold text-primary">{formatCurrency(income1 / 12)}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-3">
-                <Switch id="hasIncome2" checked={hasIncome2} onCheckedChange={setHasIncome2} />
-                <Label htmlFor="hasIncome2" className="cursor-pointer font-medium text-primary">Add Co-Applicant Income</Label>
-              </div>
-
-              {hasIncome2 && (
-                <div className="rounded-xl border border-border bg-muted/30 p-5">
-                  <CurrencyInput label="Co-Applicant Income (Gross Annual)" value={income2} onChange={setIncome2} icon={<DollarSign className="h-4 w-4" />} />
-                  <div className="mt-4 flex flex-wrap gap-4 text-sm text-muted-foreground">
-                    <div className="bg-white px-3 py-1.5 rounded-md shadow-sm border border-border">
-                      Monthly: <span className="font-semibold text-primary">{formatCurrency(income2 / 12)}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              <div className="pt-4 border-t border-border">
-                <CurrencyInput label="Rental Income (Annual)" value={rentalIncome} onChange={setRentalIncome} icon={<DollarSign className="h-4 w-4" />} />
-                <div className="mt-2 flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground font-medium">Monthly: {formatCurrency(rentalIncome / 12)}</span>
-                </div>
-                <p className="text-xs text-muted-foreground mt-2 flex items-start gap-1.5">
-                  <Info className="h-4 w-4 flex-shrink-0" />
-                  50% used for mortgage qualification. Some lenders may use up to 80%.
-                </p>
-                {rentalWarning && <p className="mt-1 flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{rentalWarning}</p>}
-              </div>
-            </div>
-
-            <div className="space-y-6 lg:border-l lg:border-border lg:pl-8">
-              <div className="space-y-4">
-                <h3 className="font-display text-xl font-bold text-primary">Income Summary</h3>
-                <div className="rounded-xl bg-primary text-primary-foreground p-6 shadow-lg">
-                  <p className="text-sm font-medium text-white/80">Net Monthly Household Income</p>
-                  <p className="font-display text-4xl font-bold mt-1">{formatCurrency(netMonthly)}</p>
-                  <div className="mt-4 flex items-center gap-4 text-sm">
-                    <div className="bg-white/10 px-3 py-1.5 rounded-md">Est. Taxes: {formatPercent(effectiveTaxRate)}</div>
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-border bg-muted/50 p-5">
-                  <div className="flex items-center space-x-3 mb-4">
-                    <Switch id="overrideNet" checked={overrideNet} onCheckedChange={setOverrideNet} />
-                    <Label htmlFor="overrideNet" className="cursor-pointer font-medium text-primary">I know my exact net income</Label>
-                  </div>
-                  {overrideNet && (
-                    <CurrencyInput label="Manual Net Monthly Income" value={manualNet} onChange={setManualNet} icon={<DollarSign className="h-4 w-4" />} />
-                  )}
-                </div>
-              </div>
-              <p className="text-xs text-muted-foreground">Tax tables last updated: 2025 tax year</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ============================================================== */}
-      {/* SECTION 3: ACTUAL LIVING COSTS (BUDGET)                        */}
-      {/* ============================================================== */}
-      <section className="scroll-mt-24" id="section-budget">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-white">
-            <Calculator className="h-5 w-5" />
-          </div>
-          <h2 className="font-display text-3xl font-bold text-primary">Section 3 of 3 — Budget</h2>
-        </div>
-
-        <div className="grid gap-6 lg:grid-cols-3">
-          {/* NEEDS BUCKET */}
-          <div className="rounded-2xl border border-border bg-white shadow-sm overflow-hidden flex flex-col">
-            <div className="bg-success/10 border-b border-success/20 p-5 relative overflow-hidden">
-              <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-success" />
-              <h3 className="font-display font-bold text-xl text-success flex justify-between items-center">
-                NEEDS <span className="text-sm font-medium bg-white px-2 py-0.5 rounded shadow-sm">Target: 50%</span>
-              </h3>
-            </div>
-            <div className="p-5 flex-1 space-y-4">
-              <div className="flex flex-col gap-1.5 opacity-80">
-                <Label className="text-sm font-semibold text-primary">Total Mortgage</Label>
-                <div className="relative">
-                  <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input readOnly value={formatCurrency(mortgageCalcs.totalMonthlyCost).replace('$', '')} className="h-10 pl-9 rounded-lg bg-muted" />
-                </div>
-              </div>
-              {needsData.map((item, idx) => (
-                <div key={`need-${idx}`} className="flex flex-col gap-1.5">
-                  {item.editable ? (
-                    <Input value={item.label} onChange={(e) => updateBudgetList('needs', idx, 'label', e.target.value)} className="h-6 px-1 py-0 text-sm font-semibold border-none shadow-none text-primary focus-visible:ring-1 bg-transparent hover:bg-muted" />
-                  ) : (
-                    <Label className="text-sm font-semibold text-primary">{item.label}</Label>
-                  )}
-                  <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input type="number" value={item.amount === 0 ? '' : item.amount} onChange={(e) => updateBudgetList('needs', idx, 'amount', parseNumber(e.target.value))} className="h-10 pl-9 rounded-lg focus:border-success focus:ring-success/10" />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="bg-muted p-5 border-t border-border">
-              <div className="flex justify-between items-end">
-                <span className="font-semibold text-primary">Total Needs:</span>
-                <div className="text-right">
-                  <span className="font-bold text-lg">{formatCurrency(budget.needs.total)}</span>
-                  <span className={cn("block text-sm font-medium", budget.needs.percentage > 0.50 ? "text-destructive" : "text-success")}>{formatPercent(budget.needs.percentage)} of net</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* WANTS BUCKET */}
-          <div className="rounded-2xl border border-border bg-white shadow-sm overflow-hidden flex flex-col">
-            <div className="bg-accent/10 border-b border-accent/20 p-5 relative overflow-hidden">
-              <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-accent" />
-              <h3 className="font-display font-bold text-xl text-accent flex justify-between items-center">
-                WANTS <span className="text-sm font-medium bg-white px-2 py-0.5 rounded shadow-sm text-primary">Target: 30%</span>
-              </h3>
-            </div>
-            <div className="p-5 flex-1 space-y-4">
-              {wantsData.map((item, idx) => (
-                <div key={`want-${idx}`} className="flex flex-col gap-1.5">
-                  {item.editable ? (
-                    <Input value={item.label} onChange={(e) => updateBudgetList('wants', idx, 'label', e.target.value)} className="h-6 px-1 py-0 text-sm font-semibold border-none shadow-none text-primary focus-visible:ring-1 bg-transparent hover:bg-muted" />
-                  ) : (
-                    <Label className="text-sm font-semibold text-primary">{item.label}</Label>
-                  )}
-                  <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input type="number" value={item.amount === 0 ? '' : item.amount} onChange={(e) => updateBudgetList('wants', idx, 'amount', parseNumber(e.target.value))} className="h-10 pl-9 rounded-lg focus:border-accent focus:ring-accent/10" />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="bg-muted p-5 border-t border-border">
-              <div className="flex justify-between items-end">
-                <span className="font-semibold text-primary">Total Wants:</span>
-                <div className="text-right">
-                  <span className="font-bold text-lg">{formatCurrency(budget.wants.total)}</span>
-                  <span className={cn("block text-sm font-medium", budget.wants.percentage > 0.30 ? "text-destructive" : "text-success")}>{formatPercent(budget.wants.percentage)} of net</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* SAVINGS BUCKET */}
-          <div className="rounded-2xl border border-border bg-white shadow-sm overflow-hidden flex flex-col">
-            <div className="bg-primary/5 border-b border-primary/10 p-5 relative overflow-hidden">
-              <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-primary" />
-              <h3 className="font-display font-bold text-xl text-primary flex justify-between items-center">
-                SAVINGS <span className="text-sm font-medium bg-white px-2 py-0.5 rounded shadow-sm">Target: 20%</span>
-              </h3>
-            </div>
-            <div className="p-5 flex-1 space-y-4">
-              {savingsData.map((item, idx) => (
-                <div key={`saving-${idx}`} className="flex flex-col gap-1.5">
-                  {item.editable ? (
-                    <Input value={item.label} onChange={(e) => updateBudgetList('savings', idx, 'label', e.target.value)} className="h-6 px-1 py-0 text-sm font-semibold border-none shadow-none text-primary focus-visible:ring-1 bg-transparent hover:bg-muted" />
-                  ) : (
-                    <Label className="text-sm font-semibold text-primary">{item.label}</Label>
-                  )}
-                  <div className="relative">
-                    <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input type="number" value={item.amount === 0 ? '' : item.amount} onChange={(e) => updateBudgetList('savings', idx, 'amount', parseNumber(e.target.value))} className="h-10 pl-9 rounded-lg focus:border-primary focus:ring-primary/10" />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="bg-muted p-5 border-t border-border">
-              <div className="flex justify-between items-end">
-                <span className="font-semibold text-primary">Total Savings:</span>
-                <div className="text-right">
-                  <span className="font-bold text-lg">{formatCurrency(budget.savings.total)}</span>
-                  <span className={cn("block text-sm font-medium", budget.savings.percentage < 0.20 ? "text-destructive" : "text-success")}>{formatPercent(budget.savings.percentage)} of net</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Budget Summary Box */}
-        {budgetOverrun && (
-          <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#dc3545]/30 bg-[#dc3545]/5 px-5 py-4">
-            <XCircle className="h-5 w-5 flex-shrink-0 text-[#dc3545] mt-0.5" />
-            <div>
-              <p className="font-semibold text-[#dc3545]">Total living costs exceed net income</p>
-              <p className="mt-0.5 text-sm text-[#dc3545]/80">
-                Your budget adds up to {formatCurrency(budget.totalLivingCosts)}/mo against {formatCurrency(netMonthly)}/mo net income — a deficit of {formatCurrency(budget.totalLivingCosts - netMonthly)}/mo. Consider reducing expenses or increasing income.
-              </p>
-            </div>
-          </div>
-        )}
-
-        <div className="mt-8 rounded-2xl border-2 border-primary bg-primary p-6 lg:p-8 text-primary-foreground shadow-xl relative overflow-hidden">
-          <div className="absolute right-0 bottom-0 h-64 w-64 bg-white/5 rounded-tl-full pointer-events-none" />
-          <div className="grid gap-8 lg:grid-cols-2 items-center relative z-10">
-            <div>
-              <h3 className="text-sm font-medium text-white/80 uppercase tracking-wider">Total Living Costs</h3>
-              <p className="font-display text-5xl font-bold mt-2">{formatCurrency(budget.totalLivingCosts)}</p>
-              <div className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-3 backdrop-blur-md">
-                <span className="font-medium">Difference:</span>
-                <span className={cn("font-bold text-lg", budget.remainingIncome >= 0 ? "text-green-400" : "text-red-400")}>
-                  {budget.remainingIncome >= 0 ? "Surplus" : "Deficit"} of {formatCurrency(Math.abs(budget.remainingIncome))}
-                </span>
-              </div>
-            </div>
-            <div className="bg-white/5 rounded-xl p-5 backdrop-blur-sm border border-white/10">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-white/20 text-white/70 text-left">
-                    <th className="pb-3 font-medium">Bucket</th>
-                    <th className="pb-3 font-medium text-right">Goal Amount</th>
-                    <th className="pb-3 font-medium text-right">Actual Amount</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-white/10">
-                  <tr>
-                    <td className="py-3 font-medium">Needs (50%)</td>
-                    <td className="py-3 text-right text-white/80">{formatCurrency(budget.needs.goal)}</td>
-                    <td className={cn("py-3 text-right font-bold", budget.needs.difference < 0 ? "text-red-400" : "text-white")}>{formatCurrency(budget.needs.total)}</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3 font-medium">Wants (30%)</td>
-                    <td className="py-3 text-right text-white/80">{formatCurrency(budget.wants.goal)}</td>
-                    <td className={cn("py-3 text-right font-bold", budget.wants.difference < 0 ? "text-red-400" : "text-white")}>{formatCurrency(budget.wants.total)}</td>
-                  </tr>
-                  <tr>
-                    <td className="py-3 font-medium">Savings (20%)</td>
-                    <td className="py-3 text-right text-white/80">{formatCurrency(budget.savings.goal)}</td>
-                    <td className={cn("py-3 text-right font-bold", budget.savings.difference > 0 ? "text-red-400" : "text-white")}>{formatCurrency(budget.savings.total)}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Action Slot */}
       {actionSlot && (

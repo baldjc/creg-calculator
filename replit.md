@@ -48,7 +48,41 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 - `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
 - `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
 
+## CREG Affordability Calculator
+
+A branded affordability calculator web app for Chamberlain Real Estate Group (CREG), serving as both a lead magnet and a field tool for agents.
+
+### Architecture
+- React frontend (artifacts/creg-calculator)
+- Node.js/Express backend (artifacts/api-server)
+- PostgreSQL database (lib/db)
+- Shared calculation engine (shared/)
+
+### Shared Calculation Engine (`shared/`)
+
+Pure JavaScript math functions used by both frontend and backend:
+
+- `shared/mortgageCalc.js` — Canadian mortgage math: CMHC, min down payment, monthly payment (semi-annual compounding), stress test rate, GDS/TDS ratios, amortization table, affordability benchmarks
+- `shared/taxCalc.js` — Alberta 2025 income tax: federal tax, provincial tax, CPP, EI, net income, dual income
+- `shared/budgetCalc.js` — Budget bucketing with 50/30/20 goal comparison
+
+Run tests: `node shared/tests.js` (68 tests, all pass)
+
+### Build Phases
+- Phase 1 ✅ — Math engine + tests
+- Phase 2 — Landing page + calculator UI (CREG branding)
+- Phase 3 — Database + authentication (SendGrid)
+- Phase 4 — Follow Up Boss integration
+- Phase 5 — Team dashboard
+- Phase 6 — Auto-save + email templates
+- Phase 7 — Validation + edge cases + privacy page
+- Phase 8 — Deploy + custom domain (calculator.chamberlaingroup.ca)
+
 ## Packages
+
+### `artifacts/creg-calculator` (`@workspace/creg-calculator`)
+
+React + Vite frontend for the CREG Affordability Calculator. Serves at `/`.
 
 ### `artifacts/api-server` (`@workspace/api-server`)
 

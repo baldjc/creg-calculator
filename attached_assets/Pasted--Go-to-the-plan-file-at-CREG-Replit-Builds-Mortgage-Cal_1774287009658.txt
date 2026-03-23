@@ -1,0 +1,40 @@
+▎ Go to the plan file at CREG Replit Builds/Mortgage
+  Calculator/2026-03-23-mortgage-calculator-plan.md and copy the
+  content inside the ``` block under "PROMPT 1" (lines 93–248).
+
+  Since copying from the plan file is easier than me repeating all
+  800+ lines here, let me give you a quick guide:
+
+  The plan file has all 8 prompts clearly marked. Each one starts with
+   ## PROMPT X: and the prompt content is inside the ``` code block
+  below it. Just copy the content between the backticks and paste into
+   Replit.
+
+  ┌────────┬─────────┬───────────────────┬────────────────────────┐
+  │ Prompt │  Lines  │  What it builds   │  What you need first   │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 1      │ 93–248  │ Math engine +     │ Nothing — start here   │
+  │        │         │ tests             │                        │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 2      │ 255–408 │ Landing page +    │ Prompt 1 working       │
+  │        │         │ calculator UI     │                        │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 3      │ 415–529 │ Database + auth   │ SendGrid API key       │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 4      │ 536–643 │ FUB integration   │ FUB API key            │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 5      │ 650–717 │ Team dashboard    │ Prompts 3+4 working    │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 6      │ 724–779 │ Auto-save + email │ Prompt 5 working       │
+  │        │         │  templates        │                        │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │        │         │ Validation + edge │                        │
+  │ 7      │ 786–864 │  cases + privacy  │ Prompt 6 working       │
+  │        │         │ page              │                        │
+  ├────────┼─────────┼───────────────────┼────────────────────────┤
+  │ 8      │ 871–916 │ Deploy + custom   │ DNS access for         │
+  │        │         │ domain            │ chamberlaingroup.ca    │
+  └────────┴─────────┴───────────────────┴────────────────────────┘
+
+  Start with Prompt 1, let me know how it goes, and we'll work through
+   each one together.

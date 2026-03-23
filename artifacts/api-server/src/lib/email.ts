@@ -153,8 +153,8 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
   const propertyTaxAnnual = d.purchasePrice > 0 && d.millRate ? d.purchasePrice * d.millRate / 1000 : 0;
   const propertyTaxMonthly = propertyTaxAnnual / 12;
 
-  const gdsColor = d.gds > 39 ? "#dc3545" : "#3c8227";
-  const tdsColor = d.tds > 44 ? "#dc3545" : "#3c8227";
+  const gdsColor = d.gds * 100 > 39 ? "#dc3545" : "#3c8227";
+  const tdsColor = d.tds * 100 > 44 ? "#dc3545" : "#3c8227";
   const housingColor = d.housingPercent > 45 ? "#dc3545" : "#3c8227";
 
   const b = d.budget;
@@ -253,8 +253,8 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
             <td style="padding:0 40px 28px;">
               ${sectionHeader(`Qualification (Stress Test Rate: ${P(d.stressRate ?? 0)})`)}
               <table width="100%" cellpadding="0" cellspacing="0">
-                ${row("GDS Ratio (Max 39%)", `<span style="color:${gdsColor}">${P(d.gds)}</span>`)}
-                ${row("TDS Ratio (Max 44%)", `<span style="color:${tdsColor}">${P(d.tds)}</span>`, true)}
+                ${row("GDS Ratio (Max 39%)", `<span style="color:${gdsColor}">${P(d.gds * 100)}</span>`)}
+                ${row("TDS Ratio (Max 44%)", `<span style="color:${tdsColor}">${P(d.tds * 100)}</span>`, true)}
                 ${row("Housing Costs vs Net Income", `<span style="color:${housingColor}">${P(d.housingPercent)}</span>`)}
               </table>
             </td>
@@ -269,7 +269,7 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
                 ${d.hasIncome2 && d.income2 ? row("Income 2 (gross)", `${C(d.income2)}/yr`, true) : ""}
                 ${d.rentalIncome && d.rentalIncome > 0 ? row("Rental Income (50% for qualification)", `${C(d.rentalIncome)}/yr`) : ""}
                 ${row("Net Monthly Take-Home", `${C(d.netMonthly)}/mo`, !!(d.rentalIncome && d.rentalIncome > 0))}
-                ${d.effectiveTaxRate ? row("Effective Tax Rate", P(d.effectiveTaxRate), true) : ""}
+                ${d.effectiveTaxRate ? row("Effective Tax Rate", P(d.effectiveTaxRate * 100), true) : ""}
               </table>
             </td>
           </tr>
@@ -283,19 +283,19 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
               <p style="font-size:12px;font-weight:700;color:#555;margin:0 0 8px;text-transform:uppercase;letter-spacing:0.5px;">Needs</p>
               <table width="100%" cellpadding="0" cellspacing="0">
                 ${expenseRows(d.needsItems)}
-                ${row("Total Needs", `${C(b.needsTotal)} (${P(b.needsPct)} of net)`, true)}
+                ${row("Total Needs", `${C(b.needsTotal)} (${P(b.needsPct * 100)} of net)`, true)}
               </table>
 
               <p style="font-size:12px;font-weight:700;color:#555;margin:16px 0 8px;text-transform:uppercase;letter-spacing:0.5px;">Wants</p>
               <table width="100%" cellpadding="0" cellspacing="0">
                 ${expenseRows(d.wantsItems)}
-                ${row("Total Wants", `${C(b.wantsTotal)} (${P(b.wantsPct)} of net)`, true)}
+                ${row("Total Wants", `${C(b.wantsTotal)} (${P(b.wantsPct * 100)} of net)`, true)}
               </table>
 
               <p style="font-size:12px;font-weight:700;color:#555;margin:16px 0 8px;text-transform:uppercase;letter-spacing:0.5px;">Savings</p>
               <table width="100%" cellpadding="0" cellspacing="0">
                 ${expenseRows(d.savingsItems)}
-                ${row("Total Savings", `${C(b.savingsTotal)} (${P(b.savingsPct)} of net)`, true)}
+                ${row("Total Savings", `${C(b.savingsTotal)} (${P(b.savingsPct * 100)} of net)`, true)}
               </table>
 
               <div style="margin-top:16px;background:${DARK};border-radius:8px;padding:14px 16px;display:flex;justify-content:space-between;">
@@ -382,7 +382,7 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
     `Monthly P+I: ${C(d.monthlyPI)} | Total Monthly: ${C(d.totalMonthlyCost)}`,
     "",
     "QUALIFICATION",
-    `GDS: ${P(d.gds)} of 39% | TDS: ${P(d.tds)} of 44%`,
+    `GDS: ${P(d.gds * 100)} of 39% | TDS: ${P(d.tds * 100)} of 44%`,
     `Housing costs: ${P(d.housingPercent)} of net income`,
     "",
     "INCOME",
@@ -419,8 +419,8 @@ export async function sendShareEmail(params: ShareEmailParams): Promise<void> {
 
   const { to, senderName, data: d, accessUrl } = params;
 
-  const gdsColor = d.gds > 39 ? "#dc3545" : "#3c8227";
-  const tdsColor = d.tds > 44 ? "#dc3545" : "#3c8227";
+  const gdsColor = d.gds * 100 > 39 ? "#dc3545" : "#3c8227";
+  const tdsColor = d.tds * 100 > 44 ? "#dc3545" : "#3c8227";
   const hasIncome = d.grossHousehold > 0;
 
   const html = `
@@ -484,11 +484,11 @@ export async function sendShareEmail(params: ShareEmailParams): Promise<void> {
                 <table width="100%" cellpadding="0" cellspacing="0">
                   <tr>
                     <td style="color:#555;font-size:14px;padding:7px 0;">GDS (target ≤ 39%)</td>
-                    <td style="text-align:right;font-weight:700;color:${gdsColor};font-size:14px;padding:7px 0;">${P(d.gds)}</td>
+                    <td style="text-align:right;font-weight:700;color:${gdsColor};font-size:14px;padding:7px 0;">${P(d.gds * 100)}</td>
                   </tr>
                   <tr style="background:#f0f0f0;">
                     <td style="color:#555;font-size:14px;padding:7px 8px;">TDS (target ≤ 44%)</td>
-                    <td style="text-align:right;font-weight:700;color:${tdsColor};font-size:14px;padding:7px 8px;">${P(d.tds)}</td>
+                    <td style="text-align:right;font-weight:700;color:${tdsColor};font-size:14px;padding:7px 8px;">${P(d.tds * 100)}</td>
                   </tr>
                   ${row("Gross Household Income", `${C(d.grossHousehold)}/yr`)}
                 </table>
@@ -547,7 +547,7 @@ export async function sendShareEmail(params: ShareEmailParams): Promise<void> {
       `Interest Rate: ${d.interestRate.toFixed(2)}%  |  Amortization: ${d.amortization} yrs`,
       `Monthly P+I: ${C(d.monthlyPI)}/mo`,
       `Total Monthly Cost: ${C(d.totalMonthlyCost)}/mo`,
-      hasIncome ? `GDS: ${P(d.gds)}  |  TDS: ${P(d.tds)}` : "",
+      hasIncome ? `GDS: ${P(d.gds * 100)}  |  TDS: ${P(d.tds * 100)}` : "",
       "",
       `Get free access to run your own scenario: ${accessUrl}`,
     ].filter(Boolean).join("\n"),

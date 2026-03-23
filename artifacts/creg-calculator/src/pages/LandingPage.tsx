@@ -10,7 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { checkEmail, requestCode, verifyCode, setToken } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import cregWideLogoTransparent from '@/assets/creg-wide-logo-transparent.png';
-import cregGLogoDark from '@/assets/creg-g-dark.png';
+import cregGLogo from '@/assets/creg-g-logo.png';
 import cregLockupWide from '@/assets/creg-lockup-wide.png';
 import realBrokerLogoGrey from '@/assets/real-broker-logo-grey.png';
 
@@ -193,9 +193,7 @@ export default function LandingPage() {
 
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <div className="lp-fade-up flex justify-center mb-10">
-            <div className="rounded-full overflow-hidden bg-black inline-block shadow-lg shadow-black/40">
-              <img src={cregGLogoDark} alt="Chamberlain Real Estate Group" className="h-28 w-28 block" />
-            </div>
+            <img src={cregGLogo} alt="Chamberlain Real Estate Group" className="h-28 w-28 block" />
           </div>
           <div className="lp-fade-up">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#05c3f9]/40 bg-[#05c3f9]/10 px-4 py-1.5 text-sm font-medium text-[#05c3f9]">
@@ -554,9 +552,7 @@ export default function LandingPage() {
           <p className="mb-8 text-xs font-semibold uppercase tracking-widest text-[#8e8e8e]">Trusted by Calgary homebuyers</p>
           <div className="flex flex-wrap items-center justify-center gap-10">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 overflow-hidden rounded-lg">
-                <img src={cregGLogoDark} alt="CREG" className="h-full w-full object-cover block" />
-              </div>
+              <img src={cregGLogo} alt="CREG" className="h-10 w-10 block" />
               <div className="text-left">
                 <p className="text-sm font-bold text-[#222]">Chamberlain Real Estate Group</p>
                 <p className="text-xs text-[#8e8e8e]">Calgary, Alberta</p>

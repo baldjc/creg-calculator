@@ -1,10 +1,10 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
 import { calculationsTable } from "@workspace/db";
-import { eq, or } from "drizzle-orm";
+import { eq, or, and, gte } from "drizzle-orm";
 import { requireAuth } from "../../lib/auth";
 import { searchContact, pushNote, formatCalculationNote, type FullCalcData } from "../../lib/fub";
-import { sendScenarioEmail } from "../../lib/email";
+import { sendScenarioEmail, sendShareEmail } from "../../lib/email";
 import type { Request } from "express";
 import type { User } from "@workspace/db";
 
@@ -80,14 +80,55 @@ router.get("/calculations", requireAuth, async (req, res): Promise<void> => {
       )
       .orderBy(calculationsTable.createdAt);
   } else {
+    const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
     rows = await db
       .select()
       .from(calculationsTable)
-      .where(eq(calculationsTable.userId, user.id))
+      .where(
+        and(
+          eq(calculationsTable.userId, user.id),
+          gte(calculationsTable.createdAt, thirtyDaysAgo)
+        )
+      )
       .orderBy(calculationsTable.createdAt);
   }
 
   res.json({ calculations: rows });
+});
+
+router.post("/calculations/share", requireAuth, async (req, res): Promise<void> => {
+  const { recipientEmail, calculationData } = req.body as {
+    recipientEmail?: string;
+    calculationData?: Record<string, unknown>;
+  };
+
+  if (!recipientEmail || !calculationData) {
+    res.status(400).json({ error: "recipientEmail and calculationData are required" });
+    return;
+  }
+
+  const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRx.test(recipientEmail)) {
+    res.status(400).json({ error: "Invalid recipient email" });
+    return;
+  }
+
+  const user = (req as AuthRequest).user;
+  const senderName = [user.firstName, user.lastName].filter(Boolean).join(" ") || "Someone";
+  const accessUrl = "https://calculator.chamberlaingroup.ca";
+
+  try {
+    await sendShareEmail({
+      to: recipientEmail,
+      senderName,
+      data: calculationData as FullCalcData,
+      accessUrl,
+    });
+    res.json({ success: true });
+  } catch (err) {
+    req.log.error({ err }, "Share email failed");
+    res.status(500).json({ error: "Email delivery failed. Please try again." });
+  }
 });
 
 router.post("/calculations/email", requireAuth, requireAgentOrAdmin, async (req, res): Promise<void> => {

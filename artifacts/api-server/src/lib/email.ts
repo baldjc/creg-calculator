@@ -11,6 +11,8 @@ const FROM_NAME = "Chamberlain Real Estate Group";
 const ACCENT = "#05c3f9";
 const DARK = "#222222";
 
+const LOGO_URL = "https://calculator.chamberlaingroup.ca/creg-logo.png";
+
 export async function sendVerificationEmail(to: string, code: string): Promise<void> {
   if (!process.env.SENDGRID_API_KEY) {
     throw new Error("SENDGRID_API_KEY is not configured — email features are disabled");
@@ -22,40 +24,81 @@ export async function sendVerificationEmail(to: string, code: string): Promise<v
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Your Verification Code</title>
+  <title>Your Login Code: ${code}</title>
 </head>
-<body style="margin:0;padding:0;background:#f5f5f5;font-family:'Poppins',Arial,sans-serif;">
-  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;padding:40px 0;">
+<body style="margin:0;padding:0;background:#f0f0f0;font-family:Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f0f0f0;padding:40px 16px;">
     <tr>
       <td align="center">
-        <table width="560" cellpadding="0" cellspacing="0" style="background:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+        <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.10);">
+
+          <!-- Header: dark with logo -->
           <tr>
-            <td style="background:${DARK};padding:28px 40px;">
-              <span style="font-family:'Playfair Display',Georgia,serif;font-size:22px;color:#ffffff;font-weight:700;letter-spacing:1px;">CREG</span>
-              <span style="font-size:13px;color:#8e8e8e;margin-left:12px;">Chamberlain Real Estate Group</span>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:40px;">
-              <h2 style="font-family:'Playfair Display',Georgia,serif;font-size:24px;color:#222;margin:0 0 16px;">Your Verification Code</h2>
-              <p style="font-size:15px;color:#555;margin:0 0 32px;line-height:1.6;">
-                Use the code below to access the CREG Affordability Calculator. It expires in <strong>10 minutes</strong>.
-              </p>
-              <div style="background:#f8f9fa;border:2px dashed ${ACCENT};border-radius:8px;padding:28px;text-align:center;margin-bottom:32px;">
-                <span style="font-size:42px;font-weight:700;letter-spacing:12px;color:#222;font-family:monospace;">${code}</span>
+            <td style="background:${DARK};padding:0;">
+              <!-- Top accent bar -->
+              <div style="height:4px;background:${ACCENT};"></div>
+              <div style="padding:24px 36px 22px;display:flex;align-items:center;">
+                <img src="${LOGO_URL}" alt="Chamberlain Real Estate Group" width="180" height="auto"
+                  style="display:block;max-height:40px;width:auto;border:0;" />
               </div>
-              <p style="font-size:13px;color:#8e8e8e;margin:0;line-height:1.6;">
-                If you didn't request this code, you can safely ignore this email. Never share your verification code with anyone.
-              </p>
             </td>
           </tr>
+
+          <!-- Hero band -->
           <tr>
-            <td style="background:#f8f9fa;padding:20px 40px;border-top:1px solid #eee;">
-              <p style="font-size:12px;color:#aaa;margin:0;text-align:center;">
-                &copy; ${new Date().getFullYear()} Chamberlain Real Estate Group &bull; Real Broker &bull; Calgary, AB
+            <td style="background:${DARK};padding:0 36px 32px;">
+              <p style="font-size:13px;font-weight:600;color:${ACCENT};letter-spacing:2px;text-transform:uppercase;margin:0 0 10px;">
+                CREG Affordability Calculator
+              </p>
+              <h1 style="font-family:Georgia,serif;font-size:28px;font-weight:700;color:#ffffff;margin:0;line-height:1.25;">
+                Your login code<br />is ready
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Code block -->
+          <tr>
+            <td style="padding:36px 36px 28px;">
+              <p style="font-size:15px;color:#555;margin:0 0 28px;line-height:1.65;">
+                Enter the code below to sign in to your Chamberlain Group profile. It expires in <strong style="color:#222;">10 minutes</strong>.
+              </p>
+
+              <!-- Code pill -->
+              <div style="background:${DARK};border-radius:10px;padding:28px 20px;text-align:center;margin-bottom:28px;">
+                <p style="font-size:11px;font-weight:600;color:${ACCENT};letter-spacing:2px;text-transform:uppercase;margin:0 0 14px;">
+                  Your one-time code
+                </p>
+                <div style="letter-spacing:14px;font-size:44px;font-weight:700;color:#ffffff;font-family:'Courier New',monospace;line-height:1;">
+                  ${code}
+                </div>
+              </div>
+
+              <p style="font-size:13px;color:#999;margin:0;line-height:1.6;text-align:center;">
+                Didn't request this? You can safely ignore this email.<br />
+                Never share your verification code with anyone.
               </p>
             </td>
           </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background:#f8f9fa;padding:20px 36px;border-top:2px solid ${ACCENT};">
+              <table width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td>
+                    <p style="font-size:12px;color:#aaa;margin:0;line-height:1.6;">
+                      &copy; ${new Date().getFullYear()} Chamberlain Real Estate Group<br />
+                      Real Broker &bull; Calgary, AB
+                    </p>
+                  </td>
+                  <td align="right" style="vertical-align:middle;">
+                    <span style="font-size:11px;color:${ACCENT};font-weight:600;letter-spacing:1px;">CREG</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
         </table>
       </td>
     </tr>
@@ -66,9 +109,9 @@ export async function sendVerificationEmail(to: string, code: string): Promise<v
   await sgMail.send({
     to,
     from: { email: FROM_EMAIL, name: FROM_NAME },
-    subject: "Your CREG Verification Code",
+    subject: `Your login code: ${code} | Chamberlain Group`,
     html,
-    text: `Your CREG verification code is: ${code}\n\nThis code expires in 10 minutes.\n\nIf you didn't request this, ignore this email.`,
+    text: `Your CREG login code is: ${code}\n\nThis code expires in 10 minutes.\n\nIf you didn't request this, you can safely ignore this email.`,
   });
 
   logger.info({ to }, "Verification email sent");
@@ -352,4 +395,155 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
   });
 
   logger.info({ to, agent: agentEmail }, "Scenario email sent");
+}
+
+export interface ShareEmailParams {
+  to: string;
+  senderName: string;
+  data: FullCalcData;
+  accessUrl: string;
+}
+
+export async function sendShareEmail(params: ShareEmailParams): Promise<void> {
+  if (!process.env.SENDGRID_API_KEY) {
+    throw new Error("SENDGRID_API_KEY is not configured — email features are disabled");
+  }
+
+  const { to, senderName, data: d, accessUrl } = params;
+
+  const gdsColor = d.gds > 39 ? "#dc3545" : "#3c8227";
+  const tdsColor = d.tds > 44 ? "#dc3545" : "#3c8227";
+  const hasIncome = d.grossHousehold > 0;
+
+  const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Affordability Scenario</title>
+</head>
+<body style="margin:0;padding:0;background:#f5f5f5;font-family:'Poppins',Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5;padding:40px 16px;">
+    <tr>
+      <td align="center">
+        <table width="580" cellpadding="0" cellspacing="0" style="max-width:580px;width:100%;background:#ffffff;border-radius:10px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.10);">
+
+          <!-- Header -->
+          <tr>
+            <td style="background:${DARK};padding:28px 36px;">
+              <span style="font-family:'Playfair Display',Georgia,serif;font-size:22px;color:#ffffff;font-weight:700;letter-spacing:1px;">CREG</span>
+              <span style="font-size:13px;color:#8e8e8e;margin-left:12px;">Chamberlain Real Estate Group</span>
+            </td>
+          </tr>
+
+          <!-- Intro -->
+          <tr>
+            <td style="padding:32px 36px 0;">
+              <h1 style="font-family:'Playfair Display',Georgia,serif;font-size:22px;color:#222;margin:0 0 12px;font-weight:700;">
+                ${senderName} shared an affordability scenario with you
+              </h1>
+              <p style="font-size:14px;color:#555;margin:0 0 24px;line-height:1.7;">
+                They used the CREG Affordability Calculator to run a home purchase scenario and wanted to share it with you. Here's a summary of what they found:
+              </p>
+            </td>
+          </tr>
+
+          <!-- Key Numbers -->
+          <tr>
+            <td style="padding:0 36px 24px;">
+              <div style="background:#f8f9fa;border-radius:8px;padding:20px;">
+                <h2 style="font-size:13px;font-weight:700;color:#8e8e8e;margin:0 0 14px;text-transform:uppercase;letter-spacing:1px;">Mortgage Scenario</h2>
+                <table width="100%" cellpadding="0" cellspacing="0">
+                  ${row("Purchase Price", C(d.purchasePrice))}
+                  ${row("Down Payment", `${C(d.downPayment)} (${d.downPaymentPercent.toFixed(1)}%)`, true)}
+                  ${d.cmhcAmount > 0 ? row("CMHC Insurance", C(d.cmhcAmount)) : ""}
+                  ${row("Interest Rate", `${d.interestRate.toFixed(2)}%`, d.cmhcAmount === 0)}
+                  ${row("Amortization", `${d.amortization} years`, d.cmhcAmount > 0)}
+                  ${row("Est. Monthly P+I", `<strong style="color:${ACCENT};">${C(d.monthlyPI)}/mo</strong>`, d.amortization % 2 === 0)}
+                  ${row("Total Monthly Cost", `<strong style="color:#222;">${C(d.totalMonthlyCost)}/mo</strong>`, d.amortization % 2 !== 0)}
+                </table>
+              </div>
+            </td>
+          </tr>
+
+          ${hasIncome ? `
+          <!-- Qualification -->
+          <tr>
+            <td style="padding:0 36px 24px;">
+              <div style="background:#f8f9fa;border-radius:8px;padding:20px;">
+                <h2 style="font-size:13px;font-weight:700;color:#8e8e8e;margin:0 0 14px;text-transform:uppercase;letter-spacing:1px;">Qualification Ratios</h2>
+                <table width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="color:#555;font-size:14px;padding:7px 0;">GDS (target ≤ 39%)</td>
+                    <td style="text-align:right;font-weight:700;color:${gdsColor};font-size:14px;padding:7px 0;">${P(d.gds)}</td>
+                  </tr>
+                  <tr style="background:#f0f0f0;">
+                    <td style="color:#555;font-size:14px;padding:7px 8px;">TDS (target ≤ 44%)</td>
+                    <td style="text-align:right;font-weight:700;color:${tdsColor};font-size:14px;padding:7px 8px;">${P(d.tds)}</td>
+                  </tr>
+                  ${row("Gross Household Income", `${C(d.grossHousehold)}/yr`)}
+                </table>
+              </div>
+            </td>
+          </tr>
+          ` : ""}
+
+          <!-- CTA -->
+          <tr>
+            <td style="padding:0 36px 32px;">
+              <div style="background:${DARK};border-radius:10px;padding:28px;text-align:center;">
+                <p style="font-size:15px;color:rgba(255,255,255,0.75);margin:0 0 8px;font-weight:500;">
+                  Want to run your own scenario?
+                </p>
+                <p style="font-size:13px;color:rgba(255,255,255,0.5);margin:0 0 20px;line-height:1.6;">
+                  The CREG Affordability Calculator is free to access. Sign up with your email and get instant access — no commitment required.
+                </p>
+                <a href="${accessUrl}" style="display:inline-block;background:${ACCENT};color:#222;font-weight:700;font-size:15px;padding:14px 32px;border-radius:8px;text-decoration:none;letter-spacing:0.3px;">
+                  Get Free Access →
+                </a>
+                <p style="font-size:11px;color:rgba(255,255,255,0.3);margin:16px 0 0;">
+                  Powered by Chamberlain Real Estate Group · Real Broker · Calgary, AB
+                </p>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background:#f8f9fa;padding:18px 36px;border-top:1px solid #eee;">
+              <p style="font-size:12px;color:#aaa;margin:0;text-align:center;">
+                &copy; ${new Date().getFullYear()} Chamberlain Real Estate Group &bull; This scenario is an estimate only and does not constitute financial or mortgage advice.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+
+  await sgMail.send({
+    to,
+    from: { email: FROM_EMAIL, name: FROM_NAME },
+    replyTo: FROM_EMAIL,
+    subject: `${senderName} shared an affordability scenario with you`,
+    html,
+    text: [
+      `${senderName} shared an affordability scenario with you via the CREG Affordability Calculator.`,
+      "",
+      `Purchase Price: ${C(d.purchasePrice)}`,
+      `Down Payment: ${C(d.downPayment)} (${d.downPaymentPercent.toFixed(1)}%)`,
+      `Interest Rate: ${d.interestRate.toFixed(2)}%  |  Amortization: ${d.amortization} yrs`,
+      `Monthly P+I: ${C(d.monthlyPI)}/mo`,
+      `Total Monthly Cost: ${C(d.totalMonthlyCost)}/mo`,
+      hasIncome ? `GDS: ${P(d.gds)}  |  TDS: ${P(d.tds)}` : "",
+      "",
+      `Get free access to run your own scenario: ${accessUrl}`,
+    ].filter(Boolean).join("\n"),
+  });
+
+  logger.info({ to, sender: senderName }, "Share email sent");
 }

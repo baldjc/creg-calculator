@@ -762,6 +762,64 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                 </table>
               </div>
             </div>
+
+            {/* Mortgage Summary Card */}
+            {(() => {
+              const housingRemaining = netMonthly - mortgageCalcs.totalMonthlyCost;
+              const gdsOk = mortgageCalcs.gds < 0.39;
+              const tdsOk = mortgageCalcs.tds < 0.44;
+              return (
+                <div className="mt-2 rounded-2xl border-2 border-primary bg-primary p-6 lg:p-8 text-primary-foreground shadow-xl relative overflow-hidden">
+                  <div className="absolute right-0 bottom-0 h-64 w-64 bg-white/5 rounded-tl-full pointer-events-none" />
+                  <div className="grid gap-8 lg:grid-cols-2 items-center relative z-10">
+                    <div>
+                      <h3 className="text-sm font-medium text-white/80 uppercase tracking-wider">Total Monthly Housing Cost</h3>
+                      <p className="font-display text-5xl font-bold mt-2">{formatCurrency(mortgageCalcs.totalMonthlyCost)}</p>
+                      <div className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-3 backdrop-blur-md">
+                        <span className="font-medium">After-housing income:</span>
+                        <span className={cn("font-bold text-lg", housingRemaining >= 0 ? "text-green-400" : "text-red-400")}>
+                          {housingRemaining >= 0 ? "Surplus" : "Deficit"} of {formatCurrency(Math.abs(housingRemaining))}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="bg-white/5 rounded-xl p-5 backdrop-blur-sm border border-white/10">
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="border-b border-white/20 text-white/70 text-left">
+                            <th className="pb-3 font-medium">Ratio</th>
+                            <th className="pb-3 font-medium text-right">Actual</th>
+                            <th className="pb-3 font-medium text-right">Limit</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-white/10">
+                          <tr>
+                            <td className="py-3 font-medium">GDS</td>
+                            <td className={cn("py-3 text-right font-bold", gdsOk ? "text-white" : "text-red-400")}>
+                              {(mortgageCalcs.gds * 100).toFixed(1)}%
+                            </td>
+                            <td className="py-3 text-right text-white/70">39%</td>
+                          </tr>
+                          <tr>
+                            <td className="py-3 font-medium">TDS</td>
+                            <td className={cn("py-3 text-right font-bold", tdsOk ? "text-white" : "text-red-400")}>
+                              {(mortgageCalcs.tds * 100).toFixed(1)}%
+                            </td>
+                            <td className="py-3 text-right text-white/70">44%</td>
+                          </tr>
+                          <tr>
+                            <td className="py-3 font-medium">Stress Test Rate</td>
+                            <td className="py-3 text-right font-bold text-accent">
+                              {(mortgageCalcs.stressRate * 100).toFixed(2)}%
+                            </td>
+                            <td className="py-3 text-right text-white/70">—</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         </div>
       </section>

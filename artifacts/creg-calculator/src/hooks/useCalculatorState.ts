@@ -18,7 +18,7 @@ export type { BudgetItem };
 
 export function useCalculatorState() {
   const [purchasePrice, setPurchasePrice] = useState(600000);
-  const [downPayment, setDownPayment] = useState(30000);
+  const [downPayment, setDownPayment] = useState(60000);
   const [interestRate, setInterestRate] = useState(4.0);
   const [amortization, setAmortization] = useState(25);
   const [millRate, setMillRate] = useState(6.2);

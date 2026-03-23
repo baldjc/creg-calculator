@@ -125,6 +125,27 @@ export function CalculatorSections({ cs, actionSlot, clientBanner }: Props) {
 
               <div className="space-y-2">
                 <CurrencyInput label="Down Payment" value={downPayment} onChange={setDownPayment} icon={<DollarSign className="h-4 w-4" />} />
+                <div className="flex gap-1.5">
+                  {[5, 10, 15, 20].map(pct => {
+                    const dpVal = Math.round(purchasePrice * pct / 100);
+                    const isActive = Math.abs(mortgageCalcs.downPaymentPercent - pct) < 0.05;
+                    return (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => setDownPayment(dpVal)}
+                        className={cn(
+                          "flex-1 rounded-lg border py-1.5 text-xs font-semibold transition-all",
+                          isActive
+                            ? "border-accent bg-accent text-white"
+                            : "border-border bg-muted/50 text-muted-foreground hover:border-accent hover:text-accent"
+                        )}
+                      >
+                        {pct}%
+                      </button>
+                    );
+                  })}
+                </div>
                 <div className="flex items-center justify-between text-sm">
                   <span className={cn("font-medium px-2 py-0.5 rounded",
                     mortgageCalcs.downPaymentPercent < 5 ? "bg-destructive/10 text-destructive" : "bg-accent/10 text-accent"

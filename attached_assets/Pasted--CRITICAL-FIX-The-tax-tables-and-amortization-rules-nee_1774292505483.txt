@@ -1,0 +1,72 @@
+  CRITICAL FIX: The tax tables and amortization rules need to be
+  corrected. Update the following in the shared tax calculation and
+  mortgage calculation files:
+
+  1. Federal Tax Brackets — UPDATE shared/taxCalc.js
+
+  The lowest federal rate changed to 14.5% effective 2025, and bracket
+   thresholds are re-indexed:
+
+  OLD:
+  - $0–$57,375: 15%
+  - $57,375–$114,750: 20.5%
+  - $114,750–$158,468: 26%
+  - $158,468–$220,000: 29%
+  - $220,000+: 33%
+
+  NEW (correct 2025):
+  - $0–$57,375: 14.5%
+  - $57,375–$114,750: 20.5%
+  - $114,750–$177,882: 26%
+  - $177,882–$253,414: 29%
+  - $253,414+: 33%
+
+  Basic personal amount stays $16,129 (unchanged).
+
+  2. Alberta Tax Brackets — UPDATE shared/taxCalc.js
+
+  Alberta introduced a new 8% bracket effective January 1, 2025:
+
+  OLD:
+  - $0–$148,269: 10%
+  - $148,269–$177,922: 12%
+  - $177,922–$237,230: 13%
+  - $237,230–$355,845: 14%
+  - $355,845+: 15%
+  - Basic personal amount: $22,323
+
+  NEW (correct 2025):
+  - $0–$60,000: 8%
+  - $60,000–$151,234: 10%
+  - $151,234–$181,481: 12%
+  - $181,481–$241,974: 13%
+  - $241,974–$362,961: 14%
+  - $362,961+: 15%
+  - Basic personal amount: $21,885
+
+  3. Amortization Rules — UPDATE shared/mortgageCalc.js and the UI
+
+  The amortization limit for insured mortgages has changed as of
+  December 15, 2024:
+
+  OLD: Max 25 years for all insured mortgages (< 20% down)
+
+  NEW:
+  - Max 25 years for insured mortgages (default)
+  - BUT 30-year amortization is now available for insured mortgages IF
+   the borrower is a first-time home buyer OR purchasing a newly
+  constructed home
+  - When 30-year insured amortization is used, add 0.20% (20 basis
+  points) to the CMHC insurance premium
+
+  In the UI, add a checkbox or toggle in the mortgage section:
+  - "First-time buyer or new construction?" — if checked and down
+  payment < 20%, allow up to 30-year amortization and add 0.20% to the
+   CMHC premium rate
+  - If unchecked and down payment < 20%, cap at 25 years
+
+  4. Update all tests to use the corrected values
+
+  Make sure the test for $150,000 gross income now uses the new
+  brackets (the net monthly will be different — recalculate expected
+  values with the corrected brackets).

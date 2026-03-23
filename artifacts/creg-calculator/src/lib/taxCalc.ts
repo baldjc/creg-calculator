@@ -8,21 +8,22 @@ const TAX_CONFIG = {
   federal: {
     basicPersonalAmount: 16129,
     brackets: [
-      { min: 0, max: 57375, rate: 0.15 },
-      { min: 57375, max: 114750, rate: 0.205 },
-      { min: 114750, max: 158468, rate: 0.26 },
-      { min: 158468, max: 220000, rate: 0.29 },
-      { min: 220000, max: Infinity, rate: 0.33 }
+      { min: 0,       max: 57375,    rate: 0.145 },
+      { min: 57375,   max: 114750,   rate: 0.205 },
+      { min: 114750,  max: 177882,   rate: 0.26  },
+      { min: 177882,  max: 253414,   rate: 0.29  },
+      { min: 253414,  max: Infinity, rate: 0.33  }
     ]
   },
   alberta: {
-    basicPersonalAmount: 22323,
+    basicPersonalAmount: 21885,
     brackets: [
-      { min: 0, max: 148269, rate: 0.10 },
-      { min: 148269, max: 177922, rate: 0.12 },
-      { min: 177922, max: 237230, rate: 0.13 },
-      { min: 237230, max: 355845, rate: 0.14 },
-      { min: 355845, max: Infinity, rate: 0.15 }
+      { min: 0,       max: 60000,    rate: 0.08  },
+      { min: 60000,   max: 151234,   rate: 0.10  },
+      { min: 151234,  max: 181481,   rate: 0.12  },
+      { min: 181481,  max: 241974,   rate: 0.13  },
+      { min: 241974,  max: 362961,   rate: 0.14  },
+      { min: 362961,  max: Infinity, rate: 0.15  }
     ]
   },
   cpp: {

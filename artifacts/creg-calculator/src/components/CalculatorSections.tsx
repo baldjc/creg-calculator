@@ -121,7 +121,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                       return (
                         <button key={pct} type="button" onClick={() => setDownPayment(dpVal)}
                           className={cn("flex-1 rounded-lg border py-1.5 text-xs font-semibold transition-all",
-                            isActive ? "border-accent bg-accent text-white" : "border-border bg-muted/50 text-muted-foreground hover:border-accent hover:text-accent"
+                            isActive ? "border-accent bg-accent text-accent-foreground" : "border-border bg-muted/50 text-muted-foreground hover:border-accent hover:text-accent"
                           )}>{pct}%</button>
                       );
                     })}
@@ -159,7 +159,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                     <Label className="text-sm font-semibold text-primary">Property Tax Mill Rate</Label>
                     <Input type="number" step="0.1" value={millRate} onChange={e => setMillRate(Number(e.target.value))} className="h-12 rounded-xl focus:border-accent focus:ring-accent/10" />
                     <span className="text-xs text-muted-foreground">Per $1,000 assessed value</span>
-                    {mrNote && <p className="flex items-start gap-1.5 text-sm text-[#0b64c5]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{mrNote}</p>}
+                    {mrNote && <p className="flex items-start gap-1.5 text-sm text-[#05c3f9]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{mrNote}</p>}
                     {mrWarning && <p className="flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{mrWarning}</p>}
                   </div>
                   <div>
@@ -259,7 +259,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
       {/* ============================================================== */}
       <section className="scroll-mt-24" id="section-income">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-white">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
             <DollarSign className="h-5 w-5" />
           </div>
           <h2 className="font-display text-3xl font-bold text-primary">Section 1 of 3 — Income</h2>
@@ -537,7 +537,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                         className={cn(
                           "flex-1 rounded-lg border py-1.5 text-xs font-semibold transition-all",
                           isActive
-                            ? "border-accent bg-accent text-white"
+                            ? "border-accent bg-accent text-accent-foreground"
                             : "border-border bg-muted/50 text-muted-foreground hover:border-accent hover:text-accent"
                         )}
                       >
@@ -587,7 +587,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                   <Label className="text-sm font-semibold text-primary">Property Tax Mill Rate</Label>
                   <Input type="number" step="0.1" value={millRate} onChange={e => setMillRate(Number(e.target.value))} className="h-12 rounded-xl focus:border-accent focus:ring-accent/10" />
                   <span className="text-xs text-muted-foreground">Per $1,000 assessed value</span>
-                  {mrNote && <p className="flex items-start gap-1.5 text-sm text-[#0b64c5]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{mrNote}</p>}
+                  {mrNote && <p className="flex items-start gap-1.5 text-sm text-[#05c3f9]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{mrNote}</p>}
                   {mrWarning && <p className="flex items-start gap-1.5 text-sm text-[#f59e0b]"><Info className="h-4 w-4 mt-0.5 flex-shrink-0" />{mrWarning}</p>}
                 </div>
                 <div>

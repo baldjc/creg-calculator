@@ -166,7 +166,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#222]">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded bg-[#0b64c5]">
+            <div className="flex h-8 w-8 items-center justify-center rounded bg-[#05c3f9]">
               <Building2 className="h-5 w-5 text-white" />
             </div>
             <span className="font-display text-xl font-bold tracking-tight text-white">CREG</span>
@@ -187,8 +187,8 @@ export default function LandingPage() {
       <section className="relative overflow-hidden bg-[#222] pb-24 pt-20 sm:pb-32 sm:pt-28">
         {/* Subtle decorative gradients */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#0b64c5]/10 blur-[100px]" />
-          <div className="absolute -right-20 bottom-0 h-[400px] w-[400px] rounded-full bg-[#0b64c5]/8 blur-[80px]" />
+          <div className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#05c3f9]/10 blur-[100px]" />
+          <div className="absolute -right-20 bottom-0 h-[400px] w-[400px] rounded-full bg-[#05c3f9]/8 blur-[80px]" />
           <div
             className="absolute inset-0 opacity-[0.03]"
             style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,255,255,1) 60px, rgba(255,255,255,1) 61px), repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(255,255,255,1) 60px, rgba(255,255,255,1) 61px)' }}
@@ -197,8 +197,8 @@ export default function LandingPage() {
 
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <div className="lp-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#0b64c5]/40 bg-[#0b64c5]/10 px-4 py-1.5 text-sm font-medium text-[#0b64c5]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0b64c5]" />
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#05c3f9]/40 bg-[#05c3f9]/10 px-4 py-1.5 text-sm font-medium text-[#05c3f9]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#05c3f9]" />
               Exclusive Access — Calgary Real Estate
             </span>
           </div>
@@ -206,7 +206,7 @@ export default function LandingPage() {
           <h1 className="lp-fade-up-1 mt-8 font-display text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl lg:leading-tight">
             Sign up for our weekly newsletter<br />
             <span className="text-white/70">and get access to our</span>{' '}
-            <span className="text-[#0b64c5]">affordability calculator</span>
+            <span className="text-[#05c3f9]">affordability calculator</span>
           </h1>
 
           <p className="lp-fade-up-2 mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/60">
@@ -217,7 +217,7 @@ export default function LandingPage() {
           <div className="lp-fade-up-3 mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
             <button
               onClick={scrollToForm}
-              className="group flex items-center gap-2 rounded-xl bg-[#0b64c5] px-8 py-4 text-base font-semibold text-white shadow-lg shadow-[#0b64c5]/30 transition-all hover:bg-[#0b64c5]/90 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#0b64c5]/40 active:translate-y-0"
+              className="group flex items-center gap-2 rounded-xl bg-[#05c3f9] px-8 py-4 text-base font-semibold text-primary shadow-lg shadow-[#05c3f9]/30 transition-all hover:bg-[#05c3f9]/90 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#05c3f9]/40 active:translate-y-0"
             >
               Get Free Access
               <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
@@ -248,11 +248,11 @@ export default function LandingPage() {
           <div className="grid gap-6 sm:grid-cols-3">
             {[
               {
-                icon: <Calculator className="h-7 w-7 text-[#0b64c5]" />,
+                icon: <Calculator className="h-7 w-7 text-[#05c3f9]" />,
                 title: 'Mortgage Calculations',
                 desc: 'Canadian semi-annual compounding, CMHC insurance, stress test qualification at the Bank of Canada rate — all calculated automatically.',
-                bg: 'bg-[#0b64c5]/5',
-                border: 'border-[#0b64c5]/15',
+                bg: 'bg-[#05c3f9]/5',
+                border: 'border-[#05c3f9]/15',
               },
               {
                 icon: <TrendingUp className="h-7 w-7 text-[#3c8227]" />,
@@ -293,7 +293,7 @@ export default function LandingPage() {
             <div className="flex flex-col justify-center pt-4">
               <h2 className="font-display text-3xl font-bold text-[#222] sm:text-4xl leading-tight">
                 Get instant access —<br />
-                <span className="text-[#0b64c5]">completely free</span>
+                <span className="text-[#05c3f9]">completely free</span>
               </h2>
               <p className="mt-5 text-[#8e8e8e] leading-relaxed">
                 Join Calgarians using our calculator to make smarter homebuying decisions. Sign up for our weekly real estate newsletter and unlock the full tool immediately.
@@ -432,7 +432,7 @@ export default function LandingPage() {
                           />
                           {isCheckingEmail && (
                             <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#0b64c5] border-t-transparent" />
+                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#05c3f9] border-t-transparent" />
                             </div>
                           )}
                         </div>
@@ -440,7 +440,7 @@ export default function LandingPage() {
                           <p className="text-xs text-[#3c8227] font-medium">Welcome back! We'll send a code to this address.</p>
                         )}
                         {mode === 'team' && (
-                          <p className="text-xs text-[#0b64c5] font-medium">CREG team member detected.</p>
+                          <p className="text-xs text-[#05c3f9] font-medium">CREG team member detected.</p>
                         )}
                       </div>
 
@@ -469,7 +469,7 @@ export default function LandingPage() {
                           />
                           <label htmlFor="consent" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
                             By signing up, you consent to receiving our newsletter and your information being shared with your Chamberlain Real Estate Group agent to provide personalised real estate services. View our{' '}
-                            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-[#0b64c5] hover:underline">Privacy Policy</a>.
+                            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-[#05c3f9] hover:underline">Privacy Policy</a>.
                           </label>
                         </div>
                       )}
@@ -492,8 +492,8 @@ export default function LandingPage() {
                   </>
                 ) : (
                   <div className="text-center">
-                    <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#0b64c5]/10">
-                      <Mail className="h-8 w-8 text-[#0b64c5]" />
+                    <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#05c3f9]/10">
+                      <Mail className="h-8 w-8 text-[#05c3f9]" />
                     </div>
                     <h3 className="font-display text-2xl font-bold text-[#222]">Check your email</h3>
                     <p className="mt-2 text-sm text-[#8e8e8e]">
@@ -525,7 +525,7 @@ export default function LandingPage() {
                       <button
                         type="submit"
                         disabled={isLoading || code.length !== 6}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b64c5] px-4 py-3.5 text-base font-semibold text-white shadow-md shadow-[#0b64c5]/20 transition-all hover:bg-[#0b64c5]/90 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:opacity-60"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#05c3f9] px-4 py-3.5 text-base font-semibold text-primary shadow-md shadow-[#05c3f9]/20 transition-all hover:bg-[#05c3f9]/90 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:opacity-60"
                       >
                         {isLoading
                           ? <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> Verifying...</>
@@ -534,7 +534,7 @@ export default function LandingPage() {
                       </button>
 
                       <div className="flex flex-col gap-2 pt-1">
-                        <button type="button" onClick={handleResend} className="text-sm font-medium text-[#0b64c5] hover:text-[#0b64c5]/80 transition-colors">
+                        <button type="button" onClick={handleResend} className="text-sm font-medium text-[#05c3f9] hover:text-[#05c3f9]/80 transition-colors">
                           Resend code
                         </button>
                         <button
@@ -604,7 +604,7 @@ export default function LandingPage() {
       <footer className="border-t border-white/10 bg-[#222] py-10">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <div className="mb-4 flex items-center justify-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded bg-[#0b64c5]">
+            <div className="flex h-6 w-6 items-center justify-center rounded bg-[#05c3f9]">
               <Building2 className="h-4 w-4 text-white" />
             </div>
             <span className="font-display text-sm font-bold text-white">CREG</span>

@@ -88,7 +88,7 @@ export default function CalculatorPage() {
                   className={cn(
                     'flex items-center gap-2.5 rounded-xl px-5 py-3 text-sm font-semibold transition-all',
                     mode === tab.id
-                      ? 'bg-accent text-white shadow-md'
+                      ? 'bg-accent text-accent-foreground shadow-md'
                       : 'text-muted-foreground hover:text-primary hover:bg-muted/60'
                   )}
                 >

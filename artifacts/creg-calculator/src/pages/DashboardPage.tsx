@@ -220,7 +220,7 @@ export default function DashboardPage() {
   const clientBanner = selectedClient ? (
     <div className="rounded-2xl border-2 border-accent bg-accent/5 p-5 flex items-center justify-between">
       <div className="flex items-center gap-4">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white font-bold text-lg">
+        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground font-bold text-lg">
           {(selectedClient.name || selectedClient.email).charAt(0).toUpperCase()}
         </div>
         <div>
@@ -299,7 +299,7 @@ export default function DashboardPage() {
           <section>
             <div className="mb-6 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
                   <User className="h-5 w-5" />
                 </div>
                 <h2 className="font-display text-2xl font-bold text-primary">Client Selector</h2>
@@ -376,7 +376,7 @@ export default function DashboardPage() {
               ) : (
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-white font-bold text-lg">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-foreground font-bold text-lg">
                       {(selectedClient.name || selectedClient.email).charAt(0).toUpperCase()}
                     </div>
                     <div>

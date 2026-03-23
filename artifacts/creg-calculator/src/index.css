@@ -50,13 +50,13 @@
   
   --border: 0 0% 80%;            /* #cccccc */
   --input: 0 0% 80%;             /* #cccccc */
-  --ring: 211 89.4% 40.8%;       /* #0b64c5 */
+  --ring: 193 96% 50%;            /* #05c3f9 Vivid Azure */
   
   --primary: 0 0% 13.3%;         /* #222222 Charcoal */
   --primary-foreground: 0 0% 100%; /* #ffffff */
   
-  --accent: 211 89.4% 40.8%;     /* #0b64c5 Blue */
-  --accent-foreground: 0 0% 100%;
+  --accent: 193 96% 50%;         /* #05c3f9 Vivid Azure */
+  --accent-foreground: 0 0% 13.3%; /* #222222 — dark for contrast on bright accent */
 
   --success: 106 53.7% 33.1%;    /* #3c8227 Green */
   --success-foreground: 0 0% 100%;

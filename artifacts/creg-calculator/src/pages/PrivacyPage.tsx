@@ -7,7 +7,7 @@ export default function PrivacyPage() {
       <header className="border-b border-gray-200 bg-[#222]">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded bg-[#0b64c5]">
+            <div className="flex h-8 w-8 items-center justify-center rounded bg-[#05c3f9]">
               <Building2 className="h-5 w-5 text-white" />
             </div>
             <span className="font-display text-xl font-bold tracking-tight text-white">CREG</span>
@@ -38,7 +38,7 @@ export default function PrivacyPage() {
               This privacy policy applies to the CREG Affordability Calculator operated by <strong>Chamberlain Real Estate Group</strong>, a real estate team licensed under Real Broker in Calgary, Alberta, Canada.
             </p>
             <p className="mt-3">
-              If you have any questions about this policy or how we handle your information, please contact us at <a href="mailto:jared@chamberlaingroup.ca" className="text-[#0b64c5] hover:underline">jared@chamberlaingroup.ca</a>.
+              If you have any questions about this policy or how we handle your information, please contact us at <a href="mailto:jared@chamberlaingroup.ca" className="text-[#05c3f9] hover:underline">jared@chamberlaingroup.ca</a>.
             </p>
           </section>
 
@@ -120,7 +120,7 @@ export default function PrivacyPage() {
             </p>
             <div className="mt-4 rounded-xl border border-[#ccc] bg-[#f7f7f7] px-6 py-4">
               <p className="font-semibold text-[#222]">Jared Chamberlain — Chamberlain Real Estate Group</p>
-              <a href="mailto:jared@chamberlaingroup.ca" className="text-[#0b64c5] hover:underline text-sm">jared@chamberlaingroup.ca</a>
+              <a href="mailto:jared@chamberlaingroup.ca" className="text-[#05c3f9] hover:underline text-sm">jared@chamberlaingroup.ca</a>
             </div>
             <p className="mt-4 text-sm text-[#8e8e8e]">
               We will respond to your request within 30 days. Please note that some information may be retained as required by law or for legitimate business purposes (e.g., transaction records).

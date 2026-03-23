@@ -10,7 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { checkEmail, requestCode, verifyCode, setToken } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import cregWideLogoTransparent from '@/assets/creg-wide-logo-transparent.png';
-import cregLockupTall from '@/assets/creg-lockup-tall-transparent.png';
+import cregLockupTall from '@/assets/creg-lockup-tall.png';
 
 type Step = 'form' | 'code';
 type FormMode = 'unknown' | 'new-lead' | 'returning' | 'team';
@@ -191,7 +191,9 @@ export default function LandingPage() {
 
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <div className="lp-fade-up flex justify-center mb-10">
-            <img src={cregLockupTall} alt="Chamberlain Real Estate Group | Real Broker" className="h-36 w-auto" />
+            <div className="rounded-2xl overflow-hidden bg-black inline-block">
+              <img src={cregLockupTall} alt="Chamberlain Real Estate Group | Real Broker" className="h-40 w-auto block" />
+            </div>
           </div>
           <div className="lp-fade-up">
             <span className="inline-flex items-center gap-2 rounded-full border border-[#05c3f9]/40 bg-[#05c3f9]/10 px-4 py-1.5 text-sm font-medium text-[#05c3f9]">
@@ -313,8 +315,8 @@ export default function LandingPage() {
                 ))}
               </ul>
 
-              <div className="mt-10 flex items-center justify-center rounded-2xl bg-[#222] px-6 py-5 shadow-sm">
-                <img src={cregLockupTall} alt="Chamberlain Real Estate Group | Real Broker" className="h-28 w-auto" />
+              <div className="mt-10 overflow-hidden rounded-2xl bg-black">
+                <img src={cregLockupTall} alt="Chamberlain Real Estate Group | Real Broker" className="mx-auto h-36 w-auto block" />
               </div>
             </div>
 

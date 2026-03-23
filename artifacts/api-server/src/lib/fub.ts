@@ -1,7 +1,6 @@
 import { logger } from "./logger";
 
 const FUB_BASE = "https://api.followupboss.com/v1";
-const ASSIGNED_TO = "jaredc@chamberlaingroup.ca";
 
 function getAuth(): string {
   const key = process.env.FUB_API_KEY;
@@ -64,7 +63,6 @@ export async function createContact(contact: {
       phones: contact.phone ? [{ value: contact.phone }] : [],
       source: "Affordability Calculator",
       tags: ["weekly newsletter", "affordability calculator access"],
-      assignedTo: ASSIGNED_TO,
     };
     const res = await fubFetch("/people", {
       method: "POST",

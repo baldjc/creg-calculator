@@ -1,0 +1,122 @@
+  Add Follow Up Boss (FUB) API integration. FUB is the CRM used by
+  Chamberlain Real Estate Group.
+
+  Environment Variable
+
+  - FUB_API_KEY (Follow Up Boss API key)
+
+  File: src/server/fub.js
+
+  FUB API base URL: https://api.followupboss.com/v1
+  Auth: Basic auth with API key as username, no password.
+
+  Create these functions:
+
+  1. searchContact(email)
+    - GET /people?email={email}
+    - Returns the contact if found, null if not
+  2. createContact({ email, firstName, lastName, phone })
+    - POST /people
+    - Body: {
+    firstName, lastName,
+    emails: [{ value: email }],
+    phones: [{ value: phone }],
+    source: "Affordability Calculator",
+    tags: ["weekly newsletter", "affordability calculator access"],
+    assignedTo: "jaredc@chamberlaingroup.ca"
+  }
+    - Returns the created contact
+  3. updateContactTags(personId, tagsToAdd)
+    - First GET the contact to get existing tags
+    - PUT /people/{personId} with merged tags array
+    - Only add tags that don't already exist
+  4. pushNote(personId, noteBody)
+    - POST /notes
+    - Body: { personId, body: noteBody }
+    - noteBody is the formatted mortgage scenario text
+  5. sendEmail(personId, subject, body)
+    - POST /emails
+    - Body: { personId, subject, body }
+    - Used for agent alert emails and client summary emails
+  6. getAssignedAgent(personId)
+    - GET /people/{personId}
+    - Return the assignedTo user info (name, email)
+  7. searchContacts(query)
+    - GET /people?search={query}
+    - Used by team dashboard for client selector
+    - Returns array of contacts
+
+  Integration Points
+
+  On Lead Signup (modify POST /api/auth/request-code):
+
+  After creating the user in our database:
+
+  IF new lead (not @chamberlaingroup.ca):
+  1. Search FUB for existing contact by email
+  2. IF found:
+    - Add tags "weekly newsletter" and "affordability calculator
+  access" (don't duplicate)
+    - DO NOT change assigned agent
+    - Get assigned agent info
+    - Send alert email to assigned agent:
+  Subject: "Affordability Calculator Access — [Lead Name]"
+  Body: "[First Name] [Last Name] is now using the affordability
+  calculator. Any mortgage calculations they save will be saved for
+  reference as notes in Follow Up Boss."
+  3. IF not found:
+    - Create new contact in FUB with:
+        - Tags: "weekly newsletter", "affordability calculator access"
+      - Source: "Affordability Calculator"
+      - Assigned to: jaredc@chamberlaingroup.ca
+
+  On Calculation Save (new endpoint POST /api/calculations):
+
+  - Save calculation to our database
+  - Format the note:
+  🏠 Affordability Calculator Scenario — [Date in format: Mar 23,
+  2026]
+  Purchase: $[price] | Down: $[amount] ([%])
+  Monthly Mortgage (P+I): $[amount] | Total Monthly: $[amount]
+  Income: $[gross] gross | $[net] net monthly
+  Housing costs: [%] of net income
+  - Push note to FUB contact
+  - Response: { success: true, calculationId }
+
+  New API Endpoints
+
+  POST /api/calculations
+  - Auth required
+  - Body: { calculationData: { ...all inputs and results },
+  clientEmail?: string }
+  - If clientEmail provided (agent saving for a client): look up
+  client in FUB
+  - If no clientEmail (lead saving their own): use the logged-in
+  user's email
+  - Save to database + push FUB note
+  - Response: { success: true }
+
+  GET /api/calculations
+  - Auth required
+  - If lead: return own calculations
+  - If agent: return calculations where user_id matches OR
+  client_email matches their FUB assigned clients
+  - If admin: return all calculations
+  - Response: { calculations: [...] }
+
+  Add a "Save Calculation" button to the calculator UI that triggers
+  POST /api/calculations.
+
+  Error Handling
+
+  - Wrap ALL FUB API calls in try/catch
+  - If FUB is unreachable during signup: still create the user in our
+  database and let them access the calculator. Log the FUB error. Show
+   no error to the user — retry the FUB sync later or on next login.
+  - If FUB is unreachable during calculation save: save to our
+  database, show toast "Saved locally. CRM sync will retry
+  automatically." Queue for retry.
+  - Never let a FUB API failure block the user from using the
+  calculator.
+
+  ---

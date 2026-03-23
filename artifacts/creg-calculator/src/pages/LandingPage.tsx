@@ -177,7 +177,7 @@ export default function LandingPage() {
             onClick={scrollToForm}
             className="rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-white/20"
           >
-            Get Access
+            Get Access / Log In
           </button>
         </div>
       </header>

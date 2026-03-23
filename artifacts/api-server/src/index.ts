@@ -1,25 +1,32 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 
-const rawPort = process.env["PORT"];
+const REQUIRED_ENV = ["PORT", "DATABASE_URL", "SENDGRID_API_KEY", "SESSION_SECRET"];
 
-if (!rawPort) {
-  throw new Error(
-    "PORT environment variable is required but was not provided.",
-  );
+for (const key of REQUIRED_ENV) {
+  if (!process.env[key]) {
+    logger.fatal({ key }, `Required environment variable "${key}" is missing`);
+    process.exit(1);
+  }
 }
 
+const rawPort = process.env["PORT"]!;
 const port = Number(rawPort);
 
 if (Number.isNaN(port) || port <= 0) {
-  throw new Error(`Invalid PORT value: "${rawPort}"`);
+  logger.fatal({ rawPort }, "Invalid PORT value");
+  process.exit(1);
 }
 
-app.listen(port, (err) => {
-  if (err) {
-    logger.error({ err }, "Error listening on port");
-    process.exit(1);
-  }
+process.on("unhandledRejection", (reason) => {
+  logger.error({ reason }, "Unhandled promise rejection");
+});
 
-  logger.info({ port }, "Server listening");
+process.on("uncaughtException", (err) => {
+  logger.fatal({ err }, "Uncaught exception — shutting down");
+  process.exit(1);
+});
+
+app.listen(port, () => {
+  logger.info({ port, env: process.env["NODE_ENV"] ?? "development" }, "Server listening");
 });

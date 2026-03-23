@@ -12,8 +12,8 @@ import { cn } from '@/lib/utils';
 type Mode = 'full' | 'mortgage';
 
 const TABS: { id: Mode; label: string; icon: React.ReactNode; description: string }[] = [
-  { id: 'mortgage', label: 'Mortgage Calculator', icon: <Calculator className="h-5 w-5" />, description: 'Purchase price, down payment, rates & amortization' },
   { id: 'full', label: 'Affordability Calculator', icon: <HomeIcon className="h-5 w-5" />, description: 'Income, budget, living costs & mortgage' },
+  { id: 'mortgage', label: 'Mortgage Calculator', icon: <Calculator className="h-5 w-5" />, description: 'Purchase price, down payment, rates & amortization' },
 ];
 
 interface FubContact {

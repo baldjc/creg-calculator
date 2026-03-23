@@ -219,7 +219,6 @@ export default function LandingPage() {
               Get Free Access
               <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
             </button>
-            <span className="text-sm text-white/40">No credit card required</span>
           </div>
 
           {/* Scroll hint */}

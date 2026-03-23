@@ -149,9 +149,26 @@ export function useCalculatorState() {
     housingPercent: netMonthly > 0 ? (mortgageCalcs.totalMonthlyCost / netMonthly) * 100 : 0,
     gds: mortgageCalcs.gds,
     tds: mortgageCalcs.tds,
+    stressRate: mortgageCalcs.stressRate * 100,
     income1,
     income2: hasIncome2 ? income2 : 0,
     rentalIncome,
+    budget: {
+      needsTotal: budget.needs.total,
+      needsPct: budget.needs.percentage,
+      wantsTotal: budget.wants.total,
+      wantsPct: budget.wants.percentage,
+      savingsTotal: budget.savings.total,
+      savingsPct: budget.savings.percentage,
+      totalLivingCosts: budget.totalLivingCosts,
+      remainingIncome: budget.remainingIncome,
+    },
+    amortizationTable: mortgageCalcs.amortizationTable.map(r => ({
+      year: r.year,
+      balance: r.balance,
+      equity: r.equity,
+      interestPaid: r.interestPaid,
+    })),
   });
 
   return {

@@ -6,12 +6,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { checkEmail, requestCode, verifyCode, setToken } from '@/lib/auth';
+import { useAuth } from '@/contexts/AuthContext';
 
 type Step = 'form' | 'code';
 type FormMode = 'unknown' | 'new-lead' | 'returning' | 'team';
 type UIMode = 'signup' | 'signin';
 
 export default function LandingPage() {
+  const { setUser } = useAuth();
   const [, setLocation] = useLocation();
   const [step, setStep] = useState<Step>('form');
   const [mode, setMode] = useState<FormMode>('unknown');
@@ -96,6 +98,7 @@ export default function LandingPage() {
         return;
       }
       setToken(result.token);
+      if (result.user) setUser(result.user);
       const isAgent = result.user?.userType === 'agent' || result.user?.userType === 'admin';
       setLocation(isAgent ? '/dashboard' : '/calculator');
     } catch {

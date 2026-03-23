@@ -196,19 +196,19 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
                 <tr>
                   <td width="33%" style="padding-right:6px;">
                     <div style="background:${DARK};border-radius:8px;padding:18px;text-align:center;">
-                      <p style="font-size:11px;color:rgba(255,255,255,0.6);margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">Total Monthly</p>
+                      <p style="font-size:11px;color:rgba(255,255,255,0.6);margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">Total Monthly Mortgage</p>
                       <p style="font-size:24px;font-weight:700;color:#fff;margin:0;">${C(d.totalMonthlyCost)}</p>
                     </div>
                   </td>
                   <td width="33%" style="padding:0 3px;">
                     <div style="background:#f8f9fa;border:1px solid #eee;border-radius:8px;padding:18px;text-align:center;">
-                      <p style="font-size:11px;color:#8e8e8e;margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">% of Net Income</p>
+                      <p style="font-size:11px;color:#8e8e8e;margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">Housing Cost vs % of Net Income</p>
                       <p style="font-size:24px;font-weight:700;color:${housingColor};margin:0;">${P(d.housingPercent)}</p>
                     </div>
                   </td>
                   <td width="33%" style="padding-left:6px;">
                     <div style="background:#f8f9fa;border:1px solid #eee;border-radius:8px;padding:18px;text-align:center;">
-                      <p style="font-size:11px;color:#8e8e8e;margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">Net Monthly</p>
+                      <p style="font-size:11px;color:#8e8e8e;margin:0 0 5px;text-transform:uppercase;letter-spacing:1px;">Net Monthly Take Home</p>
                       <p style="font-size:24px;font-weight:700;color:#222;margin:0;">${C(d.netMonthly)}</p>
                     </div>
                   </td>
@@ -231,8 +231,20 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
                 ${propertyTaxAnnual > 0 ? row("Property Tax", `${C(propertyTaxAnnual)}/yr (${C(propertyTaxMonthly)}/mo)`) : ""}
                 ${d.condoFees ? row("Condo Fees", `${C(d.condoFees)}/mo`, true) : ""}
                 ${d.insurance ? row("Homeowner's Insurance", `${C(d.insurance)}/yr`) : ""}
-                ${row("First-time Buyer / New Construction", d.firstTimeBuyer ? "Yes" : "No", true)}
               </table>
+
+              <div style="margin-top:16px;background:${DARK};border-radius:8px;padding:14px 16px;">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="font-size:14px;color:#fff;font-weight:600;">Total Monthly Mortgage Cost</td>
+                    <td style="text-align:right;font-size:14px;color:#fff;font-weight:700;">${C(d.totalMonthlyCost)}</td>
+                  </tr>
+                  <tr>
+                    <td style="font-size:13px;color:#8e8e8e;padding-top:4px;">Remaining take-home after housing</td>
+                    <td style="text-align:right;font-size:13px;color:${ACCENT};font-weight:600;padding-top:4px;">${C(d.netMonthly - d.totalMonthlyCost)}/mo</td>
+                  </tr>
+                </table>
+              </div>
             </td>
           </tr>
 

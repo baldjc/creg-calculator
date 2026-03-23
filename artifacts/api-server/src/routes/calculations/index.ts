@@ -159,7 +159,8 @@ router.post("/calculations/email", requireAuth, requireAgentOrAdmin, async (req,
   const agentEmail = user.email;
 
   const emailRx = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  const resolvedCc = ccEmail && emailRx.test(ccEmail) ? ccEmail : agentEmail;
+  const rawCc = ccEmail && emailRx.test(ccEmail) ? ccEmail : agentEmail;
+  const resolvedCc = rawCc.toLowerCase() !== clientEmail.toLowerCase() ? rawCc : undefined;
 
   try {
     await sendScenarioEmail({

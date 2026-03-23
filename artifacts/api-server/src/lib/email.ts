@@ -2,7 +2,9 @@ import sgMail from "@sendgrid/mail";
 import { logger } from "./logger";
 import type { FullCalcData } from "./fub";
 
-sgMail.setApiKey(process.env.SENDGRID_API_KEY!);
+if (process.env.SENDGRID_API_KEY) {
+  sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+}
 
 const FROM_EMAIL = "noreply@chamberlaingroup.ca";
 const FROM_NAME = "Chamberlain Real Estate Group";
@@ -10,6 +12,10 @@ const ACCENT = "#05c3f9";
 const DARK = "#222222";
 
 export async function sendVerificationEmail(to: string, code: string): Promise<void> {
+  if (!process.env.SENDGRID_API_KEY) {
+    throw new Error("SENDGRID_API_KEY is not configured — email features are disabled");
+  }
+
   const html = `
 <!DOCTYPE html>
 <html>
@@ -101,6 +107,10 @@ export interface ScenarioEmailParams {
 }
 
 export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<void> {
+  if (!process.env.SENDGRID_API_KEY) {
+    throw new Error("SENDGRID_API_KEY is not configured — email features are disabled");
+  }
+
   const { to, agentName, agentEmail, data: d } = params;
 
   const propertyTaxAnnual = d.purchasePrice > 0 && d.millRate ? d.purchasePrice * d.millRate / 1000 : 0;

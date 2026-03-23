@@ -1,12 +1,19 @@
 import app from "./app";
 import { logger } from "./lib/logger";
 
-const REQUIRED_ENV = ["PORT", "DATABASE_URL", "SENDGRID_API_KEY", "SESSION_SECRET"];
+const REQUIRED_ENV = ["PORT", "DATABASE_URL", "SESSION_SECRET"];
+const OPTIONAL_ENV = ["SENDGRID_API_KEY", "FUB_API_KEY"];
 
 for (const key of REQUIRED_ENV) {
   if (!process.env[key]) {
     logger.fatal({ key }, `Required environment variable "${key}" is missing`);
     process.exit(1);
+  }
+}
+
+for (const key of OPTIONAL_ENV) {
+  if (!process.env[key]) {
+    logger.warn({ key }, `Optional environment variable "${key}" is not set — related features will be disabled`);
   }
 }
 

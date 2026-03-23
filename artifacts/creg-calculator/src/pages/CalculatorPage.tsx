@@ -80,13 +80,13 @@ export default function CalculatorPage() {
 
           {/* Mode Tabs */}
           <div className="mb-8">
-            <div className="inline-flex rounded-2xl border border-border bg-white shadow-sm p-1.5 gap-1">
+            <div className="flex w-full rounded-2xl border border-border bg-white shadow-sm p-1.5 gap-1">
               {TABS.map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setMode(tab.id)}
                   className={cn(
-                    'flex items-center gap-2.5 rounded-xl px-5 py-3 text-sm font-semibold transition-all',
+                    'flex flex-1 items-center justify-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold transition-all',
                     mode === tab.id
                       ? 'bg-accent text-accent-foreground shadow-md'
                       : 'text-muted-foreground hover:text-primary hover:bg-muted/60'

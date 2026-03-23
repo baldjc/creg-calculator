@@ -6,12 +6,13 @@ import { cn } from '@/lib/utils';
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
-  const { user } = useAuth();
+  const { user, setUser } = useAuth();
   const isAgent = user?.userType === 'agent' || user?.userType === 'admin';
 
   const handleSignOut = async (e: React.MouseEvent) => {
     e.preventDefault();
     await logout();
+    setUser(null);
     setLocation('/');
   };
 

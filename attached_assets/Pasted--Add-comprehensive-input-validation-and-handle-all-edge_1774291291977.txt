@@ -1,0 +1,101 @@
+  Add comprehensive input validation and handle all edge cases for
+  Canadian mortgage rules.
+
+  Mortgage Input Validation
+
+  Purchase Price:
+  - Minimum: $10,000
+  - Maximum: no hard cap, but show warning if > $2,000,000
+  - Must be a positive number
+  - If > $1,500,000 and down payment < 20%: show error "Insured
+  mortgages are limited to $1,500,000. A minimum 20% down payment is
+  required for this purchase price."
+
+  Down Payment:
+  - Cannot exceed purchase price
+  - Cannot be negative or zero
+  - Enforce minimum down payment rules:
+    - If below minimum, show: "Minimum down payment for a $X home is
+  $Y (Z%)"
+    - Calculate minimum using calculateMinDownPayment()
+  - If down payment < 20%, enforce max 25-year amortization:
+    - Auto-cap at 25 if user tries to enter more
+    - Show note: "Maximum 25-year amortization for insured mortgages
+  (less than 20% down)"
+
+  Interest Rate:
+  - Minimum: 0.01%
+  - Maximum: 25% (show warning above 15%)
+  - Must be a positive number
+
+  Amortization:
+  - Minimum: 1 year
+  - Maximum: 25 years if insured (< 20% down), 30 years if
+  conventional (>= 20% down)
+  - Whole numbers only
+
+  Property Tax Mill Rate:
+  - Minimum: 0
+  - Maximum: 50 (show warning above 20)
+  - If user enters something like 0.0062, show helper: "Did you mean
+  6.2? Enter the mill rate per $1,000 of assessed value."
+
+  Condo Fees:
+  - Minimum: $0
+  - Maximum: $5,000/month (show warning above $2,000)
+
+  Homeowner's Insurance:
+  - Minimum: $0
+  - Maximum: $20,000/year (show warning above $10,000)
+
+  Income Validation
+
+  Gross Income:
+  - Minimum: $0
+  - Maximum: $10,000,000
+  - If $0, show all qualification ratios as N/A instead of infinity
+
+  Rental Income:
+  - Minimum: $0
+  - Maximum: $20,000/month
+
+  Budget Validation
+
+  - All amounts minimum $0
+  - Custom labels: max 30 characters
+  - Total living costs warning if > 100% of net income
+
+  Error Display
+
+  - Show validation errors inline below the input field in red
+  (#dc3545)
+  - Don't block other calculations — if one input is invalid, still
+  calculate with valid inputs
+  - Show warnings in amber/yellow (#f0ad4e) for unusual but valid
+  values
+
+  Loading & Error States
+
+  - Show skeleton loader while checking auth on page load
+  - Show error message if FUB API is unreachable: "Unable to connect
+  to CRM. Calculations still work — save will be available when
+  connection is restored."
+  - Retry failed API calls once after 3 seconds, then show error
+
+  Privacy Policy Page
+
+  - Create a simple /privacy page
+  - Include standard PIPEDA/PIPA-compliant language about data
+  collection:
+    - What data is collected (name, email, phone, calculation data)
+    - How it's used (to provide real estate services, send
+  newsletters)
+    - Who it's shared with (your assigned Chamberlain Real Estate
+  Group agent)
+    - How to opt out (email jared@chamberlaingroup.ca)
+  - Link the "View our Privacy Policy" text on the landing page to
+  this page
+  - This is a basic placeholder — the team should have a lawyer review
+   it
+
+  ---

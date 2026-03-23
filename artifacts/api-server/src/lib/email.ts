@@ -11,7 +11,7 @@ const FROM_NAME = "Chamberlain Real Estate Group";
 const ACCENT = "#05c3f9";
 const DARK = "#222222";
 
-const LOGO_URL = "https://calculator.chamberlaingroup.ca/creg-logo.png";
+const LOGO_URL = "https://calculator.chamberlaingroup.ca/cg-real-lockup.png";
 
 export async function sendVerificationEmail(to: string, code: string): Promise<void> {
   if (!process.env.SENDGRID_API_KEY) {
@@ -32,15 +32,11 @@ export async function sendVerificationEmail(to: string, code: string): Promise<v
       <td align="center">
         <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.10);">
 
-          <!-- Header: dark with logo -->
+          <!-- Header: black with logo -->
           <tr>
-            <td style="background:${DARK};padding:0;">
-              <!-- Top accent bar -->
-              <div style="height:4px;background:${ACCENT};"></div>
-              <div style="padding:24px 36px 22px;display:flex;align-items:center;">
-                <img src="${LOGO_URL}" alt="Chamberlain Real Estate Group" width="180" height="auto"
-                  style="display:block;max-height:40px;width:auto;border:0;" />
-              </div>
+            <td style="background:#000000;padding:20px 32px;">
+              <img src="${LOGO_URL}" alt="Chamberlain Real Estate Group" width="220" height="auto"
+                style="display:block;max-height:52px;width:auto;border:0;" />
             </td>
           </tr>
 
@@ -181,9 +177,9 @@ export async function sendScenarioEmail(params: ScenarioEmailParams): Promise<vo
 
           <!-- Header -->
           <tr>
-            <td style="background:${DARK};padding:28px 40px;">
-              <span style="font-family:'Playfair Display',Georgia,serif;font-size:24px;color:#ffffff;font-weight:700;letter-spacing:1px;">CREG</span>
-              <span style="font-size:13px;color:#8e8e8e;margin-left:12px;">Chamberlain Real Estate Group</span>
+            <td style="background:#000000;padding:20px 32px;">
+              <img src="${LOGO_URL}" alt="Chamberlain Real Estate Group" width="220" height="auto"
+                style="display:block;max-height:52px;width:auto;border:0;" />
             </td>
           </tr>
 
@@ -431,9 +427,9 @@ export async function sendShareEmail(params: ShareEmailParams): Promise<void> {
 
           <!-- Header -->
           <tr>
-            <td style="background:${DARK};padding:28px 36px;">
-              <span style="font-family:'Playfair Display',Georgia,serif;font-size:22px;color:#ffffff;font-weight:700;letter-spacing:1px;">CREG</span>
-              <span style="font-size:13px;color:#8e8e8e;margin-left:12px;">Chamberlain Real Estate Group</span>
+            <td style="background:#000000;padding:20px 32px;">
+              <img src="${LOGO_URL}" alt="Chamberlain Real Estate Group" width="220" height="auto"
+                style="display:block;max-height:52px;width:auto;border:0;" />
             </td>
           </tr>
 

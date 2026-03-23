@@ -146,11 +146,13 @@ export function useCalculatorState() {
     cmhcAmount: mortgageCalcs.cmhcAmount,
     grossHousehold,
     netMonthly,
+    effectiveTaxRate,
     housingPercent: netMonthly > 0 ? (mortgageCalcs.totalMonthlyCost / netMonthly) * 100 : 0,
     gds: mortgageCalcs.gds,
     tds: mortgageCalcs.tds,
     stressRate: mortgageCalcs.stressRate * 100,
     income1,
+    hasIncome2,
     income2: hasIncome2 ? income2 : 0,
     rentalIncome,
     budget: {
@@ -163,6 +165,9 @@ export function useCalculatorState() {
       totalLivingCosts: budget.totalLivingCosts,
       remainingIncome: budget.remainingIncome,
     },
+    needsItems: needsData.filter(i => i.amount > 0).map(i => ({ label: i.label, amount: i.amount })),
+    wantsItems: wantsData.filter(i => i.amount > 0).map(i => ({ label: i.label, amount: i.amount })),
+    savingsItems: savingsData.filter(i => i.amount > 0).map(i => ({ label: i.label, amount: i.amount })),
     amortizationTable: mortgageCalcs.amortizationTable.map(r => ({
       year: r.year,
       balance: r.balance,

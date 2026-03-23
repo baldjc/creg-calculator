@@ -3,7 +3,7 @@ import { db } from "@workspace/db";
 import { calculationsTable } from "@workspace/db";
 import { eq, or } from "drizzle-orm";
 import { requireAuth } from "../../lib/auth";
-import { searchContact, pushNote, formatCalculationNote } from "../../lib/fub";
+import { searchContact, pushNote, formatCalculationNote, type FullCalcData } from "../../lib/fub";
 import { sendScenarioEmail } from "../../lib/email";
 import type { Request } from "express";
 import type { User } from "@workspace/db";
@@ -49,26 +49,7 @@ router.post("/calculations", requireAuth, async (req, res): Promise<void> => {
   try {
     const contact = await searchContact(targetEmail);
     if (contact) {
-      const d = calculationData as {
-        purchasePrice?: number;
-        downPayment?: number;
-        downPaymentPercent?: number;
-        monthlyPI?: number;
-        totalMonthlyCost?: number;
-        grossHousehold?: number;
-        netMonthly?: number;
-        housingPercent?: number;
-      };
-      const note = formatCalculationNote({
-        purchasePrice: d.purchasePrice ?? 0,
-        downPayment: d.downPayment ?? 0,
-        downPaymentPercent: d.downPaymentPercent ?? 0,
-        monthlyPI: d.monthlyPI ?? 0,
-        totalMonthlyCost: d.totalMonthlyCost ?? 0,
-        grossHousehold: d.grossHousehold ?? 0,
-        netMonthly: d.netMonthly ?? 0,
-        housingPercent: d.housingPercent ?? 0,
-      });
+      const note = formatCalculationNote(calculationData as FullCalcData);
       await pushNote(contact.id, note);
     }
   } catch (err) {
@@ -135,42 +116,12 @@ router.post("/calculations/email", requireAuth, requireAgentOrAdmin, async (req,
   const agentName = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email;
   const agentEmail = user.email;
 
-  const d = calc.calculationData as {
-    purchasePrice?: number;
-    downPayment?: number;
-    downPaymentPercent?: number;
-    interestRate?: number;
-    amortization?: number;
-    monthlyPI?: number;
-    totalMonthlyCost?: number;
-    cmhcAmount?: number;
-    grossHousehold?: number;
-    netMonthly?: number;
-    housingPercent?: number;
-    gds?: number;
-    tds?: number;
-  };
-
   try {
     await sendScenarioEmail({
       to: clientEmail,
       agentName,
       agentEmail,
-      data: {
-        purchasePrice: d.purchasePrice ?? 0,
-        downPayment: d.downPayment ?? 0,
-        downPaymentPercent: d.downPaymentPercent ?? 0,
-        interestRate: d.interestRate ?? 0,
-        amortization: d.amortization ?? 25,
-        monthlyPI: d.monthlyPI ?? 0,
-        totalMonthlyCost: d.totalMonthlyCost ?? 0,
-        cmhcAmount: d.cmhcAmount ?? 0,
-        grossHousehold: d.grossHousehold ?? 0,
-        netMonthly: d.netMonthly ?? 0,
-        housingPercent: d.housingPercent ?? 0,
-        gds: d.gds ?? 0,
-        tds: d.tds ?? 0,
-      },
+      data: calc.calculationData as FullCalcData,
     });
     res.json({ success: true });
   } catch (err) {

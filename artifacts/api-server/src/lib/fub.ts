@@ -185,23 +185,134 @@ export async function syncNewLead(user: {
   }
 }
 
-export function formatCalculationNote(data: {
+export interface FullCalcData {
   purchasePrice: number;
   downPayment: number;
   downPaymentPercent: number;
+  cmhcAmount: number;
+  interestRate: number;
+  amortization: number;
   monthlyPI: number;
   totalMonthlyCost: number;
-  grossHousehold: number;
-  netMonthly: number;
+  millRate?: number;
+  condoFees?: number;
+  insurance?: number;
+  firstTimeBuyer?: boolean;
+  stressRate?: number;
+  gds: number;
+  tds: number;
   housingPercent: number;
-}): string {
-  const date = new Date().toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" });
-  const fmt = (n: number) => n.toLocaleString("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
-  return [
-    `🏠 Affordability Calculator Scenario — ${date}`,
-    `Purchase: ${fmt(data.purchasePrice)} | Down: ${fmt(data.downPayment)} (${data.downPaymentPercent.toFixed(1)}%)`,
-    `Monthly Mortgage (P+I): ${fmt(data.monthlyPI)} | Total Monthly: ${fmt(data.totalMonthlyCost)}`,
-    `Income: ${fmt(data.grossHousehold)} gross | ${fmt(data.netMonthly)} net monthly`,
-    `Housing costs: ${data.housingPercent.toFixed(1)}% of net income`,
-  ].join("\n");
+  grossHousehold: number;
+  income1?: number;
+  hasIncome2?: boolean;
+  income2?: number;
+  rentalIncome?: number;
+  netMonthly: number;
+  effectiveTaxRate?: number;
+  needsItems?: { label: string; amount: number }[];
+  wantsItems?: { label: string; amount: number }[];
+  savingsItems?: { label: string; amount: number }[];
+  budget?: {
+    needsTotal: number; needsPct: number;
+    wantsTotal: number; wantsPct: number;
+    savingsTotal: number; savingsPct: number;
+    totalLivingCosts: number; remainingIncome: number;
+  };
+  amortizationTable?: { year: number; balance: number; equity: number; interestPaid: number }[];
+}
+
+export function formatCalculationNote(data: FullCalcData): string {
+  const date = new Date().toLocaleDateString("en-CA", { month: "long", day: "numeric", year: "numeric" });
+  const C = (n: number) => n.toLocaleString("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
+  const P = (n: number) => n.toFixed(2) + "%";
+
+  const propertyTaxAnnual = data.purchasePrice > 0 && data.millRate ? data.purchasePrice * data.millRate / 1000 : 0;
+  const propertyTaxMonthly = propertyTaxAnnual / 12;
+
+  const lines: string[] = [];
+
+  lines.push(`🏠 Affordability Calculator Scenario — ${date}`);
+  lines.push("");
+
+  // MORTGAGE
+  lines.push("MORTGAGE");
+  lines.push(`Purchase: ${C(data.purchasePrice)} | Down: ${C(data.downPayment)} (${P(data.downPaymentPercent)})`);
+  lines.push(`CMHC Insurance: ${data.cmhcAmount > 0 ? C(data.cmhcAmount) : "None (≥ 20% down)"}`);
+  lines.push(`Interest Rate: ${P(data.interestRate)} | Amortization: ${data.amortization} years`);
+  lines.push(`Monthly P+I: ${C(data.monthlyPI)} | Total Monthly Cost: ${C(data.totalMonthlyCost)}`);
+  if (propertyTaxAnnual > 0) {
+    lines.push(`Property Tax: ${C(propertyTaxAnnual)}/yr (${C(propertyTaxMonthly)}/mo)${data.condoFees ? ` | Condo Fees: ${C(data.condoFees)}/mo` : ""}`);
+  }
+  if (data.insurance && data.insurance > 0) {
+    lines.push(`Homeowner's Insurance: ${C(data.insurance)}/yr`);
+  }
+  lines.push(`First-time Buyer / New Construction: ${data.firstTimeBuyer ? "Yes" : "No"}`);
+  lines.push("");
+
+  // QUALIFICATION
+  const stressRate = data.stressRate ?? 0;
+  lines.push(`QUALIFICATION (Stress Test Rate: ${P(stressRate)})`);
+  lines.push(`GDS: ${P(data.gds)} of 39% max | TDS: ${P(data.tds)} of 44% max`);
+  lines.push(`Housing costs: ${P(data.housingPercent)} of net income`);
+  lines.push("");
+
+  // INCOME
+  lines.push("INCOME");
+  lines.push(`Gross Annual: ${C(data.grossHousehold)} | Net Monthly: ${C(data.netMonthly)}`);
+  if (data.hasIncome2 && data.income2 && data.income2 > 0) {
+    lines.push(`Income 2: ${C(data.income2)} gross`);
+  }
+  if (data.rentalIncome && data.rentalIncome > 0) {
+    lines.push(`Rental Income: ${C(data.rentalIncome)}/yr (50% used for qualification)`);
+  }
+  if (data.effectiveTaxRate && data.effectiveTaxRate > 0) {
+    lines.push(`Effective Tax Rate: ${P(data.effectiveTaxRate)}`);
+  }
+  lines.push("");
+
+  // MONTHLY EXPENSES
+  if (data.budget) {
+    const b = data.budget;
+    lines.push("MONTHLY EXPENSES");
+
+    lines.push("— Needs —");
+    if (data.needsItems && data.needsItems.length > 0) {
+      const chunks: string[] = [];
+      for (const item of data.needsItems) chunks.push(`${item.label}: ${C(item.amount)}`);
+      lines.push(chunks.join(" | "));
+    }
+    lines.push(`Total Needs: ${C(b.needsTotal)} (${P(b.needsPct)} of net)`);
+    lines.push("");
+
+    lines.push("— Wants —");
+    if (data.wantsItems && data.wantsItems.length > 0) {
+      const chunks: string[] = [];
+      for (const item of data.wantsItems) chunks.push(`${item.label}: ${C(item.amount)}`);
+      lines.push(chunks.join(" | "));
+    }
+    lines.push(`Total Wants: ${C(b.wantsTotal)} (${P(b.wantsPct)} of net)`);
+    lines.push("");
+
+    lines.push("— Savings —");
+    if (data.savingsItems && data.savingsItems.length > 0) {
+      const chunks: string[] = [];
+      for (const item of data.savingsItems) chunks.push(`${item.label}: ${C(item.amount)}`);
+      lines.push(chunks.join(" | "));
+    }
+    lines.push(`Total Savings: ${C(b.savingsTotal)} (${P(b.savingsPct)} of net)`);
+    lines.push("");
+
+    lines.push(`TOTAL LIVING COSTS: ${C(b.totalLivingCosts)} | Remaining: ${C(b.remainingIncome)}/mo`);
+    lines.push("");
+  }
+
+  // 5-YEAR EQUITY PREVIEW
+  if (data.amortizationTable && data.amortizationTable.length > 0) {
+    lines.push("5-YEAR EQUITY PREVIEW");
+    for (const row of data.amortizationTable.slice(0, 5)) {
+      lines.push(`Year ${row.year}: Balance ${C(row.balance)} | Equity ${C(row.equity)} | Interest Paid ${C(row.interestPaid)}`);
+    }
+  }
+
+  return lines.join("\n");
 }

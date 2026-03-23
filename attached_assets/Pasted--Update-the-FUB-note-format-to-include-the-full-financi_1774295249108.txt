@@ -1,0 +1,69 @@
+ Update the FUB note format to include the full financial picture —
+  mortgage, income, expenses, and amortization — so agents can share
+  it directly with a mortgage broker.
+
+  Updated Note Format
+
+  When saving a calculation as a note to FUB, use this expanded
+  format. Only include lines where the user actually entered data
+  (skip $0 expense lines to keep it clean). Always include Mortgage,
+  Qualification, and Income sections.
+
+  🏠 Affordability Calculator Scenario — [Date]
+
+  MORTGAGE
+  Purchase: $[price] | Down: $[amount] ([%])
+  CMHC Insurance: $[amount]
+  Interest Rate: [%] | Amortization: [X] years
+  Monthly P+I: $[amount] | Total Monthly Cost: $[amount]
+  Property Tax: $[annual]/yr ($[monthly]/mo) | Condo Fees:
+  $[amount]/mo
+  Homeowner's Insurance: $[amount]/yr
+  First-time Buyer / New Construction: Yes/No
+
+  QUALIFICATION (Stress Test Rate: [%])
+  GDS: [%] of 39% max | TDS: [%] of 44% max
+  Housing costs: [%] of net income
+
+  INCOME
+  Gross Annual: $[amount] | Net Monthly: $[net]
+  [If dual income] Income 2: $[amount] gross
+  [If rental income] Rental Income: $[amount]/mo (50% used for
+  qualification)
+  Effective Tax Rate: [%]
+
+  MONTHLY EXPENSES
+  — Needs —
+  [Only lines with amounts > $0, e.g.:]
+  Utilities: $400 | Groceries: $1,200
+  Car Payment: $400 | Insurance (auto/life): $110
+  Cell Phone: $90 | Child Care: $600
+  Credit Card: $0
+  [Include any custom "Other" items if filled]
+  Total Needs: $[amount] ([%] of net)
+
+  — Wants —
+  [Only lines with amounts > $0]
+  Total Wants: $[amount] ([%] of net)
+
+  — Savings —
+  [Only lines with amounts > $0]
+  Total Savings: $[amount] ([%] of net)
+
+  TOTAL LIVING COSTS: $[amount] | Remaining: $[amount]/mo
+
+  5-YEAR EQUITY PREVIEW
+  Year 1: Balance $[X] | Equity $[X] | Interest Paid $[X]
+  Year 2: Balance $[X] | Equity $[X] | Interest Paid $[X]
+  Year 3: Balance $[X] | Equity $[X] | Interest Paid $[X]
+  Year 4: Balance $[X] | Equity $[X] | Interest Paid $[X]
+  Year 5: Balance $[X] | Equity $[X] | Interest Paid $[X]
+
+  Apply this format everywhere notes are pushed:
+
+  - When a lead saves a scenario (auto-push to their FUB contact)
+  - When an agent saves a note from the dashboard
+  - Update the branded email template to match this same structure
+
+  Format all dollar amounts as Canadian currency ($X,XXX.XX) and
+  percentages to 2 decimal places.

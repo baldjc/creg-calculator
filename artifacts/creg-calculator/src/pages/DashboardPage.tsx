@@ -388,7 +388,7 @@ export default function DashboardPage() {
                   <User className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="font-display text-2xl font-bold text-primary">Client Selector</h2>
+                  <h2 className="font-display text-2xl font-bold text-primary">CREG Follow Up Boss Client Selector</h2>
                   <p className="text-sm text-muted">Search below to find the name of the lead in Follow Up Boss</p>
                 </div>
               </div>

@@ -46,17 +46,42 @@ router.post("/calculations", requireAuth, async (req, res): Promise<void> => {
     })
     .returning();
 
-  try {
-    const contact = await searchContact(targetEmail);
-    if (contact) {
-      const note = formatCalculationNote(calculationData as FullCalcData);
-      await pushNote(contact.id, note);
-    }
-  } catch (err) {
-    req.log.warn({ err }, "FUB note push failed — saved locally");
-  }
+  // FUB note + lead self-email (background — don't block the response)
+  (async () => {
+    try {
+      const contact = await searchContact(targetEmail);
+      if (contact) {
+        const note = formatCalculationNote(calculationData as FullCalcData);
+        await pushNote(contact.id, note);
+      }
 
-  res.json({ success: true, calculationId: calculation.id });
+      // Send branded scenario email to the lead's own address when they save
+      if (user.userType === "lead") {
+        let agentName = "Chamberlain Real Estate Group";
+        let agentEmail = "jared@chamberlaingroup.ca";
+
+        if (contact?.assignedTo) {
+          const agentContact = await searchContact(contact.assignedTo);
+          if (agentContact) {
+            const name = [agentContact.firstName, agentContact.lastName].filter(Boolean).join(" ");
+            if (name) agentName = name;
+            agentEmail = contact.assignedTo;
+          }
+        }
+
+        await sendScenarioEmail({
+          to: user.email,
+          agentName,
+          agentEmail,
+          data: calculationData as FullCalcData,
+        });
+      }
+    } catch (err) {
+      req.log.warn({ err }, "Post-save FUB/email task failed");
+    }
+  })();
+
+  res.json({ success: true, calculationId: calculation.id, emailSent: user.userType === "lead" });
 });
 
 router.get("/calculations", requireAuth, async (req, res): Promise<void> => {

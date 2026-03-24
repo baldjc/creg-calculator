@@ -63,19 +63,26 @@ export default function CalculatorPage() {
       });
       if (res.ok) {
         setSavedOnce(true);
-        toast({
-          title: 'Scenario saved!',
-          description: 'Your calculation has been saved to your Chamberlain Group profile for 30 days.',
-        });
+        if (isAgent) {
+          toast({
+            title: 'Scenario saved!',
+            description: 'The calculation has been saved and pushed to Follow Up Boss.',
+          });
+        } else {
+          toast({
+            title: 'Saved! A copy has been sent to your email.',
+            description: 'Your scenario has been saved and emailed to you for reference.',
+          });
+        }
       } else {
-        toast({ title: 'Saved locally', description: 'CRM sync will retry automatically.', variant: 'destructive' });
+        toast({ title: 'Save failed', description: 'Please try again.', variant: 'destructive' });
       }
     } catch {
-      toast({ title: 'Saved locally', description: 'CRM sync will retry automatically.', variant: 'destructive' });
+      toast({ title: 'Save failed', description: 'Please check your connection and try again.', variant: 'destructive' });
     } finally {
       setIsSaving(false);
     }
-  }, [cs, toast]);
+  }, [cs, toast, isAgent]);
 
   const handleShare = useCallback(async () => {
     if (!recipientEmail.trim()) return;

@@ -176,11 +176,11 @@ export default function CalculatorPage() {
 
           {/* Welcome section — leads/clients only */}
           {!isAgent && (
-            <div className="mb-6">
+            <div className="mb-6" style={{ maxWidth: '700px', margin: '0 auto 1.5rem', textAlign: 'center' }}>
               <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '28px', fontWeight: 700, color: '#222', marginBottom: '10px', lineHeight: 1.25 }}>
                 Welcome to Your Affordability Calculator
               </h1>
-              <p style={{ fontFamily: "'Poppins', Arial, sans-serif", fontSize: '15px', color: '#707070', lineHeight: 1.65, maxWidth: '680px' }}>
+              <p style={{ fontFamily: "'Poppins', Arial, sans-serif", fontSize: '15px', color: '#707070', lineHeight: 1.65 }}>
                 Use the Affordability Calculator tab for the full experience — income, budget, and mortgage all together. Or switch to the Mortgage Calculator tab if you just need a quick mortgage estimate. Everything updates in real-time as you go. Save your scenario at any time and a copy will be sent to your email.
               </p>
             </div>

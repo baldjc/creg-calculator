@@ -181,7 +181,7 @@ export default function CalculatorPage() {
                 Welcome to Your Affordability Calculator
               </h1>
               <p style={{ fontFamily: "'Poppins', Arial, sans-serif", fontSize: '15px', color: '#707070', lineHeight: 1.65, maxWidth: '680px' }}>
-                Start by entering your income details below, then fill in your monthly budget, and finally set your mortgage preferences. Everything updates in real-time as you go. You can save your scenario at any time to share with your agent.
+                Use the Affordability Calculator tab for the full experience — income, budget, and mortgage all together. Or switch to the Mortgage Calculator tab if you just need a quick mortgage estimate. Everything updates in real-time as you go. Save your scenario at any time and a copy will be sent to your email.
               </p>
             </div>
           )}

@@ -10,31 +10,62 @@ interface VideoItem {
   publishedAt: string;
 }
 
-let cache: { videos: VideoItem[]; fetchedAt: number } | null = null;
+let videosCache: { videos: VideoItem[]; fetchedAt: number } | null = null;
+let resolvedChannelId: string | null = null;
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
-async function fetchLatestVideos(): Promise<VideoItem[]> {
-  const apiKey = process.env.YOUTUBE_API_KEY;
-  const channelId = process.env.YOUTUBE_CHANNEL_ID;
+async function resolveChannelId(apiKey: string, raw: string): Promise<string | null> {
+  if (!raw.startsWith("@")) return raw;
 
-  if (!apiKey || !channelId) {
-    logger.warn("YOUTUBE_API_KEY or YOUTUBE_CHANNEL_ID not set — skipping fetch");
-    return [];
-  }
-
-  const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${encodeURIComponent(channelId)}&order=date&maxResults=3&type=video&key=${encodeURIComponent(apiKey)}`;
+  const handle = raw.slice(1);
+  const url = `https://www.googleapis.com/youtube/v3/channels?part=id&forHandle=${encodeURIComponent(handle)}&key=${encodeURIComponent(apiKey)}`;
+  logger.info({ url: url.replace(apiKey, "***"), handle }, "Resolving YouTube handle to channel ID");
 
   const res = await fetch(url);
   if (!res.ok) {
     const text = await res.text();
-    logger.warn({ status: res.status, body: text }, "YouTube API request failed");
+    logger.warn({ status: res.status, body: text }, "YouTube handle resolution failed");
+    return null;
+  }
+  const data = await res.json() as { items?: { id: string }[] };
+  const channelId = data.items?.[0]?.id ?? null;
+  logger.info({ handle, channelId }, "Resolved YouTube channel ID");
+  return channelId;
+}
+
+async function fetchLatestVideos(): Promise<VideoItem[]> {
+  const apiKey = process.env.YOUTUBE_API_KEY;
+  const channelRaw = process.env.YOUTUBE_CHANNEL_ID;
+
+  if (!apiKey || !channelRaw) {
+    logger.warn("YOUTUBE_API_KEY or YOUTUBE_CHANNEL_ID not set — skipping fetch");
+    return [];
+  }
+
+  if (!resolvedChannelId) {
+    resolvedChannelId = await resolveChannelId(apiKey, channelRaw);
+  }
+
+  if (!resolvedChannelId) return [];
+
+  const url = `https://www.googleapis.com/youtube/v3/search?part=snippet&channelId=${encodeURIComponent(resolvedChannelId)}&order=date&maxResults=3&type=video&key=${encodeURIComponent(apiKey)}`;
+  logger.info({ url: url.replace(apiKey, "***") }, "Fetching YouTube latest videos");
+
+  const res = await fetch(url);
+  if (!res.ok) {
+    const text = await res.text();
+    logger.warn({ status: res.status, body: text }, "YouTube search API failed");
     return [];
   }
 
   const data = await res.json() as {
     items?: {
       id: { videoId: string };
-      snippet: { title: string; publishedAt: string; thumbnails: { medium?: { url: string }; default?: { url: string } } };
+      snippet: {
+        title: string;
+        publishedAt: string;
+        thumbnails: { medium?: { url: string }; default?: { url: string } };
+      };
     }[];
   };
 
@@ -49,13 +80,13 @@ async function fetchLatestVideos(): Promise<VideoItem[]> {
 router.get("/youtube/latest", async (_req, res): Promise<void> => {
   try {
     const now = Date.now();
-    if (cache && now - cache.fetchedAt < CACHE_TTL_MS) {
-      res.json({ videos: cache.videos });
+    if (videosCache && now - videosCache.fetchedAt < CACHE_TTL_MS) {
+      res.json({ videos: videosCache.videos });
       return;
     }
 
     const videos = await fetchLatestVideos();
-    cache = { videos, fetchedAt: now };
+    videosCache = { videos, fetchedAt: now };
     res.json({ videos });
   } catch (err) {
     logger.error({ err }, "YouTube latest videos error");

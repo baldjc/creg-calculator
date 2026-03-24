@@ -17,7 +17,7 @@ import {
   getSessionUser,
   requireAuth,
 } from "../../lib/auth";
-import { syncNewLead } from "../../lib/fub";
+import { searchContact, syncNewLead, updateContactTags } from "../../lib/fub";
 
 const router: IRouter = Router();
 
@@ -28,12 +28,22 @@ router.post("/auth/check-email", async (req, res): Promise<void> => {
     return;
   }
   const lower = email.toLowerCase().trim();
+
+  // Check local DB first
   const [existing] = await db
     .select({ id: usersTable.id })
     .from(usersTable)
     .where(eq(usersTable.email, lower))
     .limit(1);
-  res.json({ exists: !!existing, isTeamMember: isTeamEmail(lower) });
+
+  if (existing) {
+    res.json({ exists: true, isTeamMember: isTeamEmail(lower) });
+    return;
+  }
+
+  // Not in local DB — check FUB so Sign In tab works for pre-existing FUB contacts
+  const fubContact = await searchContact(lower);
+  res.json({ exists: !!fubContact, isTeamMember: isTeamEmail(lower) });
 });
 
 router.post("/auth/request-code", async (req, res): Promise<void> => {
@@ -52,14 +62,47 @@ router.post("/auth/request-code", async (req, res): Promise<void> => {
   const lower = email.toLowerCase().trim();
   const teamMember = isTeamEmail(lower);
 
-  const [existing] = await db
+  // 1. Check local DB
+  let [existing] = await db
     .select()
     .from(usersTable)
     .where(eq(usersTable.email, lower))
     .limit(1);
 
-  const isReturning = !!existing;
+  let isReturning = !!existing;
 
+  // 2. If not in local DB, check FUB
+  if (!existing && !teamMember) {
+    const fubContact = await searchContact(lower);
+    if (fubContact) {
+      logger.info({ email: lower, fubId: fubContact.id }, "FUB-only lead found — creating local user");
+
+      // Pull their info from FUB and create locally
+      const fubFirstName = fubContact.firstName ?? null;
+      const fubLastName  = fubContact.lastName  ?? null;
+      const fubPhone     = fubContact.phones?.[0]?.value ?? null;
+
+      const [created] = await db
+        .insert(usersTable)
+        .values({
+          email: lower,
+          firstName: fubFirstName,
+          lastName: fubLastName,
+          phone: fubPhone,
+          userType: "lead",
+        })
+        .returning();
+
+      existing = created;
+      isReturning = true;
+
+      // Tag them in FUB in the background
+      updateContactTags(fubContact.id, ["weekly newsletter", "affordability calculator access"])
+        .catch(err => logger.error({ err, email: lower }, "FUB tag update for returning lead failed"));
+    }
+  }
+
+  // 3. If still not found — genuinely new lead, require name + phone
   if (!teamMember && !isReturning) {
     if (!firstName || !lastName || !phone) {
       res.status(400).json({ error: "firstName, lastName, and phone are required for new leads" });

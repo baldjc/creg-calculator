@@ -1,6 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 
+function decodeHtml(html: string): string {
+  const map: Record<string, string> = {
+    '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"',
+    '&#39;': "'", '&#x27;': "'", '&apos;': "'", '&nbsp;': ' ',
+  };
+  return html
+    .replace(/&[#\w]+;/g, entity => map[entity] ?? entity)
+    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
+}
+
 interface Video {
   videoId: string;
   title: string;
@@ -59,7 +69,7 @@ export function YouTubeSection() {
             </div>
             <div className="p-4">
               <p className="text-sm font-medium text-primary leading-snug line-clamp-2" style={{ fontFamily: "'Poppins', Arial, sans-serif", display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                {v.title}
+                {decodeHtml(v.title)}
               </p>
             </div>
           </a>

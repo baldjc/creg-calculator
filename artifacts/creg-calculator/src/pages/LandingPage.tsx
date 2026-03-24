@@ -72,7 +72,7 @@ export default function LandingPage() {
     e.preventDefault();
     setError('');
     const isNewLead = mode === 'new-lead' || mode === 'unknown';
-    if (isNewLead && !consent) {
+    if (isNewLead && !isSignIn && !consent) {
       setError('Please accept the consent checkbox to continue.');
       return;
     }

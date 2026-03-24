@@ -71,6 +71,17 @@ router.post("/auth/request-code", async (req, res): Promise<void> => {
 
   let isReturning = !!existing;
 
+  // 1b. Returning local-DB lead — ensure FUB tags are present (background, fire-and-forget)
+  if (existing && existing.userType === "lead") {
+    searchContact(lower)
+      .then(fubContact => {
+        if (fubContact) {
+          return updateContactTags(fubContact.id, ["weekly newsletter", "affordability calculator access"]);
+        }
+      })
+      .catch(err => logger.error({ err, email: lower }, "FUB tag sync for returning local lead failed"));
+  }
+
   // 2. If not in local DB, check FUB
   if (!existing && !teamMember) {
     const fubContact = await searchContact(lower);

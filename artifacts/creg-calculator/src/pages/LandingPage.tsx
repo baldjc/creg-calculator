@@ -37,6 +37,7 @@ export default function LandingPage() {
   const [lastName, setLastName] = useState('');
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(false);
+  const [selfDeclare, setSelfDeclare] = useState(false);
   const [code, setCode] = useState('');
 
   const emailRef = useRef<HTMLInputElement>(null);
@@ -75,6 +76,10 @@ export default function LandingPage() {
     const isNewLead = mode === 'new-lead' || mode === 'unknown';
     if (isNewLead && !isSignIn && !consent) {
       setError('Please accept the consent checkbox to continue.');
+      return;
+    }
+    if (isNewLead && !isSignIn && mode !== 'team' && !selfDeclare) {
+      setError('This tool is exclusively for homebuyers and clients of Chamberlain Real Estate Group.');
       return;
     }
     setIsLoading(true);
@@ -145,6 +150,7 @@ export default function LandingPage() {
   const isSignIn = uiMode === 'signin';
   const showNamePhone = !isSignIn && (mode === 'new-lead' || mode === 'unknown');
   const showConsent = showNamePhone;
+  const showSelfDeclare = showConsent && mode !== 'team';
 
   const switchToSignIn = () => {
     setUiMode('signin');
@@ -154,6 +160,7 @@ export default function LandingPage() {
     setPhone('');
     setError('');
     setConsent(false);
+    setSelfDeclare(false);
     setTimeout(() => emailRef.current?.focus(), 50);
   };
 
@@ -516,6 +523,20 @@ export default function LandingPage() {
                           <label htmlFor="consent" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
                             By signing up, you consent to receiving our newsletter and your information being shared with your Chamberlain Real Estate Group agent to provide personalised real estate services. View our{' '}
                             <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-[#05c3f9] hover:underline">Privacy Policy</a>.
+                          </label>
+                        </div>
+                      )}
+
+                      {showSelfDeclare && (
+                        <div className="flex items-start gap-3 rounded-xl bg-[#f7f7f7] p-4">
+                          <Checkbox
+                            id="self-declare"
+                            checked={selfDeclare}
+                            onCheckedChange={v => setSelfDeclare(!!v)}
+                            className="mt-0.5 flex-shrink-0"
+                          />
+                          <label htmlFor="self-declare" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
+                            I confirm I am not a licensed real estate agent or currently working with another brokerage.
                           </label>
                         </div>
                       )}

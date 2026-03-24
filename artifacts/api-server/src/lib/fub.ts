@@ -199,28 +199,75 @@ export async function syncNewLead(user: {
   phone?: string | null;
 }): Promise<void> {
   try {
+    const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email;
     const existing = await searchContact(user.email);
+
     if (existing) {
+      // ── Existing FUB contact ──────────────────────────────────────────────
       await updateContactTags(existing.id, ["weekly newsletter", "affordability calculator access"]);
-      const agent = await getAssignedAgent(existing.id);
-      if (agent?.email) {
-        const agentContact = await searchContact(agent.email);
+
+      // Resolve assigned agent name for @mention
+      const assignedEmail = existing.assignedTo ?? null;
+      let agentContact: FubContact | null = null;
+      let agentName = "";
+      if (assignedEmail) {
+        agentContact = await searchContact(assignedEmail);
         if (agentContact) {
-          const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email;
-          await sendEmail(
-            agentContact.id,
-            `Affordability Calculator Access — ${fullName}`,
-            `${fullName} is now using the affordability calculator. Any mortgage calculations they save will be saved for reference as notes in Follow Up Boss.`
-          );
+          agentName = [agentContact.firstName, agentContact.lastName].filter(Boolean).join(" ");
         }
       }
+
+      // Alert email to agent
+      if (agentContact) {
+        await sendEmail(
+          agentContact.id,
+          `Affordability Calculator Access — ${fullName}`,
+          `${fullName} is now using the affordability calculator. Any mortgage calculations they save will be saved for reference as notes in Follow Up Boss.`
+        );
+      }
+
+      // Note: existing FUB lead — no self-declaration line
+      const mention = agentName ? ` @${agentName}` : "";
+      await pushNote(
+        existing.id,
+        `${fullName} has accessed the Affordability Calculator.${mention}`
+      );
+
     } else {
-      await createContact({
+      // ── Brand-new FUB contact ─────────────────────────────────────────────
+      const created = await createContact({
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
         phone: user.phone,
       });
+
+      if (!created) return;
+
+      // Resolve the default assigned agent (Jared) for @mention
+      let agentContact: FubContact | null = null;
+      let agentName = "";
+      const jaredContact = await searchContact(DEFAULT_ASSIGNED_AGENT);
+      if (jaredContact) {
+        agentContact = jaredContact;
+        agentName = [jaredContact.firstName, jaredContact.lastName].filter(Boolean).join(" ");
+      }
+
+      // Alert email to Jared
+      if (agentContact) {
+        await sendEmail(
+          agentContact.id,
+          `New Affordability Calculator Lead — ${fullName}`,
+          `${fullName} (${user.email}) has signed up and is now using the affordability calculator. Any mortgage calculations they save will be saved for reference as notes in Follow Up Boss.`
+        );
+      }
+
+      // Note: new lead — include self-declaration
+      const mention = agentName ? ` @${agentName}` : "";
+      await pushNote(
+        created.id,
+        `${fullName} has accessed the Affordability Calculator. They self-declared they are not a licensed real estate agent or currently working with another brokerage.${mention}`
+      );
     }
   } catch (err) {
     logger.error({ err, email: user.email }, "FUB syncNewLead error");

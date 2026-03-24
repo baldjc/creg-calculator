@@ -15,6 +15,7 @@ import cregGLogo from '@/assets/creg-g-logo.png';
 import cregGHero from '@/assets/creg-g-hero.png';
 import cregLockupWide from '@/assets/creg-lockup-wide.png';
 import realBrokerLogoGrey from '@/assets/real-broker-logo-grey.png';
+import calculatorMockup from '@/assets/calculator-mockup.png';
 
 type Step = 'form' | 'code';
 type FormMode = 'unknown' | 'new-lead' | 'returning' | 'team';
@@ -318,8 +319,58 @@ export default function LandingPage() {
                 ))}
               </ul>
 
-              <div className="mt-10 overflow-hidden rounded-2xl bg-[#222]">
-                <img src={cregLockupWide} alt="Chamberlain Real Estate Group | Real Broker" className="w-full block" />
+              {/* Calculator device mockup */}
+              <div className="mt-10 relative select-none">
+                {/* Ambient glow */}
+                <div style={{
+                  position: 'absolute',
+                  inset: '-24px',
+                  background: 'radial-gradient(ellipse at 50% 60%, rgba(5,195,249,0.22) 0%, rgba(5,195,249,0.07) 45%, transparent 70%)',
+                  borderRadius: '32px',
+                  pointerEvents: 'none',
+                  zIndex: 0,
+                }} />
+
+                {/* Device frame with 3-D tilt */}
+                <div style={{
+                  position: 'relative',
+                  zIndex: 1,
+                  transform: 'perspective(1100px) rotateY(-5deg) rotateX(2deg)',
+                  transformOrigin: 'center center',
+                  borderRadius: '14px',
+                  padding: '10px 10px 10px 10px',
+                  background: 'linear-gradient(145deg, #2a2a2a, #111)',
+                  boxShadow: '0 20px 60px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.08)',
+                  willChange: 'transform',
+                }}>
+                  {/* Thin inner bezel highlight */}
+                  <div style={{
+                    borderRadius: '6px',
+                    overflow: 'hidden',
+                    boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.06)',
+                  }}>
+                    <img
+                      src={calculatorMockup}
+                      alt="CREG Affordability Calculator"
+                      style={{
+                        width: '100%',
+                        display: 'block',
+                        borderRadius: '6px',
+                        maxHeight: '390px',
+                        objectFit: 'cover',
+                        objectPosition: 'top',
+                      }}
+                    />
+                  </div>
+
+                  {/* Bottom bar simulating laptop chin */}
+                  <div style={{
+                    marginTop: '8px',
+                    height: '6px',
+                    borderRadius: '0 0 4px 4px',
+                    background: 'linear-gradient(to bottom, #333, #222)',
+                  }} />
+                </div>
               </div>
             </div>
 

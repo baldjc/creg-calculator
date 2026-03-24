@@ -327,7 +327,7 @@ export default function LandingPage() {
               </ul>
 
               {/* Calculator device mockup */}
-              <div className="mt-10 relative select-none">
+              <div className="relative select-none mx-auto max-w-[300px] sm:max-w-[400px]" style={{ marginTop: '24px' }}>
                 {/* Ambient glow */}
                 <div style={{
                   position: 'absolute',

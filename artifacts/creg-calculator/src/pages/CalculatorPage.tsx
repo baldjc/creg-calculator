@@ -6,6 +6,7 @@ import { Layout } from '@/components/Layout';
 import { useCalculatorState } from '@/hooks/useCalculatorState';
 import { CalculatorSections } from '@/components/CalculatorSections';
 import { YouTubeSection } from '@/components/YouTubeSection';
+import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import {
   Dialog,
@@ -35,6 +36,8 @@ const TABS: { id: Mode; label: string; icon: React.ReactNode; description: strin
 ];
 
 export default function CalculatorPage() {
+  const { user } = useAuth();
+  const isAgent = user?.userType === 'agent' || user?.userType === 'admin';
   const { toast } = useToast();
   const [isSaving, setIsSaving] = useState(false);
   const [savedOnce, setSavedOnce] = useState(false);
@@ -164,8 +167,20 @@ export default function CalculatorPage() {
             </p>
           </div>
 
+          {/* Welcome section — leads/clients only */}
+          {!isAgent && (
+            <div className="mb-6">
+              <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: '28px', fontWeight: 700, color: '#222', marginBottom: '10px', lineHeight: 1.25 }}>
+                Welcome to Your Affordability Calculator
+              </h1>
+              <p style={{ fontFamily: "'Poppins', Arial, sans-serif", fontSize: '15px', color: '#707070', lineHeight: 1.65, maxWidth: '680px' }}>
+                Start by entering your income details below, then fill in your monthly budget, and finally set your mortgage preferences. Everything updates in real-time as you go. You can save your scenario at any time to share with your agent.
+              </p>
+            </div>
+          )}
+
           {/* Calculator Sections */}
-          <div className="space-y-12">
+          <div className="space-y-12" style={!isAgent ? { paddingTop: '24px' } : undefined}>
             <CalculatorSections cs={cs} actionSlot={actionSlot} mode={mode} />
           </div>
 

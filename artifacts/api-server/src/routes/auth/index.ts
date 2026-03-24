@@ -75,30 +75,36 @@ router.post("/auth/request-code", async (req, res): Promise<void> => {
   if (!existing && !teamMember) {
     const fubContact = await searchContact(lower);
     if (fubContact) {
-      logger.info({ email: lower, fubId: fubContact.id }, "FUB-only lead found — creating local user");
+      const isSignInPath = !firstName && !lastName && !phone;
 
-      // Pull their info from FUB and create locally
-      const fubFirstName = fubContact.firstName ?? null;
-      const fubLastName  = fubContact.lastName  ?? null;
-      const fubPhone     = fubContact.phones?.[0]?.value ?? null;
+      if (isSignInPath) {
+        // Sign In tab: no name/phone submitted — create locally from FUB data so they can log in
+        logger.info({ email: lower, fubId: fubContact.id }, "FUB-only lead (sign-in) — creating local user from FUB data");
 
-      const [created] = await db
-        .insert(usersTable)
-        .values({
-          email: lower,
-          firstName: fubFirstName,
-          lastName: fubLastName,
-          phone: fubPhone,
-          userType: "lead",
-        })
-        .returning();
+        const [created] = await db
+          .insert(usersTable)
+          .values({
+            email: lower,
+            firstName: fubContact.firstName ?? null,
+            lastName: fubContact.lastName  ?? null,
+            phone:     fubContact.phones?.[0]?.value ?? null,
+            userType: "lead",
+          })
+          .returning();
 
-      existing = created;
-      isReturning = true;
+        existing = created;
+        isReturning = true;
 
-      // Tag them in FUB in the background
-      updateContactTags(fubContact.id, ["weekly newsletter", "affordability calculator access"])
-        .catch(err => logger.error({ err, email: lower }, "FUB tag update for returning lead failed"));
+        // Tag them in FUB in the background
+        updateContactTags(fubContact.id, ["weekly newsletter", "affordability calculator access"])
+          .catch(err => logger.error({ err, email: lower }, "FUB tag update for sign-in lead failed"));
+      } else {
+        // New User form: name/phone were submitted — let verify-code create the local user
+        // with their submitted info and call syncNewLead to handle FUB tags + agent alert.
+        // We do NOT create locally here; we just allow the code to be sent.
+        logger.info({ email: lower, fubId: fubContact.id }, "FUB-only lead (new-user form) — deferring local creation to verify step");
+        isReturning = true; // skip the "name/phone required" guard below
+      }
     }
   }
 

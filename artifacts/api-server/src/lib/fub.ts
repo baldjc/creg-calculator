@@ -49,20 +49,24 @@ export async function searchContact(email: string): Promise<FubContact | null> {
   }
 }
 
+const DEFAULT_ASSIGNED_AGENT = "jaredc@chamberlaingroup.ca";
+
 export async function createContact(contact: {
   email: string;
   firstName?: string | null;
   lastName?: string | null;
   phone?: string | null;
+  assignedTo?: string;
 }): Promise<FubContact | null> {
   try {
-    const body = {
+    const body: Record<string, unknown> = {
       firstName: contact.firstName ?? "",
       lastName: contact.lastName ?? "",
       emails: [{ value: contact.email }],
       phones: contact.phone ? [{ value: contact.phone }] : [],
       source: "Affordability Calculator",
       tags: ["weekly newsletter", "affordability calculator access"],
+      assignedTo: contact.assignedTo ?? DEFAULT_ASSIGNED_AGENT,
     };
     const res = await fubFetch("/people", {
       method: "POST",

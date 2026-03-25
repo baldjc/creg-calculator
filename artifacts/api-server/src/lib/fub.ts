@@ -22,12 +22,14 @@ export async function getActiveAgents(): Promise<FubUser[]> {
       logger.warn({ status: res.status }, "FUB getActiveAgents failed");
       return agentCache?.agents ?? [];
     }
-    const data = await res.json() as { users?: FubUser[] };
+    const data = await res.json() as { users?: (FubUser & { active?: boolean })[] };
     const all = data.users ?? [];
+    logger.info({ totalUsers: all.length, sample: all.slice(0, 3).map(u => ({ id: u.id, name: u.name, email: u.email, isActive: u.isActive, active: u.active })) }, "FUB getActiveAgents raw sample");
     const active = all
-      .filter(u => u.isActive !== false)
+      .filter(u => u.isActive !== false && (u as any).active !== false)
       .sort((a, b) => a.name.localeCompare(b.name));
     agentCache = { agents: active, fetchedAt: Date.now() };
+    logger.info({ activeCount: active.length }, "FUB getActiveAgents cached");
     return active;
   } catch (err) {
     logger.error({ err }, "FUB getActiveAgents error");
@@ -115,16 +117,19 @@ export async function createContact(contact: {
       tags: ["weekly newsletter", "affordability calculator access"],
       assignedTo: contact.assignedTo ?? DEFAULT_ASSIGNED_AGENT,
     };
+    logger.info({ payload: body }, "FUB createContact: sending request");
     const res = await fubFetch("/people", {
       method: "POST",
       body: JSON.stringify(body),
     });
     if (!res.ok) {
       const text = await res.text();
-      logger.warn({ status: res.status, body: text }, "FUB createContact failed");
+      logger.warn({ status: res.status, responseBody: text, sentPayload: body }, "FUB createContact failed");
       return null;
     }
-    return await res.json() as FubContact;
+    const result = await res.json() as FubContact;
+    logger.info({ fubId: result.id }, "FUB createContact: success");
+    return result;
   } catch (err) {
     logger.error({ err }, "FUB createContact error");
     return null;
@@ -246,12 +251,15 @@ export async function syncNewLead(user: {
   phone?: string | null;
   selectedAgentFubUserId?: number | null;
 }): Promise<void> {
+  logger.info({ email: user.email, selectedAgentFubUserId: user.selectedAgentFubUserId }, "syncNewLead: started");
   try {
     const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email;
     const existing = await searchContact(user.email);
+    logger.info({ email: user.email, existingFubId: existing?.id ?? null }, "syncNewLead: FUB contact lookup result");
 
     if (existing) {
       // ── Existing FUB contact ──────────────────────────────────────────────
+      logger.info({ email: user.email, fubId: existing.id }, "syncNewLead: existing FUB contact — updating tags and noting access");
       await updateContactTags(existing.id, ["weekly newsletter", "affordability calculator access"]);
 
       // Resolve assigned agent name for @mention
@@ -280,9 +288,11 @@ export async function syncNewLead(user: {
         existing.id,
         `${fullName} has accessed the Affordability Calculator.${mention}`
       );
+      logger.info({ email: user.email }, "syncNewLead: existing contact — done");
 
     } else {
       // ── Brand-new FUB contact ─────────────────────────────────────────────
+      logger.info({ email: user.email }, "syncNewLead: no existing FUB contact — creating new contact");
 
       // Resolve selected agent email (if provided and not Jared's default)
       let assignedToEmail: string | undefined;
@@ -290,19 +300,25 @@ export async function syncNewLead(user: {
       let resolvedAgentName = "";
 
       if (user.selectedAgentFubUserId) {
+        logger.info({ selectedAgentFubUserId: user.selectedAgentFubUserId }, "syncNewLead: resolving selected agent by FUB user ID");
         const selectedFubUser = await getFubUserById(user.selectedAgentFubUserId);
+        logger.info({ selectedFubUser: selectedFubUser ? { id: selectedFubUser.id, name: selectedFubUser.name, email: selectedFubUser.email } : null }, "syncNewLead: getFubUserById result");
         if (selectedFubUser && selectedFubUser.email && selectedFubUser.email !== DEFAULT_ASSIGNED_AGENT) {
           assignedToEmail = selectedFubUser.email;
+          logger.info({ assignedToEmail }, "syncNewLead: using selected agent email for assignedTo");
           // Look up the FUB contact for the agent so we can send them an alert
           resolvedAgentFubContact = await searchContact(selectedFubUser.email);
           if (resolvedAgentFubContact) {
             resolvedAgentName = [resolvedAgentFubContact.firstName, resolvedAgentFubContact.lastName].filter(Boolean).join(" ");
           }
+        } else {
+          logger.warn({ selectedFubUser }, "syncNewLead: selected agent email missing or is default — falling back to Jared");
         }
       }
 
       // Fall back to Jared if no agent was resolved
       if (!resolvedAgentFubContact) {
+        logger.info({}, "syncNewLead: falling back to default agent (Jared)");
         const jaredContact = await searchContact(DEFAULT_ASSIGNED_AGENT);
         if (jaredContact) {
           resolvedAgentFubContact = jaredContact;
@@ -310,6 +326,7 @@ export async function syncNewLead(user: {
         }
       }
 
+      logger.info({ assignedToEmail: assignedToEmail ?? DEFAULT_ASSIGNED_AGENT, resolvedAgentName }, "syncNewLead: calling createContact");
       const created = await createContact({
         email: user.email,
         firstName: user.firstName,
@@ -317,8 +334,12 @@ export async function syncNewLead(user: {
         phone: user.phone,
         assignedTo: assignedToEmail,
       });
+      logger.info({ createdFubId: created?.id ?? null }, "syncNewLead: createContact result");
 
-      if (!created) return;
+      if (!created) {
+        logger.error({ email: user.email }, "syncNewLead: createContact returned null — FUB contact NOT created");
+        return;
+      }
 
       // Alert email to assigned agent
       if (resolvedAgentFubContact) {
@@ -335,6 +356,7 @@ export async function syncNewLead(user: {
         created.id,
         `${fullName} has accessed the Affordability Calculator. They self-declared they are not a licensed real estate agent or currently working with another brokerage.${mention}`
       );
+      logger.info({ email: user.email, fubId: created.id }, "syncNewLead: new contact — done");
     }
   } catch (err) {
     logger.error({ err, email: user.email }, "FUB syncNewLead error");

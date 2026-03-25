@@ -241,10 +241,15 @@ router.post("/auth/verify-code", async (req, res): Promise<void> => {
     isNewUser = true;
   }
 
+  logger.info({ email: lower, isNewUser, userType, selectedAgentFubUserId: selectedAgentFubUserId ?? null }, "verify-code: user state");
+
   if (isNewUser && userType === "lead") {
+    logger.info({ email: lower, selectedAgentFubUserId: selectedAgentFubUserId ?? null }, "verify-code: triggering syncNewLead");
     syncNewLead({ ...user, selectedAgentFubUserId: selectedAgentFubUserId ?? null }).catch((err) =>
       logger.error({ err, email: lower }, "FUB syncNewLead background error")
     );
+  } else {
+    logger.info({ email: lower, isNewUser, userType }, "verify-code: skipping syncNewLead (returning user or team member)");
   }
 
   const token = generateToken();

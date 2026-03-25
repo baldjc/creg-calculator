@@ -495,201 +495,275 @@ export default function LandingPage() {
                       </button>
                     </div>
 
-                    {/* Header */}
-                    <div className="mb-7">
-                      {isSignIn ? (
-                        <>
+                    {isSignIn ? (
+                      <>
+                        {/* ── Sign-in: Step 1 — Verify Email ── */}
+                        <div className="mb-7">
                           <h3 className="font-display text-2xl font-bold text-[#222]">Welcome back</h3>
-                          <p className="mt-1.5 text-sm text-[#8e8e8e]">Enter your email and we'll send you a login code.</p>
-                        </>
-                      ) : mode === 'team' ? (
-                        <>
-                          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#222]/10">
-                            <Users className="h-5 w-5 text-[#222]" />
-                          </div>
-                          <h3 className="font-display text-2xl font-bold text-[#222]">Team Login</h3>
-                          <p className="mt-1.5 text-sm text-[#8e8e8e]">CREG team member detected. We'll send a code to your inbox.</p>
-                        </>
-                      ) : mode === 'returning' ? (
-                        <>
-                          <h3 className="font-display text-2xl font-bold text-[#222]">Welcome back!</h3>
-                          <p className="mt-1.5 text-sm text-[#8e8e8e]">We'll send a verification code to your email address.</p>
-                        </>
-                      ) : (
-                        <>
-                          <h3 className="font-display text-2xl font-bold text-[#222]">Get Instant Access</h3>
-                          <p className="mt-1.5 text-sm text-[#8e8e8e]">Fill in your details and we'll send you a verification code.</p>
-                        </>
-                      )}
-                    </div>
-
-                    <form onSubmit={handleSignup} className="space-y-4">
-                      {showNamePhone && (
-                        <div className="grid grid-cols-2 gap-3">
-                          <div className="space-y-1.5">
-                            <Label htmlFor="firstName" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">First Name</Label>
-                            <Input
-                              id="firstName"
-                              required={showNamePhone}
-                              className="h-11 rounded-xl border-[#ccc]"
-                              placeholder="John"
-                              value={firstName}
-                              onChange={e => setFirstName(e.target.value)}
-                            />
-                          </div>
-                          <div className="space-y-1.5">
-                            <Label htmlFor="lastName" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">Last Name</Label>
-                            <Input
-                              id="lastName"
-                              required={showNamePhone}
-                              className="h-11 rounded-xl border-[#ccc]"
-                              placeholder="Doe"
-                              value={lastName}
-                              onChange={e => setLastName(e.target.value)}
-                            />
-                          </div>
+                          <p className="mt-1.5 text-sm text-[#8e8e8e]">
+                            {signinSubStep === 'email' ? 'Enter your email to verify your account.' : 'Your email is verified — ready to send your code.'}
+                          </p>
                         </div>
-                      )}
 
-                      <div className="space-y-1.5">
-                        <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">Email Address</Label>
-                        <div className="relative">
-                          <Input
-                            id="email"
-                            ref={emailRef}
-                            type="email"
-                            required
-                            className="h-11 rounded-xl border-[#ccc]"
-                            placeholder="john@example.com"
-                            value={email}
-                            onChange={e => { setEmail(e.target.value); setMode('unknown'); resetSigninDisclaimers(); }}
-                            onBlur={handleEmailBlur}
-                          />
-                          {isCheckingEmail && (
-                            <div className="absolute right-3 top-1/2 -translate-y-1/2">
-                              <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#05c3f9] border-t-transparent" />
+                        {signinSubStep === 'email' ? (
+                          <form onSubmit={handleVerifyEmail} className="space-y-4">
+                            <div className="space-y-1.5">
+                              <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">Email Address</Label>
+                              <Input
+                                id="email"
+                                ref={emailRef}
+                                type="email"
+                                required
+                                className="h-11 rounded-xl border-[#ccc]"
+                                placeholder="john@example.com"
+                                value={email}
+                                onChange={e => setEmail(e.target.value)}
+                              />
                             </div>
+                            {error && (
+                              <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{error}</div>
+                            )}
+                            <button
+                              type="submit"
+                              disabled={isLoading || !email.trim().includes('@')}
+                              className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#222] px-4 py-3.5 text-base font-semibold text-white shadow-md transition-all hover:bg-black hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:opacity-60"
+                            >
+                              {isLoading
+                                ? <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> Verifying email...</>
+                                : <>Verify Email <ArrowRight className="h-4 w-4" /></>
+                              }
+                            </button>
+                          </form>
+                        ) : (
+                          /* ── Sign-in: Step 2 — Disclaimers + Send Code ── */
+                          <div className="space-y-4">
+                            <div className="flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3">
+                              <ShieldCheck className="h-5 w-5 flex-shrink-0 text-[#3c8227]" />
+                              <div className="min-w-0 flex-1">
+                                <p className="text-sm font-semibold text-[#3c8227]">Email verified!</p>
+                                <p className="truncate text-xs text-[#3c8227]/80">{email}</p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => { setSigninSubStep('email'); setError(''); resetSigninDisclaimers(); }}
+                                className="flex-shrink-0 text-xs text-[#8e8e8e] underline transition-colors hover:text-[#222]"
+                              >
+                                Change
+                              </button>
+                            </div>
+
+                            {signinDisclaimerRequired === true && (
+                              <div className="space-y-3 rounded-xl border border-[#ddd] bg-[#f7f7f7] p-4">
+                                <p className="text-xs font-semibold text-[#555]">Before we send your code, please confirm:</p>
+                                <div className="flex items-start gap-3">
+                                  <Checkbox
+                                    id="signin-consent"
+                                    checked={signinConsent}
+                                    onCheckedChange={v => setSigninConsent(!!v)}
+                                    className="mt-0.5 flex-shrink-0"
+                                  />
+                                  <label htmlFor="signin-consent" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
+                                    I consent to receiving our newsletter and my information being shared with my Chamberlain Real Estate Group agent to provide personalised real estate services. View our{' '}
+                                    <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-[#05c3f9] hover:underline">Privacy Policy</a>.
+                                  </label>
+                                </div>
+                                <div className="flex items-start gap-3">
+                                  <Checkbox
+                                    id="signin-self-declare"
+                                    checked={signinSelfDeclare}
+                                    onCheckedChange={v => setSigninSelfDeclare(!!v)}
+                                    className="mt-0.5 flex-shrink-0"
+                                  />
+                                  <label htmlFor="signin-self-declare" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
+                                    I confirm I am not a licensed real estate agent or currently working with another brokerage.
+                                  </label>
+                                </div>
+                              </div>
+                            )}
+
+                            {error && (
+                              <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{error}</div>
+                            )}
+
+                            {(signinDisclaimerRequired === false || (signinDisclaimerRequired === true && signinConsent && signinSelfDeclare)) && (
+                              <button
+                                type="button"
+                                onClick={handleSendCode}
+                                disabled={isLoading}
+                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#05c3f9] px-4 py-3.5 text-base font-semibold text-white shadow-md shadow-[#05c3f9]/20 transition-all hover:bg-[#04aedd] hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:opacity-60"
+                              >
+                                {isLoading
+                                  ? <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> Sending code...</>
+                                  : <>Send Login Code <ArrowRight className="h-4 w-4" /></>
+                                }
+                              </button>
+                            )}
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {/* ── Sign-up header ── */}
+                        <div className="mb-7">
+                          {mode === 'team' ? (
+                            <>
+                              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#222]/10">
+                                <Users className="h-5 w-5 text-[#222]" />
+                              </div>
+                              <h3 className="font-display text-2xl font-bold text-[#222]">Team Login</h3>
+                              <p className="mt-1.5 text-sm text-[#8e8e8e]">CREG team member detected. We'll send a code to your inbox.</p>
+                            </>
+                          ) : mode === 'returning' ? (
+                            <>
+                              <h3 className="font-display text-2xl font-bold text-[#222]">Welcome back!</h3>
+                              <p className="mt-1.5 text-sm text-[#8e8e8e]">We'll send a verification code to your email address.</p>
+                            </>
+                          ) : (
+                            <>
+                              <h3 className="font-display text-2xl font-bold text-[#222]">Get Instant Access</h3>
+                              <p className="mt-1.5 text-sm text-[#8e8e8e]">Fill in your details and we'll send you a verification code.</p>
+                            </>
                           )}
                         </div>
-                        {mode === 'returning' && !isSignIn && (
-                          <p className="text-xs text-[#3c8227] font-medium">Welcome back! We'll send a code to this address.</p>
-                        )}
-                        {mode === 'team' && (
-                          <p className="text-xs text-[#05c3f9] font-medium">CREG team member detected.</p>
-                        )}
-                      </div>
 
-                      {showNamePhone && (
-                        <div className="space-y-1.5">
-                          <Label htmlFor="phone" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">Cell Phone</Label>
-                          <Input
-                            id="phone"
-                            type="tel"
-                            required={showNamePhone}
-                            className="h-11 rounded-xl border-[#ccc]"
-                            placeholder="(403) 555-0123"
-                            value={phone}
-                            onChange={e => setPhone(e.target.value)}
-                          />
-                        </div>
-                      )}
+                        {/* ── Sign-up form ── */}
+                        <form onSubmit={handleSignup} className="space-y-4">
+                          {showNamePhone && (
+                            <div className="grid grid-cols-2 gap-3">
+                              <div className="space-y-1.5">
+                                <Label htmlFor="firstName" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">First Name</Label>
+                                <Input
+                                  id="firstName"
+                                  required={showNamePhone}
+                                  className="h-11 rounded-xl border-[#ccc]"
+                                  placeholder="John"
+                                  value={firstName}
+                                  onChange={e => setFirstName(e.target.value)}
+                                />
+                              </div>
+                              <div className="space-y-1.5">
+                                <Label htmlFor="lastName" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">Last Name</Label>
+                                <Input
+                                  id="lastName"
+                                  required={showNamePhone}
+                                  className="h-11 rounded-xl border-[#ccc]"
+                                  placeholder="Doe"
+                                  value={lastName}
+                                  onChange={e => setLastName(e.target.value)}
+                                />
+                              </div>
+                            </div>
+                          )}
 
-                      {showNamePhone && agents.length > 0 && (
-                        <div className="space-y-1.5">
-                          <Label htmlFor="agent-select" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">Your Agent</Label>
-                          <div className="relative">
-                            <select
-                              id="agent-select"
-                              value={selectedAgentId}
-                              onChange={e => setSelectedAgentId(e.target.value)}
-                              className="h-11 w-full appearance-none rounded-xl border border-[#ccc] bg-white px-3 pr-10 text-sm font-normal text-[#222] focus:border-[#05c3f9] focus:outline-none focus:ring-2 focus:ring-[#05c3f9]/20"
-                            >
-                              <option value="">Select your agent (optional)</option>
-                              {agents.map(a => (
-                                <option key={a.id} value={String(a.id)}>{a.name}</option>
-                              ))}
-                            </select>
-                            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e8e8e]" />
+                          <div className="space-y-1.5">
+                            <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">Email Address</Label>
+                            <div className="relative">
+                              <Input
+                                id="email"
+                                ref={emailRef}
+                                type="email"
+                                required
+                                className="h-11 rounded-xl border-[#ccc]"
+                                placeholder="john@example.com"
+                                value={email}
+                                onChange={e => { setEmail(e.target.value); setMode('unknown'); }}
+                                onBlur={handleEmailBlur}
+                              />
+                              {isCheckingEmail && (
+                                <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-[#05c3f9] border-t-transparent" />
+                                </div>
+                              )}
+                            </div>
+                            {mode === 'returning' && (
+                              <p className="text-xs font-medium text-[#3c8227]">Welcome back! We'll send a code to this address.</p>
+                            )}
+                            {mode === 'team' && (
+                              <p className="text-xs font-medium text-[#05c3f9]">CREG team member detected.</p>
+                            )}
                           </div>
-                        </div>
-                      )}
 
-                      {showConsent && (
-                        <div className="flex items-start gap-3 rounded-xl bg-[#f7f7f7] p-4">
-                          <Checkbox
-                            id="consent"
-                            checked={consent}
-                            onCheckedChange={v => setConsent(!!v)}
-                            className="mt-0.5 flex-shrink-0"
-                          />
-                          <label htmlFor="consent" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
-                            By signing up, you consent to receiving our newsletter and your information being shared with your Chamberlain Real Estate Group agent to provide personalised real estate services. View our{' '}
-                            <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-[#05c3f9] hover:underline">Privacy Policy</a>.
-                          </label>
-                        </div>
-                      )}
+                          {showNamePhone && (
+                            <div className="space-y-1.5">
+                              <Label htmlFor="phone" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">Cell Phone</Label>
+                              <Input
+                                id="phone"
+                                type="tel"
+                                required={showNamePhone}
+                                className="h-11 rounded-xl border-[#ccc]"
+                                placeholder="(403) 555-0123"
+                                value={phone}
+                                onChange={e => setPhone(e.target.value)}
+                              />
+                            </div>
+                          )}
 
-                      {showSelfDeclare && (
-                        <div className="flex items-start gap-3 rounded-xl bg-[#f7f7f7] p-4">
-                          <Checkbox
-                            id="self-declare"
-                            checked={selfDeclare}
-                            onCheckedChange={v => setSelfDeclare(!!v)}
-                            className="mt-0.5 flex-shrink-0"
-                          />
-                          <label htmlFor="self-declare" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
-                            I confirm I am not a licensed real estate agent or currently working with another brokerage.
-                          </label>
-                        </div>
-                      )}
+                          {showNamePhone && agents.length > 0 && (
+                            <div className="space-y-1.5">
+                              <Label htmlFor="agent-select" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">Your Agent</Label>
+                              <div className="relative">
+                                <select
+                                  id="agent-select"
+                                  value={selectedAgentId}
+                                  onChange={e => setSelectedAgentId(e.target.value)}
+                                  className="h-11 w-full appearance-none rounded-xl border border-[#ccc] bg-white px-3 pr-10 text-sm font-normal text-[#222] focus:border-[#05c3f9] focus:outline-none focus:ring-2 focus:ring-[#05c3f9]/20"
+                                >
+                                  <option value="">Select your agent (optional)</option>
+                                  {agents.map(a => (
+                                    <option key={a.id} value={String(a.id)}>{a.name}</option>
+                                  ))}
+                                </select>
+                                <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e8e8e]" />
+                              </div>
+                            </div>
+                          )}
 
-                      {/* Sign-in disclaimer checkboxes — shown once, before the code is sent */}
-                      {isSignIn && signinDisclaimerRequired === true && (
-                        <div className="space-y-3 rounded-xl border border-[#ddd] bg-[#f7f7f7] p-4">
-                          <p className="text-xs font-semibold text-[#555] text-left">Before we log you in, please confirm:</p>
-                          <div className="flex items-start gap-3">
-                            <Checkbox
-                              id="signin-consent"
-                              checked={signinConsent}
-                              onCheckedChange={v => setSigninConsent(!!v)}
-                              className="mt-0.5 flex-shrink-0"
-                            />
-                            <label htmlFor="signin-consent" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e] text-left">
-                              I consent to receiving our newsletter and my information being shared with my Chamberlain Real Estate Group agent to provide personalised real estate services. View our{' '}
-                              <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-[#05c3f9] hover:underline">Privacy Policy</a>.
-                            </label>
-                          </div>
-                          <div className="flex items-start gap-3">
-                            <Checkbox
-                              id="signin-self-declare"
-                              checked={signinSelfDeclare}
-                              onCheckedChange={v => setSigninSelfDeclare(!!v)}
-                              className="mt-0.5 flex-shrink-0"
-                            />
-                            <label htmlFor="signin-self-declare" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e] text-left">
-                              I confirm I am not a licensed real estate agent or currently working with another brokerage.
-                            </label>
-                          </div>
-                        </div>
-                      )}
+                          {showConsent && (
+                            <div className="flex items-start gap-3 rounded-xl bg-[#f7f7f7] p-4">
+                              <Checkbox
+                                id="consent"
+                                checked={consent}
+                                onCheckedChange={v => setConsent(!!v)}
+                                className="mt-0.5 flex-shrink-0"
+                              />
+                              <label htmlFor="consent" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
+                                By signing up, you consent to receiving our newsletter and your information being shared with your Chamberlain Real Estate Group agent to provide personalised real estate services. View our{' '}
+                                <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-[#05c3f9] hover:underline">Privacy Policy</a>.
+                              </label>
+                            </div>
+                          )}
 
-                      {error && (
-                        <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{error}</div>
-                      )}
+                          {showSelfDeclare && (
+                            <div className="flex items-start gap-3 rounded-xl bg-[#f7f7f7] p-4">
+                              <Checkbox
+                                id="self-declare"
+                                checked={selfDeclare}
+                                onCheckedChange={v => setSelfDeclare(!!v)}
+                                className="mt-0.5 flex-shrink-0"
+                              />
+                              <label htmlFor="self-declare" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
+                                I confirm I am not a licensed real estate agent or currently working with another brokerage.
+                              </label>
+                            </div>
+                          )}
 
-                      <button
-                        type="submit"
-                        disabled={isLoading || isCheckingEmail}
-                        className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#222] px-4 py-3.5 text-base font-semibold text-white shadow-md transition-all hover:bg-black hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:opacity-60"
-                      >
-                        {isLoading
-                          ? <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> {signinDisclaimerRequired === null && isSignIn ? 'Checking...' : 'Sending code...'}</>
-                          : isSignIn && signinDisclaimerRequired === true
-                            ? <>Confirm & Send Login Code <ArrowRight className="h-4 w-4" /></>
-                            : <>{isSignIn ? 'Send Login Code' : 'Get Access'} <ArrowRight className="h-4 w-4" /></>
-                        }
-                      </button>
-                    </form>
+                          {error && (
+                            <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{error}</div>
+                          )}
+
+                          <button
+                            type="submit"
+                            disabled={isLoading || isCheckingEmail}
+                            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#222] px-4 py-3.5 text-base font-semibold text-white shadow-md transition-all hover:bg-black hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:opacity-60"
+                          >
+                            {isLoading
+                              ? <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> Sending code...</>
+                              : <>Get Access <ArrowRight className="h-4 w-4" /></>
+                            }
+                          </button>
+                        </form>
+                      </>
+                    )}
                   </>
                 ) : (
                   <div className="text-center">

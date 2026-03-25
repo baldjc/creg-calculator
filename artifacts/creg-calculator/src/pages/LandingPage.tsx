@@ -149,7 +149,7 @@ export default function LandingPage() {
       const isAgent = result.user?.userType === 'agent' || result.user?.userType === 'admin';
       if (isAgent) {
         setLocation('/dashboard');
-      } else if (!isSignIn && isNewLead) {
+      } else if (result.isNewUser) {
         // New sign-up: full page reload to /thank-you so the tracking script fires the lead event
         window.location.href = `${import.meta.env.BASE_URL}thank-you`;
       } else {

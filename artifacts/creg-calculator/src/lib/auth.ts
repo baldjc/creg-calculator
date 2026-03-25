@@ -67,7 +67,7 @@ export async function verifyCode(data: {
   lastName?: string;
   phone?: string;
   selectedAgentFubUserId?: number | null;
-}): Promise<{ success: boolean; token?: string; user?: AuthUser; error?: string }> {
+}): Promise<{ success: boolean; token?: string; isNewUser?: boolean; user?: AuthUser; error?: string }> {
   const res = await apiFetch("/auth/verify-code", {
     method: "POST",
     body: JSON.stringify(data),

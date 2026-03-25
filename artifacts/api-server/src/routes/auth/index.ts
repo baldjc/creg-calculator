@@ -261,6 +261,7 @@ router.post("/auth/verify-code", async (req, res): Promise<void> => {
   res.json({
     success: true,
     token,
+    isNewUser,
     user: {
       id: user.id,
       email: user.email,

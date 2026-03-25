@@ -147,7 +147,14 @@ export default function LandingPage() {
       setToken(result.token);
       if (result.user) setUser(result.user);
       const isAgent = result.user?.userType === 'agent' || result.user?.userType === 'admin';
-      setLocation(isAgent ? '/dashboard' : '/calculator');
+      if (isAgent) {
+        setLocation('/dashboard');
+      } else if (!isSignIn && isNewLead) {
+        // New sign-up: full page reload to /thank-you so the tracking script fires the lead event
+        window.location.href = `${import.meta.env.BASE_URL}thank-you`;
+      } else {
+        setLocation('/calculator');
+      }
     } catch {
       setError('Network error. Please check your connection and try again.');
     } finally {

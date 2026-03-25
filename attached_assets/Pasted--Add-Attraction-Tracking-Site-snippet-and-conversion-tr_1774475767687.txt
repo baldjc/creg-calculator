@@ -1,0 +1,64 @@
+  Add Attraction Tracking Site snippet
+   and conversion tracking to the     
+  mortgage calculator site.           
+                                      
+  1. Header Script (all pages):       
+  Add this script to the <head>:      
+  <script src="https://members.attract
+  ionbyvideo.com/t.js" data-id="a5248d
+  c5-2e72-49f4-b562-ce3acaf0d954"     
+  data-ty="/thank-you"></script>      
+                                      
+  This is our own tracking system — it
+   watches for a ?ref= parameter in   
+  the URL, sets an attribution cookie 
+  (_atref), and tracks                
+  clicks/pageviews. When the user
+  reaches a page matching the data-ty 
+  path, it fires a conversion (lead)  
+  event.
+
+  2. Create a /thank-you route on this
+   site:
+  - Simple page that shows a brief    
+  success message ("You're all set!   
+  Loading your calculator...")     
+  - Auto-redirects to the calculator  
+  after 2 seconds                   
+  - Must have the same tracking script
+   in the <head> so t.js can detect   
+  the pathname match and fire the lead
+   conversion event                   
+                                      
+  3. Redirect to /thank-you ONLY after
+   new user sign-up:                  
+  - After a new user successfully
+  verifies their code and completes   
+  sign-up → redirect to /thank-you 
+  (which then redirects to the        
+  calculator)                 
+  - Sign-ins (returning users) should 
+  NOT go through /thank-you — they go 
+  straight to the calculator as they  
+  do now. They're not new leads.    
+                                      
+  4. How the tracking works (so you 
+  understand the flow):               
+  - Users will arrive at this site via
+   tracked links like:                
+  https://[our-domain]/?ref=6iG0M7FO
+  - t.js picks up the ?ref= param,    
+  sets an attribution cookie, and logs
+   the click                          
+  - When a new user signs up and lands
+   on /thank-you, t.js detects the    
+  path matches data-ty and fires POST 
+  /api/tracking/lead to our tracking  
+  server                              
+  - This attributes the new lead back
+  to the original tracked link       
+                              
+  Don't modify t.js itself — it's
+  served from our tracking server.    
+  Just embed the snippet and create
+  the /thank-you route.

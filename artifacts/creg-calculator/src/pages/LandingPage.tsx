@@ -42,7 +42,8 @@ export default function LandingPage() {
   const [selectedAgentId, setSelectedAgentId] = useState('');
   const [agents, setAgents] = useState<{ id: number; name: string }[]>([]);
 
-  // Sign-in disclaimer state: null = not yet checked, true = required, false = already on file
+  // Sign-in two-step state
+  const [signinSubStep, setSigninSubStep] = useState<'email' | 'confirm'>('email');
   const [signinDisclaimerRequired, setSigninDisclaimerRequired] = useState<boolean | null>(null);
   const [signinConsent, setSigninConsent] = useState(false);
   const [signinSelfDeclare, setSigninSelfDeclare] = useState(false);
@@ -104,34 +105,6 @@ export default function LandingPage() {
 
     setIsLoading(true);
     try {
-      // Sign-in disclaimer gate — non-team returning users must accept before code is sent
-      if (isSignIn && mode !== 'team') {
-        if (signinDisclaimerRequired === null) {
-          // First click: check whether this user has disclaimers on file
-          const check = await checkDisclaimers(email.trim());
-          if (!check.hasDisclaimers) {
-            setSigninDisclaimerRequired(true);
-            return; // Stay on form — checkboxes now visible
-          }
-          setSigninDisclaimerRequired(false);
-          // fall through to send code
-        } else if (signinDisclaimerRequired === true) {
-          // Second click: checkboxes visible — validate then save
-          if (!signinConsent) {
-            setError('Please accept the consent checkbox to continue.');
-            return;
-          }
-          if (!signinSelfDeclare) {
-            setError('This tool is exclusively for homebuyers and clients of Chamberlain Real Estate Group.');
-            return;
-          }
-          await acceptDisclaimers(email.trim());
-          setSigninDisclaimerRequired(false);
-          // fall through to send code
-        }
-        // signinDisclaimerRequired === false → already confirmed, proceed
-      }
-
       const parsedAgentId = selectedAgentId ? parseInt(selectedAgentId, 10) : null;
       const result = await requestCode({
         email: email.trim(),
@@ -207,9 +180,55 @@ export default function LandingPage() {
   const showSelfDeclare = showConsent && mode !== 'team';
 
   const resetSigninDisclaimers = () => {
+    setSigninSubStep('email');
     setSigninDisclaimerRequired(null);
     setSigninConsent(false);
     setSigninSelfDeclare(false);
+  };
+
+  const handleVerifyEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setIsLoading(true);
+    try {
+      const lower = email.trim().toLowerCase();
+      const check = await checkEmail(lower);
+      if (!check.exists) {
+        setError("We couldn't find an account with this email. Please sign up as a new user.");
+        return;
+      }
+      if (check.isTeamMember) {
+        setSigninDisclaimerRequired(false);
+      } else {
+        const disc = await checkDisclaimers(lower);
+        setSigninDisclaimerRequired(disc.hasDisclaimers ? false : true);
+      }
+      setSigninSubStep('confirm');
+    } catch {
+      setError('Network error. Please check your connection and try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSendCode = async () => {
+    setError('');
+    setIsLoading(true);
+    try {
+      if (signinDisclaimerRequired === true) {
+        await acceptDisclaimers(email.trim().toLowerCase());
+      }
+      const result = await requestCode({ email: email.trim() });
+      if (!result.success) {
+        setError(result.error ?? 'Something went wrong. Please try again.');
+        return;
+      }
+      setStep('code');
+    } catch {
+      setError('Network error. Please check your connection and try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const switchToSignIn = () => {
@@ -254,7 +273,7 @@ export default function LandingPage() {
       </header>
 
       {/* ── Hero ── */}
-      <section className="relative overflow-hidden bg-[#222] pb-10 pt-8 sm:pb-32 sm:pt-28">
+      <section className="relative overflow-hidden bg-[#222] pb-10 pt-4 sm:pb-32 sm:pt-14">
         {/* Subtle decorative gradients */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#05c3f9]/10 blur-[100px]" />

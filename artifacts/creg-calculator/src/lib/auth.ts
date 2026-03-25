@@ -49,6 +49,7 @@ export async function requestCode(data: {
   firstName?: string;
   lastName?: string;
   phone?: string;
+  selectedAgentFubUserId?: number | null;
 }): Promise<{ success: boolean; isTeamMember: boolean; isReturning: boolean; error?: string }> {
   const res = await apiFetch("/auth/request-code", {
     method: "POST",
@@ -65,6 +66,7 @@ export async function verifyCode(data: {
   firstName?: string;
   lastName?: string;
   phone?: string;
+  selectedAgentFubUserId?: number | null;
 }): Promise<{ success: boolean; token?: string; user?: AuthUser; error?: string }> {
   const res = await apiFetch("/auth/verify-code", {
     method: "POST",

@@ -207,11 +207,12 @@ router.post("/auth/verify-code", async (req, res): Promise<void> => {
     .set({ used: true })
     .where(eq(verificationCodesTable.id, record.id));
 
-  const { email: _e, firstName, lastName, phone } = req.body as {
+  const { email: _e, firstName, lastName, phone, selectedAgentFubUserId } = req.body as {
     email: string;
     firstName?: string;
     lastName?: string;
     phone?: string;
+    selectedAgentFubUserId?: number | null;
   };
 
   const userType = determineUserType(lower);
@@ -241,7 +242,7 @@ router.post("/auth/verify-code", async (req, res): Promise<void> => {
   }
 
   if (isNewUser && userType === "lead") {
-    syncNewLead(user).catch((err) =>
+    syncNewLead({ ...user, selectedAgentFubUserId: selectedAgentFubUserId ?? null }).catch((err) =>
       logger.error({ err, email: lower }, "FUB syncNewLead background error")
     );
   }

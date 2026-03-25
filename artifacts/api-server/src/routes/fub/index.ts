@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { requireAuth } from "../../lib/auth";
-import { searchContacts } from "../../lib/fub";
+import { searchContacts, getActiveAgents } from "../../lib/fub";
 import type { Request } from "express";
 import type { User } from "@workspace/db";
 
@@ -18,6 +18,15 @@ function requireAgentOrAdmin(req: Request, res: any, next: any): void {
   }
   next();
 }
+
+router.get("/fub/agents", async (_req, res): Promise<void> => {
+  try {
+    const agents = await getActiveAgents();
+    res.json({ agents: agents.map(a => ({ id: a.id, name: a.name })) });
+  } catch {
+    res.json({ agents: [] });
+  }
+});
 
 router.get("/fub/search", requireAuth, requireAgentOrAdmin, async (req, res): Promise<void> => {
   const q = String(req.query.q ?? "").trim();

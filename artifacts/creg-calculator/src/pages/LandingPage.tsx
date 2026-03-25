@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import {
   ArrowRight, ShieldCheck, Mail, Users,
@@ -39,6 +39,18 @@ export default function LandingPage() {
   const [consent, setConsent] = useState(false);
   const [selfDeclare, setSelfDeclare] = useState(false);
   const [code, setCode] = useState('');
+  const [selectedAgentId, setSelectedAgentId] = useState('');
+  const [agents, setAgents] = useState<{ id: number; name: string }[]>([]);
+
+  useEffect(() => {
+    const API_BASE = import.meta.env.VITE_API_URL ?? '/api';
+    fetch(`${API_BASE}/fub/agents`)
+      .then(r => r.json())
+      .then((d: { agents?: { id: number; name: string }[] }) => {
+        if (d.agents) setAgents(d.agents);
+      })
+      .catch(() => {});
+  }, []);
 
   const emailRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -84,11 +96,13 @@ export default function LandingPage() {
     }
     setIsLoading(true);
     try {
+      const parsedAgentId = selectedAgentId ? parseInt(selectedAgentId, 10) : null;
       const result = await requestCode({
         email: email.trim(),
         firstName: isNewLead ? firstName : undefined,
         lastName: isNewLead ? lastName : undefined,
         phone: isNewLead ? phone : undefined,
+        selectedAgentFubUserId: isNewLead ? parsedAgentId : null,
       });
       if (!result.success) {
         setError(result.error ?? 'Something went wrong. Please try again.');
@@ -108,12 +122,14 @@ export default function LandingPage() {
     setIsLoading(true);
     try {
       const isNewLead = mode === 'new-lead' || mode === 'unknown';
+      const parsedAgentId = selectedAgentId ? parseInt(selectedAgentId, 10) : null;
       const result = await verifyCode({
         email: email.trim(),
         code: code.trim(),
         firstName: isNewLead ? firstName : undefined,
         lastName: isNewLead ? lastName : undefined,
         phone: isNewLead ? phone : undefined,
+        selectedAgentFubUserId: isNewLead ? parsedAgentId : null,
       });
       if (!result.success || !result.token) {
         setError(result.error ?? 'Verification failed. Please try again.');
@@ -135,11 +151,13 @@ export default function LandingPage() {
     setResendMsg('');
     try {
       const isNewLead = mode === 'new-lead' || mode === 'unknown';
+      const parsedAgentId = selectedAgentId ? parseInt(selectedAgentId, 10) : null;
       await requestCode({
         email: email.trim(),
         firstName: isNewLead ? firstName : undefined,
         lastName: isNewLead ? lastName : undefined,
         phone: isNewLead ? phone : undefined,
+        selectedAgentFubUserId: isNewLead ? parsedAgentId : null,
       });
       setResendMsg('A new code has been sent to your email.');
     } catch {
@@ -169,6 +187,7 @@ export default function LandingPage() {
     setMode('unknown');
     setEmail('');
     setError('');
+    setSelectedAgentId('');
   };
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -509,6 +528,26 @@ export default function LandingPage() {
                             value={phone}
                             onChange={e => setPhone(e.target.value)}
                           />
+                        </div>
+                      )}
+
+                      {showNamePhone && agents.length > 0 && (
+                        <div className="space-y-1.5">
+                          <Label htmlFor="agent-select" className="text-xs font-semibold uppercase tracking-wide text-[#8e8e8e]">Your Agent</Label>
+                          <div className="relative">
+                            <select
+                              id="agent-select"
+                              value={selectedAgentId}
+                              onChange={e => setSelectedAgentId(e.target.value)}
+                              className="h-11 w-full appearance-none rounded-xl border border-[#ccc] bg-white px-3 pr-10 text-sm font-normal text-[#222] focus:border-[#05c3f9] focus:outline-none focus:ring-2 focus:ring-[#05c3f9]/20"
+                            >
+                              <option value="">Select your agent (optional)</option>
+                              {agents.map(a => (
+                                <option key={a.id} value={String(a.id)}>{a.name}</option>
+                              ))}
+                            </select>
+                            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e8e8e]" />
+                          </div>
                         </div>
                       )}
 

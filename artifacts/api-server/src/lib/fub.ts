@@ -2,6 +2,53 @@ import { logger } from "./logger";
 
 const FUB_BASE = "https://api.followupboss.com/v1";
 
+export interface FubUser {
+  id: number;
+  name: string;
+  email: string;
+  isActive?: boolean;
+}
+
+let agentCache: { agents: FubUser[]; fetchedAt: number } | null = null;
+const AGENT_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
+export async function getActiveAgents(): Promise<FubUser[]> {
+  if (agentCache && Date.now() - agentCache.fetchedAt < AGENT_CACHE_TTL_MS) {
+    return agentCache.agents;
+  }
+  try {
+    const res = await fubFetch("/users?limit=200");
+    if (!res.ok) {
+      logger.warn({ status: res.status }, "FUB getActiveAgents failed");
+      return agentCache?.agents ?? [];
+    }
+    const data = await res.json() as { users?: FubUser[] };
+    const all = data.users ?? [];
+    const active = all
+      .filter(u => u.isActive !== false)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    agentCache = { agents: active, fetchedAt: Date.now() };
+    return active;
+  } catch (err) {
+    logger.error({ err }, "FUB getActiveAgents error");
+    return agentCache?.agents ?? [];
+  }
+}
+
+export async function getFubUserById(userId: number): Promise<FubUser | null> {
+  const agents = await getActiveAgents();
+  const cached = agents.find(a => a.id === userId);
+  if (cached) return cached;
+  try {
+    const res = await fubFetch(`/users/${userId}`);
+    if (!res.ok) return null;
+    return await res.json() as FubUser;
+  } catch (err) {
+    logger.error({ err, userId }, "FUB getFubUserById error");
+    return null;
+  }
+}
+
 function getAuth(): string {
   const key = process.env.FUB_API_KEY;
   if (!key) throw new Error("FUB_API_KEY is not set");
@@ -197,6 +244,7 @@ export async function syncNewLead(user: {
   firstName?: string | null;
   lastName?: string | null;
   phone?: string | null;
+  selectedAgentFubUserId?: number | null;
 }): Promise<void> {
   try {
     const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ") || user.email;
@@ -235,35 +283,54 @@ export async function syncNewLead(user: {
 
     } else {
       // ── Brand-new FUB contact ─────────────────────────────────────────────
+
+      // Resolve selected agent email (if provided and not Jared's default)
+      let assignedToEmail: string | undefined;
+      let resolvedAgentFubContact: FubContact | null = null;
+      let resolvedAgentName = "";
+
+      if (user.selectedAgentFubUserId) {
+        const selectedFubUser = await getFubUserById(user.selectedAgentFubUserId);
+        if (selectedFubUser && selectedFubUser.email && selectedFubUser.email !== DEFAULT_ASSIGNED_AGENT) {
+          assignedToEmail = selectedFubUser.email;
+          // Look up the FUB contact for the agent so we can send them an alert
+          resolvedAgentFubContact = await searchContact(selectedFubUser.email);
+          if (resolvedAgentFubContact) {
+            resolvedAgentName = [resolvedAgentFubContact.firstName, resolvedAgentFubContact.lastName].filter(Boolean).join(" ");
+          }
+        }
+      }
+
+      // Fall back to Jared if no agent was resolved
+      if (!resolvedAgentFubContact) {
+        const jaredContact = await searchContact(DEFAULT_ASSIGNED_AGENT);
+        if (jaredContact) {
+          resolvedAgentFubContact = jaredContact;
+          resolvedAgentName = [jaredContact.firstName, jaredContact.lastName].filter(Boolean).join(" ");
+        }
+      }
+
       const created = await createContact({
         email: user.email,
         firstName: user.firstName,
         lastName: user.lastName,
         phone: user.phone,
+        assignedTo: assignedToEmail,
       });
 
       if (!created) return;
 
-      // Resolve the default assigned agent (Jared) for @mention
-      let agentContact: FubContact | null = null;
-      let agentName = "";
-      const jaredContact = await searchContact(DEFAULT_ASSIGNED_AGENT);
-      if (jaredContact) {
-        agentContact = jaredContact;
-        agentName = [jaredContact.firstName, jaredContact.lastName].filter(Boolean).join(" ");
-      }
-
-      // Alert email to Jared
-      if (agentContact) {
+      // Alert email to assigned agent
+      if (resolvedAgentFubContact) {
         await sendEmail(
-          agentContact.id,
+          resolvedAgentFubContact.id,
           `New Affordability Calculator Lead — ${fullName}`,
           `${fullName} (${user.email}) has signed up and is now using the affordability calculator. Any mortgage calculations they save will be saved for reference as notes in Follow Up Boss.`
         );
       }
 
       // Note: new lead — include self-declaration
-      const mention = agentName ? ` @${agentName}` : "";
+      const mention = resolvedAgentName ? ` @${resolvedAgentName}` : "";
       await pushNote(
         created.id,
         `${fullName} has accessed the Affordability Calculator. They self-declared they are not a licensed real estate agent or currently working with another brokerage.${mention}`

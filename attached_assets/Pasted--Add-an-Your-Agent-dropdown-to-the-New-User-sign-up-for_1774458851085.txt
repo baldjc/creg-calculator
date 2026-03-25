@@ -1,0 +1,63 @@
+  Add an "Your Agent" dropdown to the 
+  New User sign-up form so leads get  
+  assigned to the correct CREG agent  
+  in Follow Up Boss.                  
+                                      
+  Requirements:                       
+
+  1. Add a new "YOUR AGENT" field to  
+  the sign-up form, placed between the
+   Cell Phone field and the consent   
+  checkbox. It should be a
+  dropdown/select input styled      
+  consistently with the existing form
+  fields.
+  2. Populate the dropdown dynamically
+   from Follow Up Boss:               
+    - On app startup (or cached with a
+   reasonable TTL), call the FUB API: 
+  GET https://api.followupboss.com/v1/
+  users (Basic auth — API key from    
+  FUB_API_KEY env var as username,
+  blank password)                   
+    - Filter to only active users
+  ("active": true)                    
+    - Build the dropdown options from
+  the response: display each agent's  
+  full name, store their FUB user ID
+  as the value                        
+    - First option should be "Select 
+  your agent (optional)" with no value
+   (placeholder)
+    - Sort alphabetically by name     
+  3. Assignment logic when 
+  creating/updating the lead in Follow
+   Up Boss:
+    - If the user selects an agent →  
+  assign the lead to that agent's FUB 
+  user ID (pass "assignedTo" in the 
+  API call)                           
+    - If the user selects Jared
+  Chamberlain (either of his accounts 
+  if he has two) OR leaves it on the
+  placeholder (no selection) → assign 
+  the lead to the default jaredc FUB
+  user (this is the existing default
+  behaviour — don't change it for
+  these cases)
+    - To identify Jared's accounts:
+  match on name containing "Jared     
+  Chamberlain" or on whatever user ID
+  is currently hardcoded as the       
+  default assignee
+  4. Styling: Match the existing form
+  field style — same font, border,    
+  padding, height, label treatment
+  (uppercase small label above the    
+  field). The dropdown should look
+  native to the current design, not 
+  like a default browser select.
+  5. Don't break any existing sign-up
+  flow, verification, or FUB          
+  integration. This is purely
+  additive. 

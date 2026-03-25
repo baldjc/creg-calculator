@@ -5,7 +5,7 @@ import {
   verificationCodesTable,
   sessionsTable,
 } from "@workspace/db";
-import { eq, and, gt, count, gte } from "drizzle-orm";
+import { eq, and, gt, count, gte, desc } from "drizzle-orm";
 import { logger } from "../../lib/logger";
 import { sendVerificationEmail } from "../../lib/email";
 import {
@@ -180,7 +180,7 @@ router.post("/auth/verify-code", async (req, res): Promise<void> => {
         gt(verificationCodesTable.expiresAt, now)
       )
     )
-    .orderBy(verificationCodesTable.createdAt)
+    .orderBy(desc(verificationCodesTable.createdAt))
     .limit(1);
 
   if (!record) {

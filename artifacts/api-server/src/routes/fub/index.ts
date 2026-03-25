@@ -19,10 +19,19 @@ function requireAgentOrAdmin(req: Request, res: any, next: any): void {
   next();
 }
 
+const EXCLUDED_AGENT_NAMES = [
+  "Hugh & Adam",
+  "Jared C",
+  "Deidre Harrison",
+  "Jessica Urstadt",
+  "Lindsay Labrecque",
+];
+
 router.get("/fub/agents", async (_req, res): Promise<void> => {
   try {
     const agents = await getActiveAgents();
-    res.json({ agents: agents.map(a => ({ id: a.id, name: a.name })) });
+    const filtered = agents.filter(a => !EXCLUDED_AGENT_NAMES.includes(a.name));
+    res.json({ agents: filtered.map(a => ({ id: a.id, name: a.name })) });
   } catch {
     res.json({ agents: [] });
   }

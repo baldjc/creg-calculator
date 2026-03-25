@@ -21,6 +21,26 @@ type Step = 'form' | 'code';
 type FormMode = 'unknown' | 'new-lead' | 'returning' | 'team';
 type UIMode = 'signup' | 'signin';
 
+function getCookie(name: string): string | null {
+  const match = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
+function fireAttractionReturningVisit(): void {
+  const refCode = getCookie('_atref');
+  const sessionId = sessionStorage.getItem('_atsid');
+  if (!refCode || !sessionId) return;
+  fetch('https://members.attractionbyvideo.com/api/tracking/returning-visit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      ref_code: refCode,
+      session_id: sessionId,
+      member_id: 'a5248dc5-2e72-49f4-b562-ce3acaf0d954',
+    }),
+  }).catch(() => {});
+}
+
 export default function LandingPage() {
   const { setUser } = useAuth();
   const [, setLocation] = useLocation();
@@ -153,6 +173,8 @@ export default function LandingPage() {
         // New sign-up: full page reload to /thank-you so the tracking script fires the lead event
         window.location.href = `${import.meta.env.BASE_URL}thank-you`;
       } else {
+        // Returning user: notify Attraction if they arrived via a tracked link
+        fireAttractionReturningVisit();
         setLocation('/calculator');
       }
     } catch {

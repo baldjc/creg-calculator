@@ -582,3 +582,56 @@ export async function sendShareEmail(params: ShareEmailParams): Promise<void> {
 
   logger.info({ to, sender: senderName }, "Share email sent");
 }
+
+export interface AgentAlertEmailParams {
+  agentEmail: string;
+  agentName: string;
+  leadName: string;
+  leadEmail: string;
+}
+
+export async function sendAgentAlertEmail(params: AgentAlertEmailParams): Promise<void> {
+  if (!process.env.SENDGRID_API_KEY) {
+    logger.warn({}, "sendAgentAlertEmail: SENDGRID_API_KEY not set, skipping");
+    return;
+  }
+  const { agentEmail, agentName, leadName, leadEmail } = params;
+  const greeting = agentName ? `Hi ${agentName.split(" ")[0]},` : "Hi,";
+  try {
+    await sgMail.send({
+      to: agentEmail,
+      from: { email: FROM_EMAIL, name: FROM_NAME },
+      replyTo: agentEmail,
+      subject: `New Affordability Calculator Lead — ${leadName}`,
+      text: `${greeting}\n\n${leadName} (${leadEmail}) has just signed up and is now using the CREG Affordability Calculator.\n\nAny mortgage calculations they save will appear as notes in Follow Up Boss.\n\n— Chamberlain Real Estate Group`,
+      html: `
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+<body style="margin:0;padding:0;background:#f0f0f0;font-family:Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f0f0f0;padding:40px 16px;">
+    <tr><td align="center">
+      <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.10);">
+        <tr><td style="background:${DARK};padding:22px 36px;">
+          <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;color:#ffffff;">Chamberlain Real Estate Group</p>
+          <p style="margin:4px 0 0;font-family:Arial,sans-serif;font-size:11px;color:${ACCENT};letter-spacing:2px;text-transform:uppercase;">New Lead Notification</p>
+        </td></tr>
+        <tr><td style="padding:32px 36px;">
+          <p style="margin:0 0 16px;font-size:15px;color:#222;">${greeting}</p>
+          <p style="margin:0 0 16px;font-size:15px;color:#222;">
+            <strong>${leadName}</strong> (<a href="mailto:${leadEmail}" style="color:${ACCENT};">${leadEmail}</a>) has just signed up and is now using the <strong>CREG Affordability Calculator</strong>.
+          </p>
+          <p style="margin:0 0 24px;font-size:14px;color:#555;">Any mortgage calculations they save will appear as notes in Follow Up Boss automatically.</p>
+          <p style="margin:0;font-size:13px;color:#8e8e8e;">— Chamberlain Real Estate Group</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`,
+    });
+    logger.info({ to: agentEmail, leadEmail }, "Agent alert email sent");
+  } catch (err) {
+    logger.error({ err, agentEmail, leadEmail }, "sendAgentAlertEmail: failed");
+  }
+}

@@ -123,6 +123,33 @@ export function calculateAmortizationTable(
   return table;
 }
 
+export interface HomeSaleEquityResult {
+  grossEquity: number;
+  tier1Amount: number;
+  tier2Amount: number;
+  commissionTotal: number;
+  totalSellingCosts: number;
+  netProceeds: number;
+}
+
+export function calculateHomeSaleEquity(
+  salePrice: number,
+  mortgageBalance: number,
+  commissionTier1Rate: number,
+  commissionTier2Rate: number,
+  legalFees: number,
+  mortgagePenalty: number,
+  otherCosts: number
+): HomeSaleEquityResult {
+  const grossEquity = salePrice - mortgageBalance;
+  const tier1Amount = Math.min(salePrice, 100_000) * (commissionTier1Rate / 100);
+  const tier2Amount = Math.max(salePrice - 100_000, 0) * (commissionTier2Rate / 100);
+  const commissionTotal = tier1Amount + tier2Amount;
+  const totalSellingCosts = commissionTotal + legalFees + mortgagePenalty + otherCosts;
+  const netProceeds = grossEquity - totalSellingCosts;
+  return { grossEquity, tier1Amount, tier2Amount, commissionTotal, totalSellingCosts, netProceeds };
+}
+
 export interface AffordabilityBenchmark {
   percentage: number;
   label: string;

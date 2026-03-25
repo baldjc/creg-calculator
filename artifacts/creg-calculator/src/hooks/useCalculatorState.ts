@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   calculateCMHC,
   calculateMinDownPayment,
@@ -10,6 +10,7 @@ import {
   calculateTDS,
   calculateAmortizationTable,
   calculateAffordabilityBenchmarks,
+  calculateHomeSaleEquity,
 } from '@/lib/mortgageCalc';
 import { calculateNetIncome, calculateDualIncome } from '@/lib/taxCalc';
 import { calculateBudget, type BudgetItem } from '@/lib/budgetCalc';
@@ -18,7 +19,18 @@ export type { BudgetItem };
 
 export function useCalculatorState() {
   const [purchasePrice, setPurchasePrice] = useState(600000);
-  const [downPayment, setDownPayment] = useState(60000);
+  const [downPayment, _setDownPayment] = useState(60000);
+
+  // ── Home Sale Equity state ────────────────────────────────────────────────
+  const [hasHomeSale, setHasHomeSale] = useState(false);
+  const [homeSaleLinked, setHomeSaleLinked] = useState(true);
+  const [homeSaleSalePrice, setHomeSaleSalePrice] = useState(0);
+  const [homeSaleMortgageBalance, setHomeSaleMortgageBalance] = useState(0);
+  const [homeSaleTier1, setHomeSaleTier1] = useState(7.0);
+  const [homeSaleTier2, setHomeSaleTier2] = useState(3.0);
+  const [homeSaleLegalFees, setHomeSaleLegalFees] = useState(2000);
+  const [homeSalePenalty, setHomeSalePenalty] = useState(0);
+  const [homeSaleOtherCosts, setHomeSaleOtherCosts] = useState(0);
   const [interestRate, setInterestRate] = useState(4.0);
   const [amortization, setAmortization] = useState(25);
   const [millRate, setMillRate] = useState(6.2);
@@ -79,6 +91,50 @@ export function useCalculatorState() {
     const finalNetMonthly = overrideNet ? manualNet : baseNetMonthly;
     return { netMonthly: finalNetMonthly, grossHousehold: baseGross, effectiveTaxRate: taxRate };
   }, [income1, hasIncome2, income2, overrideNet, manualNet]);
+
+  // ── Home sale equity calculation ──────────────────────────────────────────
+  const homeSaleEquity = useMemo(() =>
+    calculateHomeSaleEquity(
+      homeSaleSalePrice, homeSaleMortgageBalance,
+      homeSaleTier1, homeSaleTier2,
+      homeSaleLegalFees, homeSalePenalty, homeSaleOtherCosts
+    ),
+    [homeSaleSalePrice, homeSaleMortgageBalance, homeSaleTier1, homeSaleTier2, homeSaleLegalFees, homeSalePenalty, homeSaleOtherCosts]
+  );
+
+  // Auto-fill down payment from net proceeds when linked
+  useEffect(() => {
+    if (hasHomeSale && homeSaleLinked && homeSaleEquity.netProceeds > 0) {
+      _setDownPayment(Math.round(homeSaleEquity.netProceeds));
+    }
+  }, [hasHomeSale, homeSaleLinked, homeSaleEquity.netProceeds]);
+
+  // Wrapped down payment setter — breaks equity link when user types manually
+  const setDownPayment = (val: number) => {
+    if (hasHomeSale && homeSaleLinked) setHomeSaleLinked(false);
+    _setDownPayment(val);
+  };
+
+  // Toggle home sale on/off — turning OFF resets down payment and clears inputs
+  const toggleHomeSale = (on: boolean) => {
+    setHasHomeSale(on);
+    if (!on) {
+      _setDownPayment(60000);
+      setHomeSaleSalePrice(0);
+      setHomeSaleMortgageBalance(0);
+      setHomeSaleTier1(7.0);
+      setHomeSaleTier2(3.0);
+      setHomeSaleLegalFees(2000);
+      setHomeSalePenalty(0);
+      setHomeSaleOtherCosts(0);
+      setHomeSaleLinked(true);
+    } else {
+      setHomeSaleLinked(true);
+    }
+  };
+
+  // Re-links down payment to equity (user clicked "Reset to sale equity")
+  const resetToSaleEquity = () => setHomeSaleLinked(true);
 
   const mortgageCalcs = useMemo(() => {
     const minDown = calculateMinDownPayment(purchasePrice);
@@ -174,6 +230,21 @@ export function useCalculatorState() {
       equity: r.equity,
       interestPaid: r.interestPaid,
     })),
+    ...(hasHomeSale && {
+      homeSale: {
+        salePrice: homeSaleSalePrice,
+        mortgageBalance: homeSaleMortgageBalance,
+        tier1Rate: homeSaleTier1,
+        tier2Rate: homeSaleTier2,
+        legalFees: homeSaleLegalFees,
+        penalty: homeSalePenalty,
+        otherCosts: homeSaleOtherCosts,
+        grossEquity: homeSaleEquity.grossEquity,
+        commissionTotal: homeSaleEquity.commissionTotal,
+        totalSellingCosts: homeSaleEquity.totalSellingCosts,
+        netProceeds: homeSaleEquity.netProceeds,
+      },
+    }),
   });
 
   return {
@@ -181,13 +252,18 @@ export function useCalculatorState() {
       purchasePrice, downPayment, interestRate, amortization, millRate, condoFees,
       insurance, otherDebt, income1, hasIncome2, income2, rentalIncome,
       overrideNet, manualNet, needsData, wantsData, savingsData, heatAllowance,
+      hasHomeSale, homeSaleLinked, homeSaleSalePrice, homeSaleMortgageBalance,
+      homeSaleTier1, homeSaleTier2, homeSaleLegalFees, homeSalePenalty, homeSaleOtherCosts,
     },
     setters: {
       setPurchasePrice, setDownPayment, setInterestRate, setAmortization, setMillRate,
       setCondoFees, setInsurance, setOtherDebt, setIncome1, setHasIncome2, setIncome2,
       setRentalIncome, setOverrideNet, setManualNet, updateBudgetList,
+      toggleHomeSale, setHomeSaleSalePrice, setHomeSaleMortgageBalance,
+      setHomeSaleTier1, setHomeSaleTier2, setHomeSaleLegalFees,
+      setHomeSalePenalty, setHomeSaleOtherCosts, resetToSaleEquity,
     },
-    computed: { netMonthly, grossHousehold, effectiveTaxRate, mortgageCalcs, budget },
+    computed: { netMonthly, grossHousehold, effectiveTaxRate, mortgageCalcs, budget, homeSaleEquity },
     getCalculationData,
   };
 }

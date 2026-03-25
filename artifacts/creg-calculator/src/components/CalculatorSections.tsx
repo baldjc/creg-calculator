@@ -24,11 +24,16 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
   const { state, setters, computed } = cs;
   const { purchasePrice, downPayment, interestRate, amortization, millRate, condoFees,
     insurance, otherDebt, income1, hasIncome2, income2, rentalIncome,
-    overrideNet, manualNet, needsData, wantsData, savingsData, heatAllowance } = state;
+    overrideNet, manualNet, needsData, wantsData, savingsData, heatAllowance,
+    hasHomeSale, homeSaleLinked, homeSaleSalePrice, homeSaleMortgageBalance,
+    homeSaleTier1, homeSaleTier2, homeSaleLegalFees, homeSalePenalty, homeSaleOtherCosts } = state;
   const { setPurchasePrice, setDownPayment, setInterestRate, setAmortization, setMillRate,
     setCondoFees, setInsurance, setOtherDebt, setIncome1, setHasIncome2, setIncome2,
-    setRentalIncome, setOverrideNet, setManualNet, updateBudgetList } = setters;
-  const { netMonthly, grossHousehold, effectiveTaxRate, mortgageCalcs, budget } = computed;
+    setRentalIncome, setOverrideNet, setManualNet, updateBudgetList,
+    toggleHomeSale, setHomeSaleSalePrice, setHomeSaleMortgageBalance,
+    setHomeSaleTier1, setHomeSaleTier2, setHomeSaleLegalFees,
+    setHomeSalePenalty, setHomeSaleOtherCosts, resetToSaleEquity } = setters;
+  const { netMonthly, grossHousehold, effectiveTaxRate, mortgageCalcs, budget, homeSaleEquity } = computed;
 
   // ── Derived validation state ──────────────────────────────────────────────
   const isInsured = mortgageCalcs.downPaymentPercent < 20;
@@ -107,6 +112,71 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="min-w-0 rounded-2xl border border-border bg-white p-6 shadow-sm lg:col-span-5">
               <div className="space-y-6">
+
+                {/* ── Home Sale Equity Toggle ── */}
+                <div className="flex items-center space-x-3">
+                  <Switch id="hasHomeSale-m" checked={hasHomeSale} onCheckedChange={toggleHomeSale} />
+                  <Label htmlFor="hasHomeSale-m" className="cursor-pointer font-medium text-primary">I'm selling a home to buy my next one</Label>
+                </div>
+
+                {/* ── Home Sale Equity Card ── */}
+                {hasHomeSale && (
+                  <div className="rounded-xl border border-[#0b64c5]/40 border-l-4 border-l-[#0b64c5] bg-[#f7f7f7] p-4 space-y-4">
+                    <h4 className="font-display font-semibold text-base text-[#0b64c5]">Home Sale Equity</h4>
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-4">
+                        <CurrencyInput label="Estimated Sale Price" value={homeSaleSalePrice} onChange={setHomeSaleSalePrice} icon={<DollarSign className="h-4 w-4" />} />
+                        <CurrencyInput label="Remaining Mortgage Balance" value={homeSaleMortgageBalance} onChange={setHomeSaleMortgageBalance} icon={<DollarSign className="h-4 w-4" />} />
+                        <div>
+                          <p className="text-sm font-semibold text-primary mb-1.5">Realtor Commission</p>
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <PercentInput label="Tier 1 %" value={homeSaleTier1} onChange={setHomeSaleTier1} />
+                              <span className="text-xs text-muted-foreground">on first $100,000</span>
+                            </div>
+                            <div>
+                              <PercentInput label="Tier 2 %" value={homeSaleTier2} onChange={setHomeSaleTier2} />
+                              <span className="text-xs text-muted-foreground">on remainder</span>
+                            </div>
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1.5">
+                            Tier 1: {formatCurrency(homeSaleEquity.tier1Amount)} + Tier 2: {formatCurrency(homeSaleEquity.tier2Amount)} = Total: {formatCurrency(homeSaleEquity.commissionTotal)}
+                          </p>
+                          <p className="text-xs text-muted-foreground">Standard Alberta commission structure — both tiers are editable</p>
+                        </div>
+                        <CurrencyInput label="Legal Fees" value={homeSaleLegalFees} onChange={setHomeSaleLegalFees} icon={<DollarSign className="h-4 w-4" />} helperText="Lawyer/notary fees for the sale" />
+                        <CurrencyInput label="Mortgage Penalty" value={homeSalePenalty} onChange={setHomeSalePenalty} icon={<DollarSign className="h-4 w-4" />} helperText="Early payout penalty — check with your lender. Often 3 months' interest or IRD." />
+                        <CurrencyInput label="Other Selling Costs" value={homeSaleOtherCosts} onChange={setHomeSaleOtherCosts} icon={<DollarSign className="h-4 w-4" />} helperText="Staging, moving, minor repairs, etc." />
+                      </div>
+                      <div className="space-y-3">
+                        <div className="rounded-lg bg-white border border-border p-4 space-y-3 text-sm">
+                          <div className="flex justify-between items-center">
+                            <span className="text-muted-foreground">Gross Equity</span>
+                            <span className={cn("font-semibold", homeSaleEquity.grossEquity < 0 ? "text-[#dc3545]" : "text-primary")}>{formatCurrency(homeSaleEquity.grossEquity)}</span>
+                          </div>
+                          <div>
+                            <div className="flex justify-between items-center">
+                              <span className="text-muted-foreground">Total Selling Costs</span>
+                              <span className="font-semibold text-primary">− {formatCurrency(homeSaleEquity.totalSellingCosts)}</span>
+                            </div>
+                            <p className="text-xs text-muted-foreground mt-1 pl-1">
+                              Commission {formatCurrency(homeSaleEquity.commissionTotal)} + Legal {formatCurrency(homeSaleLegalFees)} + Penalty {formatCurrency(homeSalePenalty)} + Other {formatCurrency(homeSaleOtherCosts)}
+                            </p>
+                          </div>
+                          <div className="border-t border-border pt-3">
+                            <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Net Proceeds</p>
+                            <p className={cn("font-display text-2xl font-bold", homeSaleEquity.netProceeds > 0 ? "text-[#3c8227]" : homeSaleEquity.netProceeds < 0 ? "text-[#dc3545]" : "text-muted-foreground")}>
+                              {formatCurrency(homeSaleEquity.netProceeds)}
+                            </p>
+                            {homeSaleEquity.netProceeds < 0 && <p className="text-xs text-[#dc3545] mt-1">You may owe money on this sale</p>}
+                            {homeSaleEquity.netProceeds > 0 && homeSaleLinked && <p className="text-xs text-[#3c8227] mt-1 font-medium">↓ Auto-filling your down payment below</p>}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <CurrencyInput label="Purchase Price" value={purchasePrice} onChange={setPurchasePrice} icon={<DollarSign className="h-4 w-4" />} />
                   {ppError && <p className="mt-1.5 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{ppError}</p>}
@@ -114,6 +184,16 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                 </div>
                 <div className="space-y-2">
                   <CurrencyInput label="Down Payment" value={downPayment} onChange={setDownPayment} icon={<DollarSign className="h-4 w-4" />} />
+                  {hasHomeSale && homeSaleLinked && homeSaleEquity.netProceeds > 0 && (
+                    <p className="text-xs text-[#3c8227] font-medium flex items-center gap-1">
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Auto-filled from home sale equity — you can adjust this
+                    </p>
+                  )}
+                  {hasHomeSale && !homeSaleLinked && (
+                    <button type="button" onClick={resetToSaleEquity} className="text-xs text-[#0b64c5] underline hover:no-underline font-medium">
+                      Reset to sale equity
+                    </button>
+                  )}
                   <div className="flex flex-wrap gap-1.5">
                     {[5, 10, 15, 20].map(pct => {
                       const dpVal = Math.round(purchasePrice * pct / 100);
@@ -535,6 +615,71 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
           {/* Left: Inputs */}
           <div className="min-w-0 rounded-2xl border border-border bg-white p-6 shadow-sm lg:col-span-5">
             <div className="space-y-6">
+
+              {/* ── Home Sale Equity Toggle ── */}
+              <div className="flex items-center space-x-3">
+                <Switch id="hasHomeSale-f" checked={hasHomeSale} onCheckedChange={toggleHomeSale} />
+                <Label htmlFor="hasHomeSale-f" className="cursor-pointer font-medium text-primary">I'm selling a home to buy my next one</Label>
+              </div>
+
+              {/* ── Home Sale Equity Card ── */}
+              {hasHomeSale && (
+                <div className="rounded-xl border border-[#0b64c5]/40 border-l-4 border-l-[#0b64c5] bg-[#f7f7f7] p-4 space-y-4">
+                  <h4 className="font-display font-semibold text-base text-[#0b64c5]">Home Sale Equity</h4>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-4">
+                      <CurrencyInput label="Estimated Sale Price" value={homeSaleSalePrice} onChange={setHomeSaleSalePrice} icon={<DollarSign className="h-4 w-4" />} />
+                      <CurrencyInput label="Remaining Mortgage Balance" value={homeSaleMortgageBalance} onChange={setHomeSaleMortgageBalance} icon={<DollarSign className="h-4 w-4" />} />
+                      <div>
+                        <p className="text-sm font-semibold text-primary mb-1.5">Realtor Commission</p>
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <PercentInput label="Tier 1 %" value={homeSaleTier1} onChange={setHomeSaleTier1} />
+                            <span className="text-xs text-muted-foreground">on first $100,000</span>
+                          </div>
+                          <div>
+                            <PercentInput label="Tier 2 %" value={homeSaleTier2} onChange={setHomeSaleTier2} />
+                            <span className="text-xs text-muted-foreground">on remainder</span>
+                          </div>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1.5">
+                          Tier 1: {formatCurrency(homeSaleEquity.tier1Amount)} + Tier 2: {formatCurrency(homeSaleEquity.tier2Amount)} = Total: {formatCurrency(homeSaleEquity.commissionTotal)}
+                        </p>
+                        <p className="text-xs text-muted-foreground">Standard Alberta commission structure — both tiers are editable</p>
+                      </div>
+                      <CurrencyInput label="Legal Fees" value={homeSaleLegalFees} onChange={setHomeSaleLegalFees} icon={<DollarSign className="h-4 w-4" />} helperText="Lawyer/notary fees for the sale" />
+                      <CurrencyInput label="Mortgage Penalty" value={homeSalePenalty} onChange={setHomeSalePenalty} icon={<DollarSign className="h-4 w-4" />} helperText="Early payout penalty — check with your lender. Often 3 months' interest or IRD." />
+                      <CurrencyInput label="Other Selling Costs" value={homeSaleOtherCosts} onChange={setHomeSaleOtherCosts} icon={<DollarSign className="h-4 w-4" />} helperText="Staging, moving, minor repairs, etc." />
+                    </div>
+                    <div className="space-y-3">
+                      <div className="rounded-lg bg-white border border-border p-4 space-y-3 text-sm">
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground">Gross Equity</span>
+                          <span className={cn("font-semibold", homeSaleEquity.grossEquity < 0 ? "text-[#dc3545]" : "text-primary")}>{formatCurrency(homeSaleEquity.grossEquity)}</span>
+                        </div>
+                        <div>
+                          <div className="flex justify-between items-center">
+                            <span className="text-muted-foreground">Total Selling Costs</span>
+                            <span className="font-semibold text-primary">− {formatCurrency(homeSaleEquity.totalSellingCosts)}</span>
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1 pl-1">
+                            Commission {formatCurrency(homeSaleEquity.commissionTotal)} + Legal {formatCurrency(homeSaleLegalFees)} + Penalty {formatCurrency(homeSalePenalty)} + Other {formatCurrency(homeSaleOtherCosts)}
+                          </p>
+                        </div>
+                        <div className="border-t border-border pt-3">
+                          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Net Proceeds</p>
+                          <p className={cn("font-display text-2xl font-bold", homeSaleEquity.netProceeds > 0 ? "text-[#3c8227]" : homeSaleEquity.netProceeds < 0 ? "text-[#dc3545]" : "text-muted-foreground")}>
+                            {formatCurrency(homeSaleEquity.netProceeds)}
+                          </p>
+                          {homeSaleEquity.netProceeds < 0 && <p className="text-xs text-[#dc3545] mt-1">You may owe money on this sale</p>}
+                          {homeSaleEquity.netProceeds > 0 && homeSaleLinked && <p className="text-xs text-[#3c8227] mt-1 font-medium">↓ Auto-filling your down payment below</p>}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div>
                 <CurrencyInput label="Purchase Price" value={purchasePrice} onChange={setPurchasePrice} icon={<DollarSign className="h-4 w-4" />} />
                 {ppError && <p className="mt-1.5 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{ppError}</p>}
@@ -543,6 +688,16 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
 
               <div className="space-y-2">
                 <CurrencyInput label="Down Payment" value={downPayment} onChange={setDownPayment} icon={<DollarSign className="h-4 w-4" />} />
+                {hasHomeSale && homeSaleLinked && homeSaleEquity.netProceeds > 0 && (
+                  <p className="text-xs text-[#3c8227] font-medium flex items-center gap-1">
+                    <CheckCircle2 className="h-3.5 w-3.5" /> Auto-filled from home sale equity — you can adjust this
+                  </p>
+                )}
+                {hasHomeSale && !homeSaleLinked && (
+                  <button type="button" onClick={resetToSaleEquity} className="text-xs text-[#0b64c5] underline hover:no-underline font-medium">
+                    Reset to sale equity
+                  </button>
+                )}
                 <div className="flex flex-wrap gap-1.5">
                   {[5, 10, 15, 20].map(pct => {
                     const dpVal = Math.round(purchasePrice * pct / 100);

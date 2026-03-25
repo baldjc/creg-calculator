@@ -127,15 +127,6 @@ router.post("/auth/request-code", async (req, res): Promise<void> => {
     }
   }
 
-  // 4. For sign-in path (no name/phone submitted), check if user needs to accept disclaimers
-  let needsDisclaimers = false;
-  const isSignInPath = !firstName && !lastName && !phone;
-  if (isSignInPath && !teamMember && existing) {
-    if (!existing.disclaimersAcceptedAt) {
-      needsDisclaimers = !(await hasDisclaimerNote(lower));
-    }
-  }
-
   const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000);
   const [{ recentCount }] = await db
     .select({ recentCount: count() })
@@ -165,7 +156,7 @@ router.post("/auth/request-code", async (req, res): Promise<void> => {
     return;
   }
 
-  res.json({ success: true, isTeamMember: teamMember, isReturning, needsDisclaimers });
+  res.json({ success: true, isTeamMember: teamMember, isReturning });
 });
 
 router.post("/auth/verify-code", async (req, res): Promise<void> => {
@@ -216,13 +207,12 @@ router.post("/auth/verify-code", async (req, res): Promise<void> => {
     .set({ used: true })
     .where(eq(verificationCodesTable.id, record.id));
 
-  const { email: _e, firstName, lastName, phone, selectedAgentFubUserId, acceptDisclaimers } = req.body as {
+  const { email: _e, firstName, lastName, phone, selectedAgentFubUserId } = req.body as {
     email: string;
     firstName?: string;
     lastName?: string;
     phone?: string;
     selectedAgentFubUserId?: number | null;
-    acceptDisclaimers?: boolean;
   };
 
   const userType = determineUserType(lower);
@@ -252,19 +242,7 @@ router.post("/auth/verify-code", async (req, res): Promise<void> => {
     isNewUser = true;
   }
 
-  logger.info({ email: lower, isNewUser, userType, selectedAgentFubUserId: selectedAgentFubUserId ?? null, acceptDisclaimers }, "verify-code: user state");
-
-  // Stamp disclaimers for returning sign-in users who just accepted on the code screen
-  if (acceptDisclaimers && user && !user.disclaimersAcceptedAt) {
-    await db
-      .update(usersTable)
-      .set({ disclaimersAcceptedAt: new Date() })
-      .where(eq(usersTable.email, lower));
-    pushDisclaimerNote(lower).catch(err =>
-      logger.error({ err, email: lower }, "pushDisclaimerNote (verify-code) error")
-    );
-    logger.info({ email: lower }, "verify-code: disclaimers accepted and saved");
-  }
+  logger.info({ email: lower, isNewUser, userType, selectedAgentFubUserId: selectedAgentFubUserId ?? null }, "verify-code: user state");
 
   if (isNewUser && userType === "lead") {
     logger.info({ email: lower, selectedAgentFubUserId: selectedAgentFubUserId ?? null }, "verify-code: triggering syncNewLead");

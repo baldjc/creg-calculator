@@ -107,16 +107,17 @@ export async function createContact(contact: {
   phone?: string | null;
   assignedTo?: string;
 }): Promise<FubContact | null> {
-  try {
-    const body: Record<string, unknown> = {
-      firstName: contact.firstName ?? "",
-      lastName: contact.lastName ?? "",
-      emails: [{ value: contact.email }],
-      phones: contact.phone ? [{ value: contact.phone }] : [],
-      source: "Affordability Calculator",
-      tags: ["weekly newsletter", "affordability calculator access"],
-      assignedTo: contact.assignedTo ?? DEFAULT_ASSIGNED_AGENT,
-    };
+  const buildBody = (assignedTo: string) => ({
+    firstName: contact.firstName ?? "",
+    lastName: contact.lastName ?? "",
+    emails: [{ value: contact.email }],
+    phones: contact.phone ? [{ value: contact.phone }] : [],
+    source: "Affordability Calculator",
+    tags: ["weekly newsletter", "affordability calculator access"],
+    assignedTo,
+  });
+
+  const attemptCreate = async (body: Record<string, unknown>): Promise<FubContact | null> => {
     logger.info({ payload: body }, "FUB createContact: sending request");
     const res = await fubFetch("/people", {
       method: "POST",
@@ -130,6 +131,19 @@ export async function createContact(contact: {
     const result = await res.json() as FubContact;
     logger.info({ fubId: result.id }, "FUB createContact: success");
     return result;
+  };
+
+  try {
+    const desiredAgent = contact.assignedTo ?? DEFAULT_ASSIGNED_AGENT;
+    const result = await attemptCreate(buildBody(desiredAgent));
+    if (result) return result;
+
+    // If the desired agent caused a failure and it wasn't the default, retry with default
+    if (desiredAgent !== DEFAULT_ASSIGNED_AGENT) {
+      logger.warn({ desiredAgent }, "FUB createContact: retrying with default agent (assignedTo rejected by FUB)");
+      return await attemptCreate(buildBody(DEFAULT_ASSIGNED_AGENT));
+    }
+    return null;
   } catch (err) {
     logger.error({ err }, "FUB createContact error");
     return null;
@@ -296,6 +310,7 @@ export async function syncNewLead(user: {
 
       // Resolve selected agent email (if provided and not Jared's default)
       let assignedToEmail: string | undefined;
+      let selectedAgentName = "";
       let resolvedAgentFubContact: FubContact | null = null;
       let resolvedAgentName = "";
 
@@ -305,7 +320,8 @@ export async function syncNewLead(user: {
         logger.info({ selectedFubUser: selectedFubUser ? { id: selectedFubUser.id, name: selectedFubUser.name, email: selectedFubUser.email } : null }, "syncNewLead: getFubUserById result");
         if (selectedFubUser && selectedFubUser.email && selectedFubUser.email !== DEFAULT_ASSIGNED_AGENT) {
           assignedToEmail = selectedFubUser.email;
-          logger.info({ assignedToEmail }, "syncNewLead: using selected agent email for assignedTo");
+          selectedAgentName = selectedFubUser.name;
+          logger.info({ assignedToEmail, selectedAgentName }, "syncNewLead: using selected agent email for assignedTo");
           // Look up the FUB contact for the agent so we can send them an alert
           resolvedAgentFubContact = await searchContact(selectedFubUser.email);
           if (resolvedAgentFubContact) {
@@ -350,11 +366,14 @@ export async function syncNewLead(user: {
         );
       }
 
-      // Note: new lead — include self-declaration
+      // Note: new lead — include self-declaration and selected agent if different from assigned
       const mention = resolvedAgentName ? ` @${resolvedAgentName}` : "";
+      const agentNote = selectedAgentName && selectedAgentName !== resolvedAgentName
+        ? ` Lead selected ${selectedAgentName} as their preferred agent.`
+        : "";
       await pushNote(
         created.id,
-        `${fullName} has accessed the Affordability Calculator. They self-declared they are not a licensed real estate agent or currently working with another brokerage.${mention}`
+        `${fullName} has accessed the Affordability Calculator. They self-declared they are not a licensed real estate agent or currently working with another brokerage.${agentNote}${mention}`
       );
       logger.info({ email: user.email, fubId: created.id }, "syncNewLead: new contact — done");
     }

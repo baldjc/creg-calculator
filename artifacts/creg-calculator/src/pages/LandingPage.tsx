@@ -7,7 +7,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { checkEmail, requestCode, verifyCode, setToken } from '@/lib/auth';
+import { checkEmail, requestCode, verifyCode, setToken, checkDisclaimers, acceptDisclaimers } from '@/lib/auth';
 import { useAuth } from '@/contexts/AuthContext';
 import cregWideLogoTransparent from '@/assets/creg-wide-logo-transparent.png';
 import cregIcon from '@/assets/cg-logo-dark-icon.png';
@@ -41,6 +41,11 @@ export default function LandingPage() {
   const [code, setCode] = useState('');
   const [selectedAgentId, setSelectedAgentId] = useState('');
   const [agents, setAgents] = useState<{ id: number; name: string }[]>([]);
+
+  // Sign-in disclaimer state: null = not yet checked, true = required, false = not required
+  const [signinDisclaimerRequired, setSigninDisclaimerRequired] = useState<boolean | null>(null);
+  const [signinConsent, setSigninConsent] = useState(false);
+  const [signinSelfDeclare, setSigninSelfDeclare] = useState(false);
 
   useEffect(() => {
     const API_BASE = import.meta.env.VITE_API_URL ?? '/api';
@@ -86,6 +91,8 @@ export default function LandingPage() {
     e.preventDefault();
     setError('');
     const isNewLead = mode === 'new-lead' || mode === 'unknown';
+
+    // New-user validations
     if (isNewLead && !isSignIn && !consent) {
       setError('Please accept the consent checkbox to continue.');
       return;
@@ -94,8 +101,40 @@ export default function LandingPage() {
       setError('This tool is exclusively for homebuyers and clients of Chamberlain Real Estate Group.');
       return;
     }
+
     setIsLoading(true);
     try {
+      // Sign-in disclaimer check — not needed for team members
+      if (isSignIn && mode !== 'team') {
+        if (signinDisclaimerRequired === null) {
+          // First submit: check if this user already has disclaimers on file
+          const result = await checkDisclaimers(email.trim());
+          if (!result.hasDisclaimers) {
+            setSigninDisclaimerRequired(true);
+            setIsLoading(false);
+            return; // stop — let the form expand with checkboxes
+          }
+          setSigninDisclaimerRequired(false);
+          // fall through to send code
+        } else if (signinDisclaimerRequired === true) {
+          // Second submit: checkboxes are visible — validate and save
+          if (!signinConsent) {
+            setError('Please accept the consent checkbox to continue.');
+            setIsLoading(false);
+            return;
+          }
+          if (!signinSelfDeclare) {
+            setError('This tool is exclusively for homebuyers and clients of Chamberlain Real Estate Group.');
+            setIsLoading(false);
+            return;
+          }
+          await acceptDisclaimers(email.trim());
+          setSigninDisclaimerRequired(false);
+          // fall through to send code
+        }
+        // signinDisclaimerRequired === false → already confirmed, proceed normally
+      }
+
       const parsedAgentId = selectedAgentId ? parseInt(selectedAgentId, 10) : null;
       const result = await requestCode({
         email: email.trim(),
@@ -170,6 +209,12 @@ export default function LandingPage() {
   const showConsent = showNamePhone;
   const showSelfDeclare = showConsent && mode !== 'team';
 
+  const resetSigninDisclaimers = () => {
+    setSigninDisclaimerRequired(null);
+    setSigninConsent(false);
+    setSigninSelfDeclare(false);
+  };
+
   const switchToSignIn = () => {
     setUiMode('signin');
     setMode('returning');
@@ -179,6 +224,7 @@ export default function LandingPage() {
     setError('');
     setConsent(false);
     setSelfDeclare(false);
+    resetSigninDisclaimers();
     setTimeout(() => emailRef.current?.focus(), 50);
   };
 
@@ -188,6 +234,7 @@ export default function LandingPage() {
     setEmail('');
     setError('');
     setSelectedAgentId('');
+    resetSigninDisclaimers();
   };
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -499,7 +546,7 @@ export default function LandingPage() {
                             className="h-11 rounded-xl border-[#ccc]"
                             placeholder="john@example.com"
                             value={email}
-                            onChange={e => { setEmail(e.target.value); setMode('unknown'); }}
+                            onChange={e => { setEmail(e.target.value); setMode('unknown'); resetSigninDisclaimers(); }}
                             onBlur={handleEmailBlur}
                           />
                           {isCheckingEmail && (
@@ -580,6 +627,36 @@ export default function LandingPage() {
                         </div>
                       )}
 
+                      {/* Sign-in disclaimer checkboxes — shown only when user has no disclaimers on file */}
+                      {isSignIn && signinDisclaimerRequired === true && (
+                        <div className="space-y-3 rounded-xl border border-[#ddd] bg-[#f7f7f7] p-4">
+                          <p className="text-xs font-semibold text-[#555]">We just need to confirm a couple of things before logging you in:</p>
+                          <div className="flex items-start gap-3">
+                            <Checkbox
+                              id="signin-consent"
+                              checked={signinConsent}
+                              onCheckedChange={v => setSigninConsent(!!v)}
+                              className="mt-0.5 flex-shrink-0"
+                            />
+                            <label htmlFor="signin-consent" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
+                              I consent to receiving our newsletter and my information being shared with my Chamberlain Real Estate Group agent to provide personalised real estate services. View our{' '}
+                              <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-[#05c3f9] hover:underline">Privacy Policy</a>.
+                            </label>
+                          </div>
+                          <div className="flex items-start gap-3">
+                            <Checkbox
+                              id="signin-self-declare"
+                              checked={signinSelfDeclare}
+                              onCheckedChange={v => setSigninSelfDeclare(!!v)}
+                              className="mt-0.5 flex-shrink-0"
+                            />
+                            <label htmlFor="signin-self-declare" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
+                              I confirm I am not a licensed real estate agent or currently working with another brokerage.
+                            </label>
+                          </div>
+                        </div>
+                      )}
+
                       {error && (
                         <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">{error}</div>
                       )}
@@ -590,8 +667,10 @@ export default function LandingPage() {
                         className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#222] px-4 py-3.5 text-base font-semibold text-white shadow-md transition-all hover:bg-black hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:opacity-60"
                       >
                         {isLoading
-                          ? <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> Sending code...</>
-                          : <>{isSignIn ? 'Send Login Code' : 'Get Access'} <ArrowRight className="h-4 w-4" /></>
+                          ? <><div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> {isSignIn && signinDisclaimerRequired === null ? 'Checking...' : 'Sending code...'}</>
+                          : isSignIn && signinDisclaimerRequired === true
+                            ? <>Confirm & Send Login Code <ArrowRight className="h-4 w-4" /></>
+                            : <>{isSignIn ? 'Send Login Code' : 'Get Access'} <ArrowRight className="h-4 w-4" /></>
                         }
                       </button>
                     </form>

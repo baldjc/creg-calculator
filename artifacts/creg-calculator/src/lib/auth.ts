@@ -77,6 +77,22 @@ export async function verifyCode(data: {
   return json;
 }
 
+export async function checkDisclaimers(email: string): Promise<{ hasDisclaimers: boolean }> {
+  const res = await apiFetch("/auth/check-disclaimers", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+  if (!res.ok) return { hasDisclaimers: true }; // fail open — don't block sign-in on API errors
+  return res.json();
+}
+
+export async function acceptDisclaimers(email: string): Promise<void> {
+  await apiFetch("/auth/accept-disclaimers", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
 export async function logout(): Promise<void> {
   await apiFetch("/auth/logout", { method: "POST" });
   clearToken();

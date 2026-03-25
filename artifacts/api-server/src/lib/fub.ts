@@ -171,6 +171,36 @@ export async function updateContactTags(personId: number, tagsToAdd: string[]): 
   }
 }
 
+const DISCLAIMER_PHRASE = "self-declared they are not a licensed real estate agent";
+
+export async function hasDisclaimerNote(email: string): Promise<boolean> {
+  try {
+    const contact = await searchContact(email);
+    if (!contact) return false;
+    const res = await fubFetch(`/notes?personId=${contact.id}&limit=50`);
+    if (!res.ok) return false;
+    const data = await res.json() as { notes?: { body?: string }[] };
+    return (data.notes ?? []).some(n => n.body?.includes(DISCLAIMER_PHRASE));
+  } catch (err) {
+    logger.error({ err, email }, "FUB hasDisclaimerNote error");
+    return false;
+  }
+}
+
+export async function pushDisclaimerNote(email: string): Promise<void> {
+  try {
+    const contact = await searchContact(email);
+    if (!contact) return;
+    const name = [contact.firstName, contact.lastName].filter(Boolean).join(" ") || email;
+    await pushNote(
+      contact.id,
+      `${name} has self-declared they are not a licensed real estate agent or currently working with another brokerage, and consented to receiving communications from Chamberlain Real Estate Group.`
+    );
+  } catch (err) {
+    logger.error({ err, email }, "FUB pushDisclaimerNote error");
+  }
+}
+
 export async function pushNote(personId: number, noteBody: string): Promise<void> {
   try {
     await fubFetch("/notes", {

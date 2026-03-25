@@ -17,7 +17,7 @@ import {
   getSessionUser,
   requireAuth,
 } from "../../lib/auth";
-import { searchContact, syncNewLead, updateContactTags } from "../../lib/fub";
+import { searchContact, syncNewLead, updateContactTags, hasDisclaimerNote, pushDisclaimerNote } from "../../lib/fub";
 
 const router: IRouter = Router();
 
@@ -235,6 +235,7 @@ router.post("/auth/verify-code", async (req, res): Promise<void> => {
         lastName: lastName ?? null,
         phone: phone ?? null,
         userType,
+        disclaimersAcceptedAt: new Date(),
       })
       .returning();
     user = created;
@@ -268,6 +269,53 @@ router.post("/auth/verify-code", async (req, res): Promise<void> => {
       userType: user.userType,
     },
   });
+});
+
+router.post("/auth/check-disclaimers", async (req, res): Promise<void> => {
+  const { email } = req.body as { email?: string };
+  if (!email || typeof email !== "string") {
+    res.status(400).json({ error: "email required" });
+    return;
+  }
+  const lower = email.toLowerCase().trim();
+
+  // Check local DB first (fastest path)
+  const [existing] = await db
+    .select({ disclaimersAcceptedAt: usersTable.disclaimersAcceptedAt })
+    .from(usersTable)
+    .where(eq(usersTable.email, lower))
+    .limit(1);
+
+  if (existing?.disclaimersAcceptedAt) {
+    res.json({ hasDisclaimers: true });
+    return;
+  }
+
+  // Fall back to checking FUB notes
+  const hasFubNote = await hasDisclaimerNote(lower);
+  res.json({ hasDisclaimers: hasFubNote });
+});
+
+router.post("/auth/accept-disclaimers", async (req, res): Promise<void> => {
+  const { email } = req.body as { email?: string };
+  if (!email || typeof email !== "string") {
+    res.status(400).json({ error: "email required" });
+    return;
+  }
+  const lower = email.toLowerCase().trim();
+
+  // Stamp the local user record
+  await db
+    .update(usersTable)
+    .set({ disclaimersAcceptedAt: new Date() })
+    .where(eq(usersTable.email, lower));
+
+  // Push note to FUB in the background (best-effort)
+  pushDisclaimerNote(lower).catch(err =>
+    logger.error({ err, email: lower }, "pushDisclaimerNote background error")
+  );
+
+  res.json({ success: true });
 });
 
 router.post("/auth/logout", async (req, res): Promise<void> => {

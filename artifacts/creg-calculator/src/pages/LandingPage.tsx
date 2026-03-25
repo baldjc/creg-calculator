@@ -690,7 +690,7 @@ export default function LandingPage() {
 
                       <button
                         type="submit"
-                        disabled={isLoading || code.length !== 6 || (needsDisclaimers && (!signinConsent || !signinSelfDeclare))}
+                        disabled={isLoading || code.length !== 6}
                         className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#05c3f9] px-4 py-3.5 text-base font-semibold text-primary shadow-md shadow-[#05c3f9]/20 transition-all hover:bg-[#05c3f9]/90 hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 disabled:opacity-60"
                       >
                         {isLoading

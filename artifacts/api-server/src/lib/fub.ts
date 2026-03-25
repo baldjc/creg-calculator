@@ -108,6 +108,25 @@ async function getDefaultAgentId(): Promise<number | null> {
   return null;
 }
 
+async function assignContactToAgent(personId: number, agentId: number, agentEmail: string): Promise<boolean> {
+  // Try numeric id first, then email string — FUB API behaviour varies by account plan
+  const attempts: Array<number | string> = [agentId, agentEmail];
+  for (const value of attempts) {
+    logger.info({ personId, assignedTo: value }, "FUB assignContact: attempting PUT");
+    const res = await fubFetch(`/people/${personId}`, {
+      method: "PUT",
+      body: JSON.stringify({ assignedTo: value }),
+    });
+    if (res.ok) {
+      logger.info({ personId, assignedTo: value }, "FUB assignContact: success");
+      return true;
+    }
+    const text = await res.text();
+    logger.warn({ personId, assignedTo: value, status: res.status, body: text }, "FUB assignContact: attempt failed");
+  }
+  return false;
+}
+
 export async function createContact(contact: {
   email: string;
   firstName?: string | null;
@@ -115,7 +134,8 @@ export async function createContact(contact: {
   phone?: string | null;
   assignedToId?: number | null;
 }): Promise<FubContact | null> {
-  const buildBody = (assignedToId: number | null) => {
+  try {
+    // Step 1: Create contact WITHOUT assignedTo — FUB rejects it during POST regardless of value/format
     const body: Record<string, unknown> = {
       firstName: contact.firstName ?? "",
       lastName: contact.lastName ?? "",
@@ -124,41 +144,32 @@ export async function createContact(contact: {
       source: "Affordability Calculator",
       tags: ["weekly newsletter", "affordability calculator access"],
     };
-    if (assignedToId != null) body.assignedTo = assignedToId;
-    return body;
-  };
 
-  const attemptCreate = async (body: Record<string, unknown>): Promise<FubContact | null> => {
-    logger.info({ payload: body }, "FUB createContact: sending request");
+    logger.info({ payload: body }, "FUB createContact: sending request (no assignedTo)");
     const res = await fubFetch("/people", {
       method: "POST",
       body: JSON.stringify(body),
     });
+
     if (!res.ok) {
       const text = await res.text();
-      logger.warn({ status: res.status, responseBody: text, sentPayload: body }, "FUB createContact failed");
+      logger.warn({ status: res.status, responseBody: text }, "FUB createContact failed");
       return null;
     }
-    const result = await res.json() as FubContact;
-    logger.info({ fubId: result.id }, "FUB createContact: success");
-    return result;
-  };
 
-  try {
-    const defaultId = await getDefaultAgentId();
-    const desiredId = contact.assignedToId ?? defaultId;
+    const created = await res.json() as FubContact;
+    logger.info({ fubId: created.id }, "FUB createContact: success");
 
-    const result = await attemptCreate(buildBody(desiredId));
-    if (result) return result;
-
-    // Fallback: if desired agent was rejected and it wasn't the default, retry with default
-    if (desiredId !== defaultId) {
-      logger.warn({ desiredId, defaultId }, "FUB createContact: retrying with default agent");
-      return await attemptCreate(buildBody(defaultId));
+    // Step 2: Assign agent via PUT — best-effort, contact is already saved if this fails
+    const desiredId = contact.assignedToId ?? (await getDefaultAgentId());
+    if (desiredId != null) {
+      const agents = await getActiveAgents();
+      const agent = agents.find(a => a.id === desiredId);
+      const agentEmail = agent?.email ?? DEFAULT_ASSIGNED_AGENT_EMAIL;
+      await assignContactToAgent(created.id!, desiredId, agentEmail);
     }
-    // Last resort: retry with no assignedTo at all
-    logger.warn({}, "FUB createContact: retrying with no assignedTo");
-    return await attemptCreate(buildBody(null));
+
+    return created;
   } catch (err) {
     logger.error({ err }, "FUB createContact error");
     return null;

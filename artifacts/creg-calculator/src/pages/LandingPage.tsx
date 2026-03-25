@@ -654,7 +654,7 @@ export default function LandingPage() {
 
                       {needsDisclaimers && (
                         <div className="space-y-3 rounded-xl border border-[#ddd] bg-[#f7f7f7] p-4">
-                          <p className="text-xs font-semibold text-[#555]">Before we log you in, please confirm:</p>
+                          <p className="text-xs font-semibold text-[#555] text-left">Before we log you in, please confirm:</p>
                           <div className="flex items-start gap-3">
                             <Checkbox
                               id="signin-consent"
@@ -662,7 +662,7 @@ export default function LandingPage() {
                               onCheckedChange={v => setSigninConsent(!!v)}
                               className="mt-0.5 flex-shrink-0"
                             />
-                            <label htmlFor="signin-consent" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
+                            <label htmlFor="signin-consent" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e] text-left">
                               I consent to receiving our newsletter and my information being shared with my Chamberlain Real Estate Group agent to provide personalised real estate services. View our{' '}
                               <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-medium text-[#05c3f9] hover:underline">Privacy Policy</a>.
                             </label>
@@ -674,7 +674,7 @@ export default function LandingPage() {
                               onCheckedChange={v => setSigninSelfDeclare(!!v)}
                               className="mt-0.5 flex-shrink-0"
                             />
-                            <label htmlFor="signin-self-declare" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e]">
+                            <label htmlFor="signin-self-declare" className="cursor-pointer text-xs leading-relaxed text-[#8e8e8e] text-left">
                               I confirm I am not a licensed real estate agent or currently working with another brokerage.
                             </label>
                           </div>

@@ -172,7 +172,7 @@ export function BridgeFinancingSection({
             </p>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             <div className="space-y-4">
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold uppercase tracking-wide text-primary">Purchase Closing Date</Label>

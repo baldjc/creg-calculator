@@ -131,7 +131,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                 {hasHomeSale && (
                   <div className="rounded-xl border border-[#0b64c5]/40 border-l-4 border-l-[#0b64c5] bg-[#f7f7f7] p-4 space-y-4">
                     <h4 className="font-display font-semibold text-base text-[#0b64c5]">Home Sale Equity</h4>
-                    <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="grid gap-4 lg:grid-cols-2">
                       <div className="space-y-4">
                         <CurrencyInput label="Estimated Sale Price" value={homeSaleSalePrice} onChange={setHomeSaleSalePrice} icon={<DollarSign className="h-4 w-4" />} />
                         <CurrencyInput label="Remaining Mortgage Balance" value={homeSaleMortgageBalance} onChange={setHomeSaleMortgageBalance} icon={<DollarSign className="h-4 w-4" />} />
@@ -678,7 +678,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
               {hasHomeSale && (
                 <div className="rounded-xl border border-[#0b64c5]/40 border-l-4 border-l-[#0b64c5] bg-[#f7f7f7] p-4 space-y-4">
                   <h4 className="font-display font-semibold text-base text-[#0b64c5]">Home Sale Equity</h4>
-                  <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="grid gap-4 lg:grid-cols-2">
                     <div className="space-y-4">
                       <CurrencyInput label="Estimated Sale Price" value={homeSaleSalePrice} onChange={setHomeSaleSalePrice} icon={<DollarSign className="h-4 w-4" />} />
                       <CurrencyInput label="Remaining Mortgage Balance" value={homeSaleMortgageBalance} onChange={setHomeSaleMortgageBalance} icon={<DollarSign className="h-4 w-4" />} />

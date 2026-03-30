@@ -134,7 +134,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                     <div className="grid gap-4 lg:grid-cols-2">
                       <div className="space-y-4">
                         <CurrencyInput label="Estimated Sale Price" value={homeSaleSalePrice} onChange={setHomeSaleSalePrice} icon={<DollarSign className="h-4 w-4" />} />
-                        <CurrencyInput label="Remaining Mortgage Balance" value={homeSaleMortgageBalance} onChange={setHomeSaleMortgageBalance} icon={<DollarSign className="h-4 w-4" />} />
+                        <CurrencyInput label="Remaining Mortgage Balance" value={homeSaleMortgageBalance} onChange={setHomeSaleMortgageBalance} icon={<DollarSign className="h-4 w-4" />} helperText="What you still owe on your current mortgage — used to calculate your net proceeds" />
                         <div>
                           <p className="text-sm font-semibold text-primary mb-1.5">Realtor Commission</p>
                           <div className="grid grid-cols-2 gap-2">
@@ -274,27 +274,26 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                   <Label className="text-sm font-semibold text-primary">Heat Allowance (Monthly)</Label>
                   <div className="relative">
                     <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input readOnly value="150" className="h-12 pl-10 rounded-xl bg-muted" />
+                    <Input readOnly value={formatCurrency(heatAllowance)} className="h-12 pl-10 rounded-xl bg-muted" />
                   </div>
                   <span className="text-xs text-muted-foreground">Standard estimate; lenders may vary</span>
                 </div>
                 <CurrencyInput label="Other Monthly Debt Payments" value={otherDebt} onChange={setOtherDebt} helperText="Car loans, student loans, lines of credit — used for TDS" icon={<DollarSign className="h-4 w-4" />} />
 
                 {/* ── Bridge Financing ── */}
-                {hasHomeSale && (
-                  <BridgeFinancingSection
-                    hasBridge={hasBridge} setHasBridge={setHasBridge}
-                    purchaseDate={bridgePurchaseDate} setPurchaseDate={setBridgePurchaseDate}
-                    saleDate={bridgeSaleDate} setSaleDate={setBridgeSaleDate}
-                    currentHomeMonthly={bridgeCurrentHomeMonthly} setCurrentHomeMonthly={setBridgeCurrentHomeMonthly}
-                    interestRate={bridgeInterestRate} setInterestRate={setBridgeInterestRate}
-                    adminFee={bridgeAdminFee} setAdminFee={setBridgeAdminFee}
-                    bridgeCalcs={bridgeCalcs}
-                    netProceeds={homeSaleEquity.netProceeds}
-                    newHomeMonthly={mortgageCalcs.totalMonthlyCost}
-                    idSuffix="m"
-                  />
-                )}
+                <BridgeFinancingSection
+                  hasBridge={hasBridge} setHasBridge={setHasBridge}
+                  hasHomeSale={hasHomeSale}
+                  purchaseDate={bridgePurchaseDate} setPurchaseDate={setBridgePurchaseDate}
+                  saleDate={bridgeSaleDate} setSaleDate={setBridgeSaleDate}
+                  currentHomeMonthly={bridgeCurrentHomeMonthly} setCurrentHomeMonthly={setBridgeCurrentHomeMonthly}
+                  interestRate={bridgeInterestRate} setInterestRate={setBridgeInterestRate}
+                  adminFee={bridgeAdminFee} setAdminFee={setBridgeAdminFee}
+                  bridgeCalcs={bridgeCalcs}
+                  netProceeds={homeSaleEquity.netProceeds}
+                  newHomeMonthly={mortgageCalcs.totalMonthlyCost}
+                  idSuffix="m"
+                />
               </div>
             </div>
             <div className="min-w-0 space-y-6 lg:col-span-7">
@@ -681,7 +680,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                   <div className="grid gap-4 lg:grid-cols-2">
                     <div className="space-y-4">
                       <CurrencyInput label="Estimated Sale Price" value={homeSaleSalePrice} onChange={setHomeSaleSalePrice} icon={<DollarSign className="h-4 w-4" />} />
-                      <CurrencyInput label="Remaining Mortgage Balance" value={homeSaleMortgageBalance} onChange={setHomeSaleMortgageBalance} icon={<DollarSign className="h-4 w-4" />} />
+                      <CurrencyInput label="Remaining Mortgage Balance" value={homeSaleMortgageBalance} onChange={setHomeSaleMortgageBalance} icon={<DollarSign className="h-4 w-4" />} helperText="What you still owe on your current mortgage — used to calculate your net proceeds" />
                       <div>
                         <p className="text-sm font-semibold text-primary mb-1.5">Realtor Commission</p>
                         <div className="grid grid-cols-2 gap-2">
@@ -840,7 +839,7 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                 <Label className="text-sm font-semibold text-primary">Heat Allowance (Monthly)</Label>
                 <div className="relative">
                   <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input readOnly value="150" className="h-12 pl-10 rounded-xl bg-muted" />
+                  <Input readOnly value={formatCurrency(heatAllowance)} className="h-12 pl-10 rounded-xl bg-muted" />
                 </div>
                 <span className="text-xs text-muted-foreground">Standard estimate; lenders may vary</span>
               </div>
@@ -848,20 +847,19 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
               <CurrencyInput label="Other Monthly Debt Payments" value={otherDebt} onChange={setOtherDebt} helperText="Car loans, student loans, lines of credit — used for TDS" icon={<DollarSign className="h-4 w-4" />} />
 
               {/* ── Bridge Financing ── */}
-              {hasHomeSale && (
-                <BridgeFinancingSection
-                  hasBridge={hasBridge} setHasBridge={setHasBridge}
-                  purchaseDate={bridgePurchaseDate} setPurchaseDate={setBridgePurchaseDate}
-                  saleDate={bridgeSaleDate} setSaleDate={setBridgeSaleDate}
-                  currentHomeMonthly={bridgeCurrentHomeMonthly} setCurrentHomeMonthly={setBridgeCurrentHomeMonthly}
-                  interestRate={bridgeInterestRate} setInterestRate={setBridgeInterestRate}
-                  adminFee={bridgeAdminFee} setAdminFee={setBridgeAdminFee}
-                  bridgeCalcs={bridgeCalcs}
-                  netProceeds={homeSaleEquity.netProceeds}
-                  newHomeMonthly={mortgageCalcs.totalMonthlyCost}
-                  idSuffix="f"
-                />
-              )}
+              <BridgeFinancingSection
+                hasBridge={hasBridge} setHasBridge={setHasBridge}
+                hasHomeSale={hasHomeSale}
+                purchaseDate={bridgePurchaseDate} setPurchaseDate={setBridgePurchaseDate}
+                saleDate={bridgeSaleDate} setSaleDate={setBridgeSaleDate}
+                currentHomeMonthly={bridgeCurrentHomeMonthly} setCurrentHomeMonthly={setBridgeCurrentHomeMonthly}
+                interestRate={bridgeInterestRate} setInterestRate={setBridgeInterestRate}
+                adminFee={bridgeAdminFee} setAdminFee={setBridgeAdminFee}
+                bridgeCalcs={bridgeCalcs}
+                netProceeds={homeSaleEquity.netProceeds}
+                newHomeMonthly={mortgageCalcs.totalMonthlyCost}
+                idSuffix="f"
+              />
             </div>
           </div>
 

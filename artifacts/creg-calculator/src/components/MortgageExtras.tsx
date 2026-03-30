@@ -122,6 +122,7 @@ export function TotalCashToCloseBar({ cashToClose, hasBridgeActive }: TotalCashT
 interface BridgeFinancingSectionProps {
   hasBridge: boolean;
   setHasBridge: (v: boolean) => void;
+  hasHomeSale: boolean;
   purchaseDate: string; setPurchaseDate: (v: string) => void;
   saleDate: string; setSaleDate: (v: string) => void;
   currentHomeMonthly: number; setCurrentHomeMonthly: (v: number) => void;
@@ -135,6 +136,7 @@ interface BridgeFinancingSectionProps {
 
 export function BridgeFinancingSection({
   hasBridge, setHasBridge,
+  hasHomeSale,
   purchaseDate, setPurchaseDate,
   saleDate, setSaleDate,
   currentHomeMonthly, setCurrentHomeMonthly,
@@ -161,7 +163,14 @@ export function BridgeFinancingSection({
         </Label>
       </div>
 
-      {hasBridge && (
+      {hasBridge && !hasHomeSale && (
+        <p className="text-sm text-muted-foreground flex items-start gap-1.5 pl-1">
+          <Info className="h-4 w-4 mt-0.5 flex-shrink-0 text-accent" />
+          Enable "I'm selling a home to buy my next one" above to calculate bridge financing costs.
+        </p>
+      )}
+
+      {hasBridge && hasHomeSale && (
         <div className="rounded-xl border border-[#0b64c5]/40 border-l-4 border-l-[#0b64c5] bg-[#f7f7f7] p-4 space-y-4">
           <h4 className="font-display font-semibold text-base text-[#0b64c5]">Bridge Financing</h4>
 

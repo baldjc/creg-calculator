@@ -185,22 +185,6 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                   </div>
                 )}
 
-                {/* ── Bridge Financing ── */}
-                {hasHomeSale && (
-                  <BridgeFinancingSection
-                    hasBridge={hasBridge} setHasBridge={setHasBridge}
-                    purchaseDate={bridgePurchaseDate} setPurchaseDate={setBridgePurchaseDate}
-                    saleDate={bridgeSaleDate} setSaleDate={setBridgeSaleDate}
-                    currentHomeMonthly={bridgeCurrentHomeMonthly} setCurrentHomeMonthly={setBridgeCurrentHomeMonthly}
-                    interestRate={bridgeInterestRate} setInterestRate={setBridgeInterestRate}
-                    adminFee={bridgeAdminFee} setAdminFee={setBridgeAdminFee}
-                    bridgeCalcs={bridgeCalcs}
-                    netProceeds={homeSaleEquity.netProceeds}
-                    newHomeMonthly={mortgageCalcs.totalMonthlyCost}
-                    idSuffix="m"
-                  />
-                )}
-
                 <div>
                   <CurrencyInput label="Purchase Price" value={purchasePrice} onChange={setPurchasePrice} icon={<DollarSign className="h-4 w-4" />} />
                   {ppError && <p className="mt-1.5 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{ppError}</p>}
@@ -295,6 +279,22 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                   <span className="text-xs text-muted-foreground">Standard estimate; lenders may vary</span>
                 </div>
                 <CurrencyInput label="Other Monthly Debt Payments" value={otherDebt} onChange={setOtherDebt} helperText="Car loans, student loans, lines of credit — used for TDS" icon={<DollarSign className="h-4 w-4" />} />
+
+                {/* ── Bridge Financing ── */}
+                {hasHomeSale && (
+                  <BridgeFinancingSection
+                    hasBridge={hasBridge} setHasBridge={setHasBridge}
+                    purchaseDate={bridgePurchaseDate} setPurchaseDate={setBridgePurchaseDate}
+                    saleDate={bridgeSaleDate} setSaleDate={setBridgeSaleDate}
+                    currentHomeMonthly={bridgeCurrentHomeMonthly} setCurrentHomeMonthly={setBridgeCurrentHomeMonthly}
+                    interestRate={bridgeInterestRate} setInterestRate={setBridgeInterestRate}
+                    adminFee={bridgeAdminFee} setAdminFee={setBridgeAdminFee}
+                    bridgeCalcs={bridgeCalcs}
+                    netProceeds={homeSaleEquity.netProceeds}
+                    newHomeMonthly={mortgageCalcs.totalMonthlyCost}
+                    idSuffix="m"
+                  />
+                )}
               </div>
             </div>
             <div className="min-w-0 space-y-6 lg:col-span-7">
@@ -732,22 +732,6 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                 </div>
               )}
 
-              {/* ── Bridge Financing ── */}
-              {hasHomeSale && (
-                <BridgeFinancingSection
-                  hasBridge={hasBridge} setHasBridge={setHasBridge}
-                  purchaseDate={bridgePurchaseDate} setPurchaseDate={setBridgePurchaseDate}
-                  saleDate={bridgeSaleDate} setSaleDate={setBridgeSaleDate}
-                  currentHomeMonthly={bridgeCurrentHomeMonthly} setCurrentHomeMonthly={setBridgeCurrentHomeMonthly}
-                  interestRate={bridgeInterestRate} setInterestRate={setBridgeInterestRate}
-                  adminFee={bridgeAdminFee} setAdminFee={setBridgeAdminFee}
-                  bridgeCalcs={bridgeCalcs}
-                  netProceeds={homeSaleEquity.netProceeds}
-                  newHomeMonthly={mortgageCalcs.totalMonthlyCost}
-                  idSuffix="f"
-                />
-              )}
-
               <div>
                 <CurrencyInput label="Purchase Price" value={purchasePrice} onChange={setPurchasePrice} icon={<DollarSign className="h-4 w-4" />} />
                 {ppError && <p className="mt-1.5 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{ppError}</p>}
@@ -862,6 +846,22 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
               </div>
 
               <CurrencyInput label="Other Monthly Debt Payments" value={otherDebt} onChange={setOtherDebt} helperText="Car loans, student loans, lines of credit — used for TDS" icon={<DollarSign className="h-4 w-4" />} />
+
+              {/* ── Bridge Financing ── */}
+              {hasHomeSale && (
+                <BridgeFinancingSection
+                  hasBridge={hasBridge} setHasBridge={setHasBridge}
+                  purchaseDate={bridgePurchaseDate} setPurchaseDate={setBridgePurchaseDate}
+                  saleDate={bridgeSaleDate} setSaleDate={setBridgeSaleDate}
+                  currentHomeMonthly={bridgeCurrentHomeMonthly} setCurrentHomeMonthly={setBridgeCurrentHomeMonthly}
+                  interestRate={bridgeInterestRate} setInterestRate={setBridgeInterestRate}
+                  adminFee={bridgeAdminFee} setAdminFee={setBridgeAdminFee}
+                  bridgeCalcs={bridgeCalcs}
+                  netProceeds={homeSaleEquity.netProceeds}
+                  newHomeMonthly={mortgageCalcs.totalMonthlyCost}
+                  idSuffix="f"
+                />
+              )}
             </div>
           </div>
 

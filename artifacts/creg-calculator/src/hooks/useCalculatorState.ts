@@ -11,6 +11,10 @@ import {
   calculateAmortizationTable,
   calculateAffordabilityBenchmarks,
   calculateHomeSaleEquity,
+  calculateClosingCosts,
+  calculateBridgeFinancing,
+  calculateTotalCashToClose,
+  calculateWalkAwayNumber,
 } from '@/lib/mortgageCalc';
 import { calculateNetIncome, calculateDualIncome } from '@/lib/taxCalc';
 import { calculateBudget, type BudgetItem } from '@/lib/budgetCalc';
@@ -20,6 +24,21 @@ export type { BudgetItem };
 export function useCalculatorState() {
   const [purchasePrice, setPurchasePrice] = useState(600000);
   const [downPayment, _setDownPayment] = useState(60000);
+
+  // ── Closing costs state ───────────────────────────────────────────────────
+  const [closingLawyerFees, setClosingLawyerFees] = useState(3000);
+  const [closingHomeInspection, setClosingHomeInspection] = useState(500);
+  const [closingPropertyTaxAdj, setClosingPropertyTaxAdj] = useState(0);
+  const [closingMovingCosts, setClosingMovingCosts] = useState(0);
+  const [closingOtherCosts, setClosingOtherCosts] = useState(0);
+
+  // ── Bridge financing state ────────────────────────────────────────────────
+  const [hasBridge, setHasBridge] = useState(false);
+  const [bridgePurchaseDate, setBridgePurchaseDate] = useState('');
+  const [bridgeSaleDate, setBridgeSaleDate] = useState('');
+  const [bridgeCurrentHomeMonthly, setBridgeCurrentHomeMonthly] = useState(0);
+  const [bridgeInterestRate, setBridgeInterestRate] = useState(6.95);
+  const [bridgeAdminFee, setBridgeAdminFee] = useState(500);
 
   // ── Home Sale Equity state ────────────────────────────────────────────────
   const [hasHomeSale, setHasHomeSale] = useState(false);
@@ -115,7 +134,7 @@ export function useCalculatorState() {
     _setDownPayment(val);
   };
 
-  // Toggle home sale on/off — turning OFF resets down payment and clears inputs
+  // Toggle home sale on/off — turning OFF resets down payment, clears inputs, and resets bridge
   const toggleHomeSale = (on: boolean) => {
     setHasHomeSale(on);
     if (!on) {
@@ -128,6 +147,12 @@ export function useCalculatorState() {
       setHomeSalePenalty(0);
       setHomeSaleOtherCosts(0);
       setHomeSaleLinked(true);
+      setHasBridge(false);
+      setBridgePurchaseDate('');
+      setBridgeSaleDate('');
+      setBridgeCurrentHomeMonthly(0);
+      setBridgeInterestRate(6.95);
+      setBridgeAdminFee(500);
     } else {
       setHomeSaleLinked(true);
     }
@@ -164,6 +189,48 @@ export function useCalculatorState() {
       amortizationTable, affordability, downPaymentPercent,
     };
   }, [purchasePrice, downPayment, interestRate, amortization, millRate, condoFees, insurance, otherDebt, grossHousehold, rentalIncome, netMonthly]);
+
+  // ── Closing costs calculation ─────────────────────────────────────────────
+  const closingCostsCalc = useMemo(() =>
+    calculateClosingCosts(closingLawyerFees, closingHomeInspection, closingPropertyTaxAdj, closingMovingCosts, closingOtherCosts),
+    [closingLawyerFees, closingHomeInspection, closingPropertyTaxAdj, closingMovingCosts, closingOtherCosts]
+  );
+
+  // ── Bridge financing calculation ──────────────────────────────────────────
+  const bridgeCalcs = useMemo(() => {
+    if (!hasBridge || !hasHomeSale) return null;
+    const bridgeAmount = Math.max(0, homeSaleEquity.netProceeds);
+    return calculateBridgeFinancing(
+      bridgeAmount,
+      bridgeInterestRate,
+      bridgePurchaseDate,
+      bridgeSaleDate,
+      bridgeAdminFee,
+      bridgeCurrentHomeMonthly,
+      mortgageCalcs.totalMonthlyCost
+    );
+  }, [hasBridge, hasHomeSale, homeSaleEquity.netProceeds, bridgeInterestRate, bridgePurchaseDate, bridgeSaleDate, bridgeAdminFee, bridgeCurrentHomeMonthly, mortgageCalcs.totalMonthlyCost]);
+
+  const activeBridgeCost = (bridgeCalcs && bridgeCalcs.needed) ? (bridgeCalcs as { needed: true; totalBridgeCost: number }).totalBridgeCost : 0;
+
+  // ── Total cash to close ───────────────────────────────────────────────────
+  const totalCashToClose = useMemo(() =>
+    calculateTotalCashToClose(downPayment, closingCostsCalc.totalClosingCosts, activeBridgeCost),
+    [downPayment, closingCostsCalc.totalClosingCosts, activeBridgeCost]
+  );
+
+  // ── Walk-away number (only when selling + buying) ─────────────────────────
+  const walkAwayCalcs = useMemo(() => {
+    if (!hasHomeSale) return null;
+    return calculateWalkAwayNumber(
+      homeSaleSalePrice,
+      homeSaleMortgageBalance,
+      homeSaleEquity.totalSellingCosts,
+      downPayment,
+      closingCostsCalc.totalClosingCosts,
+      activeBridgeCost
+    );
+  }, [hasHomeSale, homeSaleSalePrice, homeSaleMortgageBalance, homeSaleEquity.totalSellingCosts, downPayment, closingCostsCalc.totalClosingCosts, activeBridgeCost]);
 
   const budget = useMemo(() => {
     const completeNeeds = [
@@ -230,6 +297,15 @@ export function useCalculatorState() {
       equity: r.equity,
       interestPaid: r.interestPaid,
     })),
+    closingCosts: {
+      lawyerFees: closingLawyerFees,
+      homeInspection: closingHomeInspection,
+      propertyTaxAdjustment: closingPropertyTaxAdj,
+      movingCosts: closingMovingCosts,
+      otherCosts: closingOtherCosts,
+      totalClosingCosts: closingCostsCalc.totalClosingCosts,
+    },
+    totalCashToClose: totalCashToClose.totalCashToClose,
     ...(hasHomeSale && {
       homeSale: {
         salePrice: homeSaleSalePrice,
@@ -244,6 +320,28 @@ export function useCalculatorState() {
         totalSellingCosts: homeSaleEquity.totalSellingCosts,
         netProceeds: homeSaleEquity.netProceeds,
       },
+      ...(hasBridge && bridgeCalcs && bridgeCalcs.needed && {
+        bridgeFinancing: {
+          enabled: true,
+          purchaseClosingDate: bridgePurchaseDate,
+          saleClosingDate: bridgeSaleDate,
+          currentHomeMonthly: bridgeCurrentHomeMonthly,
+          interestRate: bridgeInterestRate,
+          adminFee: bridgeAdminFee,
+          bridgeAmount: (bridgeCalcs as { needed: true; bridgeAmount: number }).bridgeAmount,
+          termDays: (bridgeCalcs as { needed: true; termDays: number }).termDays,
+          interestCost: (bridgeCalcs as { needed: true; interestCost: number }).interestCost,
+          overlapCarryingCost: (bridgeCalcs as { needed: true; overlapCarryingCost: number }).overlapCarryingCost,
+          totalBridgeCost: (bridgeCalcs as { needed: true; totalBridgeCost: number }).totalBridgeCost,
+        },
+      }),
+      ...(walkAwayCalcs && {
+        walkAwayNumber: {
+          salePrice: walkAwayCalcs.salePrice,
+          totalObligations: walkAwayCalcs.totalObligations,
+          walkAwayNumber: walkAwayCalcs.walkAwayNumber,
+        },
+      }),
     }),
   });
 
@@ -254,6 +352,8 @@ export function useCalculatorState() {
       overrideNet, manualNet, needsData, wantsData, savingsData, heatAllowance,
       hasHomeSale, homeSaleLinked, homeSaleSalePrice, homeSaleMortgageBalance,
       homeSaleTier1, homeSaleTier2, homeSaleLegalFees, homeSalePenalty, homeSaleOtherCosts,
+      closingLawyerFees, closingHomeInspection, closingPropertyTaxAdj, closingMovingCosts, closingOtherCosts,
+      hasBridge, bridgePurchaseDate, bridgeSaleDate, bridgeCurrentHomeMonthly, bridgeInterestRate, bridgeAdminFee,
     },
     setters: {
       setPurchasePrice, setDownPayment, setInterestRate, setAmortization, setMillRate,
@@ -262,8 +362,10 @@ export function useCalculatorState() {
       toggleHomeSale, setHomeSaleSalePrice, setHomeSaleMortgageBalance,
       setHomeSaleTier1, setHomeSaleTier2, setHomeSaleLegalFees,
       setHomeSalePenalty, setHomeSaleOtherCosts, resetToSaleEquity,
+      setClosingLawyerFees, setClosingHomeInspection, setClosingPropertyTaxAdj, setClosingMovingCosts, setClosingOtherCosts,
+      setHasBridge, setBridgePurchaseDate, setBridgeSaleDate, setBridgeCurrentHomeMonthly, setBridgeInterestRate, setBridgeAdminFee,
     },
-    computed: { netMonthly, grossHousehold, effectiveTaxRate, mortgageCalcs, budget, homeSaleEquity },
+    computed: { netMonthly, grossHousehold, effectiveTaxRate, mortgageCalcs, budget, homeSaleEquity, closingCostsCalc, bridgeCalcs, totalCashToClose, walkAwayCalcs },
     getCalculationData,
   };
 }

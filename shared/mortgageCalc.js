@@ -189,6 +189,52 @@ function calculateAffordabilityBenchmarks(totalMonthlyCost, netMonthlyIncome) {
   });
 }
 
+/**
+ * Calculate total buyer closing costs
+ */
+function calculateClosingCosts(lawyerFees, homeInspection, propertyTaxAdjustment, movingCosts, otherCosts) {
+  return {
+    totalClosingCosts: lawyerFees + homeInspection + propertyTaxAdjustment + movingCosts + otherCosts
+  };
+}
+
+/**
+ * Calculate bridge financing costs
+ * Simple interest (NOT compounded), termDays = saleDate - purchaseDate
+ */
+function calculateBridgeFinancing(bridgeAmount, annualRate, purchaseDate, saleDate, adminFee, currentHomeMonthly, newHomeMonthly) {
+  const purchase = new Date(purchaseDate);
+  const sale = new Date(saleDate);
+  const termDays = Math.round((sale.getTime() - purchase.getTime()) / (1000 * 60 * 60 * 24));
+  if (termDays <= 0) return { needed: false };
+  const interestCost = Math.round(bridgeAmount * (annualRate / 100 / 365) * termDays * 100) / 100;
+  const dailyCarryingCost = (currentHomeMonthly + newHomeMonthly) / 30;
+  const overlapCarryingCost = Math.round(dailyCarryingCost * termDays * 100) / 100;
+  const totalBridgeCost = Math.round((interestCost + adminFee + overlapCarryingCost) * 100) / 100;
+  return { needed: true, bridgeAmount, termDays, interestCost, dailyCarryingCost, overlapCarryingCost, totalBridgeCost };
+}
+
+/**
+ * Calculate total cash required to close (down payment + closing costs + bridge costs)
+ */
+function calculateTotalCashToClose(downPayment, totalClosingCosts, totalBridgeCost) {
+  return {
+    downPayment,
+    totalClosingCosts,
+    totalBridgeCost,
+    totalCashToClose: downPayment + totalClosingCosts + totalBridgeCost
+  };
+}
+
+/**
+ * Calculate walk-away number for simultaneous buy/sell
+ */
+function calculateWalkAwayNumber(salePrice, mortgageBalance, totalSellingCosts, downPayment, totalClosingCosts, totalBridgeCost) {
+  const totalObligations = mortgageBalance + totalSellingCosts + downPayment + totalClosingCosts + totalBridgeCost;
+  const walkAwayNumber = salePrice - totalObligations;
+  return { salePrice, mortgageBalance, totalSellingCosts, downPayment, totalClosingCosts, totalBridgeCost, totalObligations, walkAwayNumber };
+}
+
 module.exports = {
   calculateCMHC,
   calculateMinDownPayment,
@@ -199,5 +245,9 @@ module.exports = {
   calculateGDS,
   calculateTDS,
   calculateAmortizationTable,
-  calculateAffordabilityBenchmarks
+  calculateAffordabilityBenchmarks,
+  calculateClosingCosts,
+  calculateBridgeFinancing,
+  calculateTotalCashToClose,
+  calculateWalkAwayNumber,
 };

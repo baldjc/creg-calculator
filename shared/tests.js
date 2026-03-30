@@ -13,7 +13,11 @@ const {
   calculateGDS,
   calculateTDS,
   calculateAmortizationTable,
-  calculateAffordabilityBenchmarks
+  calculateAffordabilityBenchmarks,
+  calculateClosingCosts,
+  calculateBridgeFinancing,
+  calculateTotalCashToClose,
+  calculateWalkAwayNumber,
 } = require('./mortgageCalc');
 
 const {
@@ -404,6 +408,114 @@ section('Budget Calculations');
   assertNear(result.wants.difference, 1300, 0.01, 'Wants have $1,300 remaining to goal');
   // Savings: under budget ($800 remaining to goal)
   assertNear(result.savings.difference, 800, 0.01, 'Savings have $800 remaining to goal');
+}
+
+// ============================================================
+// CLOSING COSTS
+// ============================================================
+
+section('Closing Costs Calculations');
+
+{
+  const result = calculateClosingCosts(3000, 500, 0, 0, 0);
+  assert(result.totalClosingCosts === 3500, '$3,000 lawyer + $500 inspection = $3,500 total', result.totalClosingCosts, 3500);
+}
+
+{
+  const result = calculateClosingCosts(3000, 500, 250, 1200, 300);
+  assert(result.totalClosingCosts === 5250, 'All 5 fields sum correctly', result.totalClosingCosts, 5250);
+}
+
+{
+  const result = calculateClosingCosts(0, 0, 0, 0, 0);
+  assert(result.totalClosingCosts === 0, 'All zero returns 0', result.totalClosingCosts, 0);
+}
+
+// ============================================================
+// BRIDGE FINANCING
+// ============================================================
+
+section('Bridge Financing Calculations');
+
+// Test 1: $200,000 bridge, 6.95%, 30-day term, $500 admin, $3,000 current, $2,500 new
+// Note: 200000 * 0.0695 / 100 / 365 * 30 = 417000/365 = $1,142.47 (correct math)
+{
+  const result = calculateBridgeFinancing(200000, 6.95, '2026-06-01', '2026-07-01', 500, 3000, 2500);
+  assert(result.needed === true, 'Test 1 — bridge is needed', result.needed, true);
+  if (result.needed) {
+    assert(result.termDays === 30, 'Test 1 — term is 30 days', result.termDays, 30);
+    assertNear(result.interestCost, 1142.47, 0.02, 'Test 1 — interest cost $1,142.47');
+    assertNear(result.dailyCarryingCost, 183.33, 0.01, 'Test 1 — daily carrying $183.33');
+    assertNear(result.overlapCarryingCost, 5500.00, 0.01, 'Test 1 — overlap carrying $5,500');
+    assertNear(result.totalBridgeCost, 7142.47, 0.02, 'Test 1 — total bridge cost $7,142.47');
+  }
+}
+
+// Test 2: $150,000 bridge, 8%, 60-day term, $500 admin, $2,000 current, $3,000 new
+{
+  const result = calculateBridgeFinancing(150000, 8.0, '2026-06-01', '2026-07-31', 500, 2000, 3000);
+  assert(result.needed === true, 'Test 2 — bridge is needed', result.needed, true);
+  if (result.needed) {
+    assert(result.termDays === 60, 'Test 2 — term is 60 days', result.termDays, 60);
+    assertNear(result.interestCost, 1972.60, 0.02, 'Test 2 — interest cost $1,972.60');
+    assertNear(result.overlapCarryingCost, 10000.00, 0.01, 'Test 2 — overlap carrying $10,000');
+    assertNear(result.totalBridgeCost, 12472.60, 0.02, 'Test 2 — total bridge cost $12,472.60');
+  }
+}
+
+// Test 3: Sale date BEFORE purchase date → no bridge needed
+{
+  const result = calculateBridgeFinancing(200000, 6.95, '2026-06-01', '2026-05-01', 500, 3000, 2500);
+  assert(result.needed === false, 'Test 3 — sale before purchase → no bridge needed', result.needed, false);
+}
+
+// Test 4: Same day → no bridge needed
+{
+  const result = calculateBridgeFinancing(200000, 6.95, '2026-06-01', '2026-06-01', 500, 3000, 2500);
+  assert(result.needed === false, 'Test 4 — same day → no bridge needed', result.needed, false);
+}
+
+// ============================================================
+// TOTAL CASH TO CLOSE
+// ============================================================
+
+section('Total Cash to Close Calculations');
+
+{
+  const result = calculateTotalCashToClose(100000, 3500, 0);
+  assert(result.totalCashToClose === 103500, 'Test 1 — $100K down + $3,500 closing = $103,500', result.totalCashToClose, 103500);
+}
+
+{
+  const result = calculateTotalCashToClose(100000, 3500, 7141);
+  assert(result.totalCashToClose === 110641, 'Test 2 — $100K + $3,500 + $7,141 bridge = $110,641', result.totalCashToClose, 110641);
+}
+
+// ============================================================
+// WALK AWAY NUMBER
+// ============================================================
+
+section('Walk Away Number Calculations');
+
+// Test 1: positive walk away (+$159,359)
+{
+  const result = calculateWalkAwayNumber(650000, 350000, 30000, 100000, 3500, 7141);
+  assertNear(result.totalObligations, 490641, 1, 'Test 1 — total obligations $490,641');
+  assertNear(result.walkAwayNumber, 159359, 1, 'Test 1 — walk away +$159,359');
+}
+
+// Test 2: negative walk away (−$51,500)
+{
+  const result = calculateWalkAwayNumber(400000, 380000, 18000, 50000, 3500, 0);
+  assertNear(result.totalObligations, 451500, 1, 'Test 2 — total obligations $451,500');
+  assertNear(result.walkAwayNumber, -51500, 1, 'Test 2 — walk away −$51,500');
+}
+
+// Test 3: just negative (−$3,500)
+{
+  const result = calculateWalkAwayNumber(600000, 300000, 25000, 275000, 3500, 0);
+  assertNear(result.totalObligations, 603500, 1, 'Test 3 — total obligations $603,500');
+  assertNear(result.walkAwayNumber, -3500, 1, 'Test 3 — walk away −$3,500');
 }
 
 // ============================================================

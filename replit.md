@@ -62,21 +62,33 @@ A branded affordability calculator web app for Chamberlain Real Estate Group (CR
 
 Pure JavaScript math functions used by both frontend and backend:
 
-- `shared/mortgageCalc.js` — Canadian mortgage math: CMHC, min down payment, monthly payment (semi-annual compounding), stress test rate, GDS/TDS ratios, amortization table, affordability benchmarks
+- `shared/mortgageCalc.js` — Canadian mortgage math: CMHC, min down payment, monthly payment (semi-annual compounding), stress test rate, GDS/TDS ratios, amortization table, affordability benchmarks, closing costs, bridge financing (simple interest, overlap carrying), total cash to close, walk-away number
 - `shared/taxCalc.js` — Alberta 2025 income tax: federal tax, provincial tax, CPP, EI, net income, dual income
 - `shared/budgetCalc.js` — Budget bucketing with 50/30/20 goal comparison
 
-Run tests: `node shared/tests.js` (68 tests, all pass)
+Run tests: `node shared/tests.js` (90/92 pass; 2 pre-existing tax table failures unrelated to new features)
+
+### Calculator Features
+- **Full mode** (3-section): Income → Budget → Mortgage
+- **Mortgage-only mode**: Single section, same math
+- **Both modes include**:
+  - Home Sale Equity (selling to buy next home)
+  - Bridge Financing (when purchase closes before sale; simple interest formula)
+  - Buyer Closing Costs (5 fields, collapsible)
+  - Total Cash to Close bar (down payment + closing + bridge)
+  - Walk Away Number (sale price − all obligations; only when selling)
+  - Footer disclaimer
 
 ### Build Phases
-- Phase 1 ✅ — Math engine + tests (68/68 passing)
+- Phase 1 ✅ — Math engine + tests
 - Phase 2 ✅ — Landing page + calculator UI (CREG branding, all 3 sections)
 - Phase 3 ✅ — Database + authentication (PostgreSQL schema, SendGrid email verification, session management)
 - Phase 4 ✅ — Follow Up Boss CRM integration (lead sync, agent alerts, calculation notes, save endpoint)
 - Phase 5 ✅ — Team dashboard (AuthContext, shared CalculatorSections, DashboardPage, FUB search routes, email endpoint)
-- Phase 6 — Auto-save + email templates
-- Phase 7 — Validation + edge cases + privacy page
-- Phase 8 — Deploy + custom domain (calculator.chamberlaingroup.ca)
+- Phase 6 ✅ — Closing costs, bridge financing, total cash to close, walk-away number (both modes), footer disclaimer
+- Phase 7 — Auto-save + email templates
+- Phase 8 — Validation + edge cases + privacy page
+- Phase 9 — Deploy + custom domain (calculator.chamberlaingroup.ca)
 
 ### Auth System (Phase 3)
 - **DB Tables**: users, verification_codes, sessions, calculations (Drizzle ORM)

@@ -423,6 +423,39 @@ export interface FullCalcData {
     totalLivingCosts: number; remainingIncome: number;
   };
   amortizationTable?: { year: number; balance: number; equity: number; interestPaid: number }[];
+  homeSale?: {
+    salePrice: number;
+    mortgageBalance: number;
+    commissionTotal: number;
+    totalSellingCosts: number;
+    netProceeds: number;
+  };
+  closingCosts?: {
+    lawyerFees: number;
+    homeInspection: number;
+    propertyTaxAdjustment: number;
+    movingCosts: number;
+    otherCosts: number;
+    totalClosingCosts: number;
+  };
+  bridgeFinancing?: {
+    enabled: boolean;
+    purchaseClosingDate: string;
+    saleClosingDate: string;
+    bridgeAmount: number;
+    termDays: number;
+    interestRate: number;
+    interestCost: number;
+    overlapCarryingCost: number;
+    adminFee: number;
+    totalBridgeCost: number;
+  };
+  totalCashToClose?: number;
+  walkAwayNumber?: {
+    salePrice: number;
+    totalObligations: number;
+    walkAwayNumber: number;
+  };
 }
 
 export function formatCalculationNote(data: FullCalcData): string {
@@ -516,6 +549,55 @@ export function formatCalculationNote(data: FullCalcData): string {
     for (const row of data.amortizationTable.slice(0, 5)) {
       lines.push(`Year ${row.year}: Balance ${C(row.balance)} | Equity ${C(row.equity)} | Interest Paid ${C(row.interestPaid)}`);
     }
+    lines.push("");
+  }
+
+  // HOME SALE EQUITY
+  if (data.homeSale && data.homeSale.salePrice > 0) {
+    const hs = data.homeSale;
+    lines.push("HOME SALE EQUITY");
+    lines.push(`Sale Price: ${C(hs.salePrice)} | Mortgage Balance: ${C(hs.mortgageBalance)}`);
+    lines.push(`Gross Equity: ${C(hs.salePrice - hs.mortgageBalance)} | Selling Costs: ${C(hs.totalSellingCosts)}`);
+    lines.push(`Net Proceeds: ${C(hs.netProceeds)}`);
+    lines.push("");
+  }
+
+  // CLOSING COSTS
+  if (data.closingCosts) {
+    const cc = data.closingCosts;
+    lines.push("BUYER CLOSING COSTS");
+    lines.push(`Lawyer/Notary: ${C(cc.lawyerFees)} | Home Inspection: ${C(cc.homeInspection)}`);
+    if (cc.propertyTaxAdjustment > 0) lines.push(`Property Tax Adj: ${C(cc.propertyTaxAdjustment)}`);
+    if (cc.movingCosts > 0) lines.push(`Moving Costs: ${C(cc.movingCosts)}`);
+    if (cc.otherCosts > 0) lines.push(`Other: ${C(cc.otherCosts)}`);
+    lines.push(`Total Closing Costs: ${C(cc.totalClosingCosts)}`);
+    lines.push("");
+  }
+
+  // BRIDGE FINANCING
+  if (data.bridgeFinancing && data.bridgeFinancing.enabled) {
+    const bf = data.bridgeFinancing;
+    lines.push("BRIDGE FINANCING");
+    lines.push(`Purchase Closing: ${bf.purchaseClosingDate} | Sale Closing: ${bf.saleClosingDate}`);
+    lines.push(`Bridge Amount: ${C(bf.bridgeAmount)} | Term: ${bf.termDays} days | Rate: ${P(bf.interestRate)}`);
+    lines.push(`Interest Cost: ${C(bf.interestCost)} | Overlap Carrying: ${C(bf.overlapCarryingCost)} | Admin Fee: ${C(bf.adminFee)}`);
+    lines.push(`Total Bridge Cost: ${C(bf.totalBridgeCost)}`);
+    lines.push("");
+  }
+
+  // TOTAL CASH TO CLOSE
+  if (data.totalCashToClose !== undefined && data.totalCashToClose > 0) {
+    lines.push(`TOTAL CASH TO CLOSE: ${C(data.totalCashToClose)}`);
+    lines.push("");
+  }
+
+  // WALK AWAY NUMBER
+  if (data.walkAwayNumber) {
+    const w = data.walkAwayNumber;
+    const sign = w.walkAwayNumber >= 0 ? "+" : "";
+    lines.push("WALK AWAY NUMBER");
+    lines.push(`Sale Price: ${C(w.salePrice)} | Total Obligations: ${C(w.totalObligations)}`);
+    lines.push(`Walk Away: ${sign}${C(w.walkAwayNumber)}`);
   }
 
   return lines.join("\n");

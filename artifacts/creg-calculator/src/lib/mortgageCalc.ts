@@ -158,6 +158,90 @@ export interface AffordabilityBenchmark {
   currentPercentage: number;
 }
 
+export interface ClosingCostsResult {
+  totalClosingCosts: number;
+}
+
+export function calculateClosingCosts(
+  lawyerFees: number,
+  homeInspection: number,
+  propertyTaxAdjustment: number,
+  movingCosts: number,
+  otherCosts: number
+): ClosingCostsResult {
+  return { totalClosingCosts: lawyerFees + homeInspection + propertyTaxAdjustment + movingCosts + otherCosts };
+}
+
+export type BridgeFinancingResult =
+  | { needed: false }
+  | {
+      needed: true;
+      bridgeAmount: number;
+      termDays: number;
+      interestCost: number;
+      dailyCarryingCost: number;
+      overlapCarryingCost: number;
+      totalBridgeCost: number;
+    };
+
+export function calculateBridgeFinancing(
+  bridgeAmount: number,
+  annualRate: number,
+  purchaseDate: string,
+  saleDate: string,
+  adminFee: number,
+  currentHomeMonthly: number,
+  newHomeMonthly: number
+): BridgeFinancingResult {
+  const purchase = new Date(purchaseDate);
+  const sale = new Date(saleDate);
+  const termDays = Math.round((sale.getTime() - purchase.getTime()) / (1000 * 60 * 60 * 24));
+  if (termDays <= 0) return { needed: false };
+  const interestCost = Math.round(bridgeAmount * (annualRate / 100 / 365) * termDays * 100) / 100;
+  const dailyCarryingCost = (currentHomeMonthly + newHomeMonthly) / 30;
+  const overlapCarryingCost = Math.round(dailyCarryingCost * termDays * 100) / 100;
+  const totalBridgeCost = Math.round((interestCost + adminFee + overlapCarryingCost) * 100) / 100;
+  return { needed: true, bridgeAmount, termDays, interestCost, dailyCarryingCost, overlapCarryingCost, totalBridgeCost };
+}
+
+export interface TotalCashToCloseResult {
+  downPayment: number;
+  totalClosingCosts: number;
+  totalBridgeCost: number;
+  totalCashToClose: number;
+}
+
+export function calculateTotalCashToClose(
+  downPayment: number,
+  totalClosingCosts: number,
+  totalBridgeCost: number
+): TotalCashToCloseResult {
+  return { downPayment, totalClosingCosts, totalBridgeCost, totalCashToClose: downPayment + totalClosingCosts + totalBridgeCost };
+}
+
+export interface WalkAwayResult {
+  salePrice: number;
+  mortgageBalance: number;
+  totalSellingCosts: number;
+  downPayment: number;
+  totalClosingCosts: number;
+  totalBridgeCost: number;
+  totalObligations: number;
+  walkAwayNumber: number;
+}
+
+export function calculateWalkAwayNumber(
+  salePrice: number,
+  mortgageBalance: number,
+  totalSellingCosts: number,
+  downPayment: number,
+  totalClosingCosts: number,
+  totalBridgeCost: number
+): WalkAwayResult {
+  const totalObligations = mortgageBalance + totalSellingCosts + downPayment + totalClosingCosts + totalBridgeCost;
+  return { salePrice, mortgageBalance, totalSellingCosts, downPayment, totalClosingCosts, totalBridgeCost, totalObligations, walkAwayNumber: salePrice - totalObligations };
+}
+
 export function calculateAffordabilityBenchmarks(
   totalMonthlyCost: number,
   netMonthlyIncome: number

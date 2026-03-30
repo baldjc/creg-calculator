@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { formatCurrency, formatPercent } from '@/lib/formatters';
+import { ClosingCostsSection, BridgeFinancingSection, TotalCashToCloseBar, WalkAwayCard } from '@/components/MortgageExtras';
 import type { CalculatorStateReturn } from '@/hooks/useCalculatorState';
 
 function parseNumber(v: string): number {
@@ -26,14 +27,21 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
     insurance, otherDebt, income1, hasIncome2, income2, rentalIncome,
     overrideNet, manualNet, needsData, wantsData, savingsData, heatAllowance,
     hasHomeSale, homeSaleLinked, homeSaleSalePrice, homeSaleMortgageBalance,
-    homeSaleTier1, homeSaleTier2, homeSaleLegalFees, homeSalePenalty, homeSaleOtherCosts } = state;
+    homeSaleTier1, homeSaleTier2, homeSaleLegalFees, homeSalePenalty, homeSaleOtherCosts,
+    closingLawyerFees, closingHomeInspection, closingPropertyTaxAdj, closingMovingCosts, closingOtherCosts,
+    hasBridge, bridgePurchaseDate, bridgeSaleDate, bridgeCurrentHomeMonthly, bridgeInterestRate, bridgeAdminFee,
+  } = state;
   const { setPurchasePrice, setDownPayment, setInterestRate, setAmortization, setMillRate,
     setCondoFees, setInsurance, setOtherDebt, setIncome1, setHasIncome2, setIncome2,
     setRentalIncome, setOverrideNet, setManualNet, updateBudgetList,
     toggleHomeSale, setHomeSaleSalePrice, setHomeSaleMortgageBalance,
     setHomeSaleTier1, setHomeSaleTier2, setHomeSaleLegalFees,
-    setHomeSalePenalty, setHomeSaleOtherCosts, resetToSaleEquity } = setters;
-  const { netMonthly, grossHousehold, effectiveTaxRate, mortgageCalcs, budget, homeSaleEquity } = computed;
+    setHomeSalePenalty, setHomeSaleOtherCosts, resetToSaleEquity,
+    setClosingLawyerFees, setClosingHomeInspection, setClosingPropertyTaxAdj, setClosingMovingCosts, setClosingOtherCosts,
+    setHasBridge, setBridgePurchaseDate, setBridgeSaleDate, setBridgeCurrentHomeMonthly, setBridgeInterestRate, setBridgeAdminFee,
+  } = setters;
+  const { netMonthly, grossHousehold, effectiveTaxRate, mortgageCalcs, budget, homeSaleEquity, closingCostsCalc, bridgeCalcs, totalCashToClose, walkAwayCalcs } = computed;
+  const hasBridgeActive = hasBridge && hasHomeSale && !!bridgeCalcs && bridgeCalcs.needed;
 
   // ── Derived validation state ──────────────────────────────────────────────
   const isInsured = mortgageCalcs.downPaymentPercent < 20;
@@ -177,6 +185,22 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                   </div>
                 )}
 
+                {/* ── Bridge Financing ── */}
+                {hasHomeSale && (
+                  <BridgeFinancingSection
+                    hasBridge={hasBridge} setHasBridge={setHasBridge}
+                    purchaseDate={bridgePurchaseDate} setPurchaseDate={setBridgePurchaseDate}
+                    saleDate={bridgeSaleDate} setSaleDate={setBridgeSaleDate}
+                    currentHomeMonthly={bridgeCurrentHomeMonthly} setCurrentHomeMonthly={setBridgeCurrentHomeMonthly}
+                    interestRate={bridgeInterestRate} setInterestRate={setBridgeInterestRate}
+                    adminFee={bridgeAdminFee} setAdminFee={setBridgeAdminFee}
+                    bridgeCalcs={bridgeCalcs}
+                    netProceeds={homeSaleEquity.netProceeds}
+                    newHomeMonthly={mortgageCalcs.totalMonthlyCost}
+                    idSuffix="m"
+                  />
+                )}
+
                 <div>
                   <CurrencyInput label="Purchase Price" value={purchasePrice} onChange={setPurchasePrice} icon={<DollarSign className="h-4 w-4" />} />
                   {ppError && <p className="mt-1.5 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{ppError}</p>}
@@ -222,6 +246,17 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                     </div>
                   )}
                 </div>
+
+                {/* ── Closing Costs ── */}
+                <ClosingCostsSection
+                  lawyerFees={closingLawyerFees} setLawyerFees={setClosingLawyerFees}
+                  homeInspection={closingHomeInspection} setHomeInspection={setClosingHomeInspection}
+                  propertyTaxAdj={closingPropertyTaxAdj} setPropertyTaxAdj={setClosingPropertyTaxAdj}
+                  movingCosts={closingMovingCosts} setMovingCosts={setClosingMovingCosts}
+                  otherCosts={closingOtherCosts} setOtherCosts={setClosingOtherCosts}
+                  totalClosingCosts={closingCostsCalc.totalClosingCosts}
+                />
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <PercentInput label="Interest Rate" value={interestRate} onChange={setInterestRate} />
@@ -343,7 +378,24 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
             </div>
           </div>
         </section>
+
+        {/* ── Total Cash to Close + Walk Away ── */}
+        <div className="space-y-4">
+          <TotalCashToCloseBar cashToClose={totalCashToClose} hasBridgeActive={hasBridgeActive} />
+          {hasHomeSale && walkAwayCalcs && (
+            <WalkAwayCard walkAway={walkAwayCalcs} hasBridgeActive={hasBridgeActive} />
+          )}
+        </div>
+
         {actionSlot && <div className="flex justify-center pt-4 pb-8">{actionSlot}</div>}
+        <footer className="text-center text-xs text-muted-foreground pb-8 px-4 leading-relaxed">
+          <p>
+            This calculator provides estimates for informational purposes only and does not constitute financial, mortgage, legal, or investment advice.
+            All figures are approximate and may not reflect current lender rates, fees, or qualifying criteria. Consult a licensed mortgage professional,
+            financial advisor, or legal counsel before making any real estate decisions.
+          </p>
+          <p className="mt-1">© {new Date().getFullYear()} Chamberlain Real Estate Group. All rights reserved.</p>
+        </footer>
       </div>
     );
   }
@@ -680,6 +732,22 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                 </div>
               )}
 
+              {/* ── Bridge Financing ── */}
+              {hasHomeSale && (
+                <BridgeFinancingSection
+                  hasBridge={hasBridge} setHasBridge={setHasBridge}
+                  purchaseDate={bridgePurchaseDate} setPurchaseDate={setBridgePurchaseDate}
+                  saleDate={bridgeSaleDate} setSaleDate={setBridgeSaleDate}
+                  currentHomeMonthly={bridgeCurrentHomeMonthly} setCurrentHomeMonthly={setBridgeCurrentHomeMonthly}
+                  interestRate={bridgeInterestRate} setInterestRate={setBridgeInterestRate}
+                  adminFee={bridgeAdminFee} setAdminFee={setBridgeAdminFee}
+                  bridgeCalcs={bridgeCalcs}
+                  netProceeds={homeSaleEquity.netProceeds}
+                  newHomeMonthly={mortgageCalcs.totalMonthlyCost}
+                  idSuffix="f"
+                />
+              )}
+
               <div>
                 <CurrencyInput label="Purchase Price" value={purchasePrice} onChange={setPurchasePrice} icon={<DollarSign className="h-4 w-4" />} />
                 {ppError && <p className="mt-1.5 flex items-start gap-1.5 text-sm text-[#dc3545]"><XCircle className="h-4 w-4 mt-0.5 flex-shrink-0" />{ppError}</p>}
@@ -741,6 +809,16 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
                   </div>
                 )}
               </div>
+
+              {/* ── Closing Costs ── */}
+              <ClosingCostsSection
+                lawyerFees={closingLawyerFees} setLawyerFees={setClosingLawyerFees}
+                homeInspection={closingHomeInspection} setHomeInspection={setClosingHomeInspection}
+                propertyTaxAdj={closingPropertyTaxAdj} setPropertyTaxAdj={setClosingPropertyTaxAdj}
+                movingCosts={closingMovingCosts} setMovingCosts={setClosingMovingCosts}
+                otherCosts={closingOtherCosts} setOtherCosts={setClosingOtherCosts}
+                totalClosingCosts={closingCostsCalc.totalClosingCosts}
+              />
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
@@ -987,6 +1065,13 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
         </div>
       </section>
 
+      {/* ── Total Cash to Close + Walk Away ── */}
+      <div className="space-y-4">
+        <TotalCashToCloseBar cashToClose={totalCashToClose} hasBridgeActive={hasBridgeActive} />
+        {hasHomeSale && walkAwayCalcs && (
+          <WalkAwayCard walkAway={walkAwayCalcs} hasBridgeActive={hasBridgeActive} />
+        )}
+      </div>
 
       {/* Action Slot */}
       {actionSlot && (
@@ -994,6 +1079,14 @@ export function CalculatorSections({ cs, actionSlot, clientBanner, mode = 'full'
           {actionSlot}
         </div>
       )}
+      <footer className="text-center text-xs text-muted-foreground pb-8 px-4 leading-relaxed">
+        <p>
+          This calculator provides estimates for informational purposes only and does not constitute financial, mortgage, legal, or investment advice.
+          All figures are approximate and may not reflect current lender rates, fees, or qualifying criteria. Consult a licensed mortgage professional,
+          financial advisor, or legal counsel before making any real estate decisions.
+        </p>
+        <p className="mt-1">© {new Date().getFullYear()} Chamberlain Real Estate Group. All rights reserved.</p>
+      </footer>
     </div>
   );
 }

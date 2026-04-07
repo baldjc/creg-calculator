@@ -222,7 +222,7 @@ export default function LandingPage() {
     try {
       const lower = email.trim().toLowerCase();
       const check = await checkEmail(lower);
-      if (!check.exists) {
+      if (!check.exists && !check.isTeamMember) {
         setError("We couldn't find an account with this email. Please sign up as a new user.");
         return;
       }

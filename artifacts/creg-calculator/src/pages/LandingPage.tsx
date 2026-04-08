@@ -1,8 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import {
-  ArrowRight, ShieldCheck, Mail, Users,
-  Calculator, TrendingUp, Wallet, ChevronDown,
+  ArrowRight, ShieldCheck, Mail, Users, ChevronDown,
 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,9 +12,7 @@ import cregWideLogoTransparent from '@/assets/creg-wide-logo-transparent.png';
 import cregIcon from '@/assets/cg-logo-dark-icon.png';
 import cregGLogo from '@/assets/creg-g-logo.png';
 import cregGHero from '@/assets/creg-g-hero.png';
-import cregLockupWide from '@/assets/creg-lockup-wide.png';
 import realBrokerLogoGrey from '@/assets/real-broker-logo-grey.png';
-import calculatorMockup from '@/assets/calculator-mockup.png';
 
 type Step = 'form' | 'code';
 type FormMode = 'unknown' | 'new-lead' | 'returning' | 'team';
@@ -79,12 +76,6 @@ export default function LandingPage() {
   }, []);
 
   const emailRef = useRef<HTMLInputElement>(null);
-  const formRef = useRef<HTMLDivElement>(null);
-
-  const scrollToForm = () => {
-    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(() => emailRef.current?.focus(), 600);
-  };
 
   // ── Auth handlers (logic unchanged) ───────────────────────────────────────
 
@@ -285,216 +276,55 @@ export default function LandingPage() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="min-h-screen font-sans">
+    <div className="min-h-screen font-sans bg-[#222]">
 
       {/* ── Sticky Nav ── */}
       <header className="sticky top-0 z-50 border-b border-white/10 bg-[#222]">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-6 lg:px-8">
           <img src={cregWideLogoTransparent} alt="Chamberlain Real Estate Group" className="hidden sm:block h-9 w-auto" />
           <img src={cregIcon} alt="Chamberlain Real Estate Group" className="block sm:hidden h-9 w-9 object-contain rounded-sm" />
-          <button
-            onClick={scrollToForm}
-            className="rounded-lg bg-white/10 px-4 py-2 text-sm font-semibold text-white transition-all hover:bg-white/20"
-          >
-            Get Access / Log In
-          </button>
         </div>
       </header>
 
-      {/* ── Hero ── */}
-      <section className="relative overflow-hidden bg-[#222] pb-10 pt-4 sm:pb-32 sm:pt-14">
-        {/* Subtle decorative gradients */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <div className="absolute -left-40 -top-40 h-[500px] w-[500px] rounded-full bg-[#05c3f9]/10 blur-[100px]" />
-          <div className="absolute -right-20 bottom-0 h-[400px] w-[400px] rounded-full bg-[#05c3f9]/8 blur-[80px]" />
-          <div
-            className="absolute inset-0 opacity-[0.03]"
-            style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,255,255,1) 60px, rgba(255,255,255,1) 61px), repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(255,255,255,1) 60px, rgba(255,255,255,1) 61px)' }}
-          />
-        </div>
+      {/* ── Above fold: Branding + Form ── */}
+      <section className="min-h-[calc(100vh-4rem)] bg-[#222] flex items-center py-10 sm:py-16">
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 grid gap-10 lg:grid-cols-2 lg:gap-16 lg:items-center">
 
-        <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-          <div className="lp-fade-up flex justify-center mb-4 sm:mb-10">
-            <img src={cregGHero} alt="Chamberlain Real Estate Group" className="h-16 w-16 sm:h-28 sm:w-28 block" />
-          </div>
-          <div className="lp-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#05c3f9]/40 bg-[#05c3f9]/10 px-4 py-1.5 text-sm font-medium text-[#05c3f9]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#05c3f9]" />
-              Exclusive Access — Calgary Real Estate
-            </span>
-          </div>
-
-          <h1 className="lp-fade-up-1 mt-4 sm:mt-8 font-display text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight text-white lg:leading-tight">
-            Sign up for our weekly newsletter<br />
-            <span className="text-white/70">and get access to our</span>{' '}
-            <span className="text-[#05c3f9]">affordability calculator</span>
-          </h1>
-
-          <p className="lp-fade-up-2 mx-auto mt-3 sm:mt-6 max-w-2xl text-base sm:text-lg leading-relaxed text-white/60">
-            Plan your home purchase with confidence — powered by Chamberlain Real Estate Group.
-            Canadian math, 2025 tax tables, and a full budget planner built right in.
-          </p>
-
-          <div className="lp-fade-up-3 mt-6 sm:mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-            <button
-              onClick={scrollToForm}
-              className="group flex items-center gap-2 rounded-xl bg-[#05c3f9] px-8 py-4 text-base font-semibold text-primary shadow-lg shadow-[#05c3f9]/30 transition-all hover:bg-[#05c3f9]/90 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#05c3f9]/40 active:translate-y-0"
-            >
-              Get Free Access
-              <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-            </button>
-          </div>
-
-          {/* Scroll hint */}
-          <div className="lp-fade-in-slow mt-8 sm:mt-16 flex flex-col items-center gap-2 text-white/30">
-            <span className="text-xs uppercase tracking-widest">Scroll to learn more</span>
-            <ChevronDown className="h-4 w-4 animate-bounce" />
-          </div>
-        </div>
-      </section>
-
-      {/* ── Value Props ── */}
-      <section className="bg-white py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-14 text-center">
-            <h2 className="font-display text-3xl font-bold text-[#222] sm:text-4xl">
-              Everything you need to plan your purchase
-            </h2>
-            <p className="mt-4 text-[#8e8e8e]">
-              Built specifically for the Calgary market — accurate, detailed, and free.
+          {/* Left: Branding */}
+          <div className="text-white">
+            <img src={cregGHero} alt="Chamberlain Real Estate Group" className="h-16 w-16 sm:h-20 sm:w-20 mb-6 block" />
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+              Calgary's mortgage<br />
+              <span className="text-[#05c3f9]">affordability calculator</span>
+            </h1>
+            <p className="mt-4 text-white/60 text-base leading-relaxed max-w-md">
+              Built by Chamberlain Real Estate Group. Real Canadian math, 2025 tax tables, and a full budget breakdown — free forever.
             </p>
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-3">
-            {[
-              {
-                icon: <Calculator className="h-7 w-7 text-[#05c3f9]" />,
-                title: 'Mortgage Calculations',
-                desc: 'Enter a home price and see your monthly payment, CMHC insurance, and whether you qualify — all done automatically.',
-                bg: 'bg-[#05c3f9]/5',
-                border: 'border-[#05c3f9]/15',
-              },
-              {
-                icon: <TrendingUp className="h-7 w-7 text-[#3c8227]" />,
-                title: 'Your Income in the Math',
-                desc: 'Add your salary (and a co-applicant\'s) and we use your real take-home pay to show what you can actually afford.',
-                bg: 'bg-[#3c8227]/5',
-                border: 'border-[#3c8227]/15',
-              },
-              {
-                icon: <Wallet className="h-7 w-7 text-[#222]" />,
-                title: 'Budget Planning',
-                desc: 'See how your housing costs fit into your monthly budget — broken down into needs, wants, and savings so nothing gets missed.',
-                bg: 'bg-[#222]/5',
-                border: 'border-[#222]/10',
-              },
-            ].map((card) => (
-              <div
-                key={card.title}
-                className={`group rounded-2xl border ${card.border} ${card.bg} p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg`}
-              >
-                <div className="mb-5 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-white shadow-sm">
-                  {card.icon}
-                </div>
-                <h3 className="mb-3 font-display text-xl font-bold text-[#222]">{card.title}</h3>
-                <p className="text-sm leading-relaxed text-[#8e8e8e]">{card.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Signup Form ── */}
-      <section ref={formRef} className="bg-[#f7f7f7] py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16 lg:items-start">
-
-            {/* Left: Pitch */}
-            <div className="flex flex-col justify-center pt-4">
-              <h2 className="font-display text-3xl font-bold text-[#222] sm:text-4xl leading-tight">
-                Get instant access —<br />
-                <span className="text-[#05c3f9]">completely free</span>
-              </h2>
-              <p className="mt-5 text-[#8e8e8e] leading-relaxed">
-                Join Calgarians using our calculator to make smarter homebuying decisions. Sign up for our weekly real estate newsletter and unlock the full tool immediately.
-              </p>
-
-              <ul className="mt-8 space-y-3">
-                {[
-                  'Instant access — no waiting period',
-                  'Weekly Calgary market updates',
-                  'Personalized guidance from a CREG agent',
-                  'Save and revisit multiple scenarios',
-                ].map((item) => (
-                  <li key={item} className="flex items-center gap-3 text-sm text-[#222]">
-                    <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#3c8227]/15 text-[#3c8227]">
-                      <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M2 6l3 3 5-5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </span>
-                    {item}
-                  </li>
-                ))}
-              </ul>
-
-              {/* Calculator device mockup */}
-              <div className="relative select-none mx-auto max-w-[300px] sm:max-w-[400px]" style={{ marginTop: '24px' }}>
-                {/* Ambient glow */}
-                <div style={{
-                  position: 'absolute',
-                  inset: '-24px',
-                  background: 'radial-gradient(ellipse at 50% 60%, rgba(5,195,249,0.22) 0%, rgba(5,195,249,0.07) 45%, transparent 70%)',
-                  borderRadius: '32px',
-                  pointerEvents: 'none',
-                  zIndex: 0,
-                }} />
-
-                {/* Device frame with 3-D tilt */}
-                <div style={{
-                  position: 'relative',
-                  zIndex: 1,
-                  transform: 'perspective(1100px) rotateY(-5deg) rotateX(2deg)',
-                  transformOrigin: 'center center',
-                  borderRadius: '14px',
-                  padding: '10px 10px 10px 10px',
-                  background: 'linear-gradient(145deg, #2a2a2a, #111)',
-                  boxShadow: '0 20px 60px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.08)',
-                  willChange: 'transform',
-                }}>
-                  {/* Thin inner bezel highlight */}
-                  <div style={{
-                    borderRadius: '6px',
-                    overflow: 'hidden',
-                    boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.06)',
-                  }}>
-                    <img
-                      src={calculatorMockup}
-                      alt="CREG Affordability Calculator"
-                      style={{
-                        width: '100%',
-                        display: 'block',
-                        borderRadius: '6px',
-                        maxHeight: '390px',
-                        objectFit: 'cover',
-                        objectPosition: 'top',
-                      }}
-                    />
-                  </div>
-
-                  {/* Bottom bar simulating laptop chin */}
-                  <div style={{
-                    marginTop: '8px',
-                    height: '6px',
-                    borderRadius: '0 0 4px 4px',
-                    background: 'linear-gradient(to bottom, #333, #222)',
-                  }} />
-                </div>
-              </div>
+            <ul className="mt-8 space-y-3">
+              {[
+                'Income → take-home → what you can afford',
+                'CMHC insurance, closing costs & bridge financing',
+                'Weekly Calgary market newsletter included',
+                'Personalized guidance from a CREG agent',
+              ].map(item => (
+                <li key={item} className="flex items-center gap-3 text-sm text-white/80">
+                  <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#05c3f9]/20 text-[#05c3f9]">
+                    <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <path d="M2 6l3 3 5-5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-10">
+              <img src={realBrokerLogoGrey} alt="Real Broker" className="h-10 w-auto opacity-50 block" />
             </div>
+          </div>
 
-            {/* Right: Form card */}
-            <div>
-              <div className="rounded-3xl border border-[#ccc] bg-white p-8 shadow-xl shadow-black/5 sm:p-10">
+          {/* Right: Form card */}
+          <div>
+            <div className="rounded-3xl bg-white p-8 shadow-2xl sm:p-10">
 
                 {step === 'form' ? (
                   <>
@@ -852,50 +682,68 @@ export default function LandingPage() {
                     </form>
                   </div>
                 )}
-              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── Trust Section ── */}
-      <section className="bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
-          <p className="mb-8 text-xs font-semibold uppercase tracking-widest text-[#8e8e8e]">Trusted by Calgary homebuyers</p>
-          <div className="flex flex-wrap items-center justify-center gap-10">
-            <div className="flex items-center gap-3">
-              <img src={cregGLogo} alt="CREG" className="h-10 w-10 block" />
-              <div className="text-left">
-                <p className="text-sm font-bold text-[#222]">Chamberlain Real Estate Group</p>
-                <p className="text-xs text-[#8e8e8e]">Calgary, Alberta</p>
+      {/* ── About section ── */}
+      <section className="bg-white py-16 sm:py-24">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-10 lg:grid-cols-2 lg:gap-16 lg:items-start">
+
+            {/* Left: Who we are */}
+            <div>
+              <div className="mb-4 flex items-center gap-3">
+                <img src={cregGLogo} alt="CREG" className="h-10 w-10 block" />
+                <div>
+                  <p className="font-bold text-[#222]">Chamberlain Real Estate Group</p>
+                  <p className="text-sm text-[#8e8e8e]">Calgary, Alberta · Real Broker</p>
+                </div>
+              </div>
+              <h2 className="font-display text-2xl font-bold text-[#222] sm:text-3xl leading-snug">
+                Real numbers, before you ever walk into a showing
+              </h2>
+              <p className="mt-4 text-[#8e8e8e] leading-relaxed">
+                We're a Calgary-based team at Real Broker, focused on helping buyers make confident, well-informed decisions. This calculator puts real numbers in your hands — so you know exactly what you can afford before you start looking.
+              </p>
+              <p className="mt-3 text-[#8e8e8e] leading-relaxed">
+                It uses actual Canadian mortgage math: stress test, amortization, CMHC premiums, Alberta tax tables, closing costs, and bridge financing. No fluff, no estimates that don't hold up.
+              </p>
+              <div className="mt-8">
+                <img src={realBrokerLogoGrey} alt="Real Broker" className="h-9 w-auto opacity-50 block" />
               </div>
             </div>
-            <div className="h-8 w-px bg-[#ccc] hidden sm:block" />
-            <img src={realBrokerLogoGrey} alt="Real Broker" className="h-14 w-auto block" />
-            <div className="h-8 w-px bg-[#ccc] hidden sm:block" />
-            <div className="text-left">
-              <p className="text-2xl font-bold text-[#222]">100%</p>
-              <p className="text-xs text-[#8e8e8e]">Free — always</p>
-            </div>
-            <div className="h-8 w-px bg-[#ccc] hidden sm:block" />
-            <div className="text-left">
-              <p className="text-2xl font-bold text-[#222]">2025</p>
-              <p className="text-xs text-[#8e8e8e]">Tax tables built in</p>
-            </div>
-          </div>
 
-          <div className="mt-12 rounded-2xl border border-[#ccc] bg-[#f7f7f7] px-8 py-6">
-            <p className="text-sm leading-relaxed text-[#8e8e8e]">
-              <span className="font-semibold text-[#222]">"Plan your home purchase with confidence."</span>{' '}
-              Powered by Chamberlain Real Estate Group — Calgary's trusted real estate team.
-              Our calculator uses real Canadian mortgage math and current tax tables.
-            </p>
+            {/* Right: What's inside */}
+            <div className="flex flex-col gap-3">
+              {[
+                ['Mortgage Calculator', 'Payment, stress test, CMHC — calculated automatically.'],
+                ['Affordability Planner', 'Enter your income and see what you actually qualify for.'],
+                ['Closing Costs', 'Land transfer tax, legal fees, title insurance — no surprises.'],
+                ['Bridge Financing', 'Buying before you sell? We calculate the overlap cost.'],
+                ['Weekly Newsletter', 'Calgary market updates delivered to your inbox.'],
+              ].map(([title, desc]) => (
+                <div key={title} className="flex items-start gap-3 rounded-xl border border-[#eee] px-5 py-4">
+                  <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#05c3f9]/15 text-[#05c3f9]">
+                    <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5">
+                      <path d="M2 6l3 3 5-5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-[#222]">{title}</p>
+                    <p className="text-xs text-[#8e8e8e] mt-0.5">{desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
           </div>
         </div>
       </section>
 
       {/* ── Footer ── */}
-      <footer className="border-t border-white/10 bg-[#222] py-10">
+      <footer className="border-t border-[#eee] bg-[#222] py-8">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <p className="text-xs text-white/40">
             &copy; {new Date().getFullYear()} Chamberlain Real Estate Group. All rights reserved. · Real Broker · Calgary, AB

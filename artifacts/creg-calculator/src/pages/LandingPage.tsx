@@ -10,7 +10,6 @@ import { checkEmail, requestCode, verifyCode, setToken, checkDisclaimers, accept
 import { useAuth } from '@/contexts/AuthContext';
 import cregWideLogoTransparent from '@/assets/creg-wide-logo-transparent.png';
 import cregIcon from '@/assets/cg-logo-dark-icon.png';
-import cregGLogo from '@/assets/creg-g-logo.png';
 import cregGHero from '@/assets/creg-g-hero.png';
 import realBrokerLogoGrey from '@/assets/real-broker-logo-grey.png';
 
@@ -322,8 +321,8 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Right: Form card */}
-          <div>
+          {/* Right: Form card — order-first on mobile so the form lands at the very top */}
+          <div className="order-first lg:order-none">
             <div className="rounded-3xl bg-white p-8 shadow-2xl sm:p-10">
 
                 {step === 'form' ? (
@@ -687,57 +686,94 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── About section ── */}
-      <section className="bg-white py-16 sm:py-24">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-10 lg:grid-cols-2 lg:gap-16 lg:items-start">
-
-            {/* Left: Who we are */}
-            <div>
-              <div className="mb-4 flex items-center gap-3">
-                <img src={cregGLogo} alt="CREG" className="h-10 w-10 block" />
-                <div>
-                  <p className="font-bold text-[#222]">Chamberlain Real Estate Group</p>
-                  <p className="text-sm text-[#8e8e8e]">Calgary, Alberta · Real Broker</p>
-                </div>
-              </div>
-              <h2 className="font-display text-2xl font-bold text-[#222] sm:text-3xl leading-snug">
-                Real numbers, before you ever walk into a showing
-              </h2>
-              <p className="mt-4 text-[#8e8e8e] leading-relaxed">
-                We're a Calgary-based team at Real Broker, focused on helping buyers make confident, well-informed decisions. This calculator puts real numbers in your hands — so you know exactly what you can afford before you start looking.
-              </p>
-              <p className="mt-3 text-[#8e8e8e] leading-relaxed">
-                It uses actual Canadian mortgage math: stress test, amortization, CMHC premiums, Alberta tax tables, closing costs, and bridge financing. No fluff, no estimates that don't hold up.
-              </p>
-              <div className="mt-8">
-                <img src={realBrokerLogoGrey} alt="Real Broker" className="h-9 w-auto opacity-50 block" />
+      {/* ── Featured In ── */}
+      <section className="bg-[#222] py-16 sm:py-20 border-t border-white/10">
+        <div className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+          <h2 className="text-sm font-bold uppercase tracking-[0.15em] text-white sm:text-base leading-relaxed">
+            Chamberlain Real Estate Group<br />has been featured in
+          </h2>
+          <div className="mx-auto mt-10 grid max-w-3xl grid-cols-2 gap-6 sm:grid-cols-4 sm:gap-8">
+            {/* Calgary Herald — replace with real logo when available */}
+            <div className="flex aspect-square items-center justify-center rounded-md bg-[#6ca8c9] p-4 shadow-lg">
+              <div className="text-center">
+                <div className="font-display text-base font-bold leading-tight text-white sm:text-lg">CALGARY</div>
+                <div className="mx-auto my-1 h-[2px] w-8 bg-white" />
+                <div className="font-display text-base font-bold leading-tight text-white sm:text-lg">HERALD</div>
               </div>
             </div>
-
-            {/* Right: What's inside */}
-            <div className="flex flex-col gap-3">
-              {[
-                ['Mortgage Calculator', 'Payment, stress test, CMHC — calculated automatically.'],
-                ['Affordability Planner', 'Enter your income and see what you actually qualify for.'],
-                ['Closing Costs', 'Land transfer tax, legal fees, title insurance — no surprises.'],
-                ['Bridge Financing', 'Buying before you sell? We calculate the overlap cost.'],
-                ['Weekly Newsletter', 'Calgary market updates delivered to your inbox.'],
-              ].map(([title, desc]) => (
-                <div key={title} className="flex items-start gap-3 rounded-xl border border-[#eee] px-5 py-4">
-                  <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-[#05c3f9]/15 text-[#05c3f9]">
-                    <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5">
-                      <path d="M2 6l3 3 5-5" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold text-[#222]">{title}</p>
-                    <p className="text-xs text-[#8e8e8e] mt-0.5">{desc}</p>
-                  </div>
-                </div>
-              ))}
+            {/* Avenue Magazine */}
+            <div className="flex aspect-square items-center justify-center rounded-md bg-white p-4 shadow-lg">
+              <div className="text-center leading-tight text-[#222]">
+                <div className="font-display text-xl font-bold sm:text-2xl">avenue</div>
+                <div className="font-display text-xs italic sm:text-sm">magazine</div>
+              </div>
             </div>
+            {/* The Globe and Mail */}
+            <div className="flex aspect-square items-center justify-center rounded-md bg-[#d91e18] p-4 shadow-lg">
+              <div className="text-center font-display text-xs font-bold leading-tight text-white sm:text-sm">
+                <div>THE</div>
+                <div>GLOBE</div>
+                <div>AND</div>
+                <div>MAIL<span className="text-red-200">★</span></div>
+              </div>
+            </div>
+            {/* Financial Post */}
+            <div className="flex aspect-square items-center justify-center rounded-md bg-[#1a4d9c] p-4 shadow-lg">
+              <div className="font-display text-5xl font-bold text-white sm:text-6xl">FP</div>
+            </div>
+          </div>
+        </div>
+      </section>
 
+      {/* ── Our first job is always to be helping people ── */}
+      <section className="bg-white py-20 sm:py-28">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+
+          {/* Pull quote */}
+          <p className="text-center font-display text-2xl italic text-[#222] sm:text-3xl leading-snug">
+            "Our first job is always to be helping people"
+          </p>
+
+          {/* Byline: headshot + name.
+              Swap in a real headshot by saving it to src/assets/jared-headshot.png
+              and replacing the placeholder div below with <img src={jaredHeadshot} ... /> */}
+          <div className="mt-10 flex items-center gap-4 sm:gap-5">
+            <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-full bg-[#222] text-white shadow-md sm:h-20 sm:w-20">
+              <span className="font-display text-xl font-bold sm:text-2xl">JC</span>
+            </div>
+            <p className="font-display text-base italic text-[#222] sm:text-lg">
+              Jared Chamberlain, Team Lead of Chamberlain Real Estate Group
+            </p>
+          </div>
+
+          {/* Body copy */}
+          <div className="mt-10 space-y-5 text-[15px] leading-relaxed text-[#333] sm:text-base">
+            <p>
+              Choosing whom you work with when buying or selling a home in Calgary is a significant factor in determining the success of your next move.
+            </p>
+            <p>
+              When you choose to work with a Chamberlain Group Real Estate Agent with Real Broker here in Calgary, you will notice that it differs significantly from your past experiences. As your real estate agent and advisor, we genuinely put you and your needs first. Our mission as a brokerage is to impact the lives of others through real estate positively. It's not something we say, but we live it out.
+            </p>
+            <p className="font-semibold text-[#222]">
+              Our first job is not to sell your home, find buyers, or make the best deal on your house.
+            </p>
+            <p className="font-semibold text-[#222]">
+              Our first job is always to be helping people.
+            </p>
+            <p>
+              Once we do that, everything else falls into place. Because our primary focus is helping you, we can sell your home, find the right buyers, and land great deals. But as long as we focus on solving your real estate problems first, we know we're on the right track.
+            </p>
+          </div>
+
+          {/* Secondary CTA back to form */}
+          <div className="mt-12 flex justify-center">
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="inline-flex items-center gap-2 rounded-xl bg-[#222] px-6 py-3.5 text-sm font-semibold text-white shadow-md transition-all hover:bg-black hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
+            >
+              Get free access to the calculator <ArrowRight className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </section>
